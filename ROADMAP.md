@@ -70,6 +70,7 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](./CHANGELOG.md) — niet
 | **2.14.0** | Meerdere studierichtingen | "Zoek op studierichting" toont een lijst met elke richting die het getypte stukje in de naam heeft, met graad en aantal adressen · meerdere richtingen kiezen, een adres blijft staan als het er minstens één aanbiedt · "Kies alle" · een klik in de matrix voegt toe in plaats van te vervangen · oude links blijven werken |
 | **2.15.0** | Van jullie keuze | Op elk kaartje een regel met de gekozen richtingen die dat adres heeft (vanaf twee keuzes) · gekozen richtingen gemarkeerd in het studieaanbod van de fiche · de filter blijft bewust een OF, een EN-filter is niet gebouwd (beslist door de gebruiker op 05/11/2026) |
 | **2.17.0** | Matrix: eerste graad | Derde keuze "Eerste graad" in "Alle richtingen", geen raster maar een lijst per leerjaar: 1A en 1B, basisopties 2A, basisopties 2B (met de combinaties) · aantal adressen per leerjaar, een klik zoekt op de optie in 2A en 2B samen · het leerjaar komt uit de officiële naam van elke aangeboden rij · de Franstalige BuSO-jaren en opleidingsvorm 4 staan er niet in |
+| **2.18.0** | Vindbaarheid | Overzicht van alle gemeentepagina's op `/gemeente/`, met één link in de footer · buurgemeenten linken naar hun eigen pagina · nieuwe titels en beschrijvingen voor de zoeker, de uitleg en de gemeentepagina's · aso, tso, kso en bso naast de finaliteit op `/uitleg/` |
 
 ## Nog te doen
 
@@ -117,13 +118,6 @@ anders begraven bleven in secties over versies die al uit zijn.
   gekozen · Vergelijk · Wissen", en de chips pas uitklappen bij een tik op het aantal. Genoteerd
   bij [#35](https://github.com/stefanbckn/Zoek-je-school/issues/35), dat over het plakgedrag in
   Vivaldi op iOS gaat; als die balk toch onder handen genomen wordt, kan dit mee.
-- **Buurgemeenten op een gemeentepagina naar hun eigen pagina laten wijzen.** Sinds 2.12.0 heeft
-  elke gemeente met een school een pagina, maar de lijst "In de buurt" linkt nog altijd naar de
-  zoeker (`buurgemeentenLijst()` in `scripts/gemeentepagina-html.ts`). Naar de eigen pagina
-  linken maakt er een net van ingangen van, zonder dat de zoeker er iets van merkt. Zie
-  [docs/onderzoek/gemeentepaginas.md](./docs/onderzoek/gemeentepaginas.md).
-- **Overzicht op `/gemeente/` met één link in de voet**, enkel als de vindbaarheid tegenvalt. De
-  zoeker zelf linkt nooit naar een gemeentepagina (beslist 21/09/2026, zie hetzelfde bestand).
 - **Naamgenoten in de naamfilter.** Sinds 0.12.0 zoekt de naamfilter in heel Vlaanderen, dus
   dezelfde schoolnaam komt vaker meerdere keren terug. Als dat in de praktijk stoort, is de
   oplossing de gemeente in het resultaat prominenter maken, niet de filter aanpassen.
