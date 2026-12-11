@@ -24,11 +24,11 @@ export function pagina(stad: Stad, p: Profiel, meta: DatasetMeta): string {
   // ROADMAP.md, "Van centrumsteden naar alle gemeenten".
   const onder5 = p.aantalScholen < 5
   const titel =
-    stad.titel ?? (onder5 ? `Scholen in de buurt van ${stad.naam}` : `Middelbare scholen in ${stad.naam}`)
-  const soort = stad.gewest ? 'Nederlandstalige middelbare scholen' : 'middelbare scholen'
-  const omschrijving =
-    `${p.aantalScholen} ${soort} op ${p.adressen.length} adressen in ${stad.naam}. ` +
-    'Bekijk hun studierichtingen, hun net en wat er in de buurt ligt.'
+    stad.titel ?? (onder5 ? `Middelbare scholen in de buurt van ${stad.naam}` : `Middelbare scholen in ${stad.naam}`)
+  // Het aantal staat enkel in de titel voor zoekmachines, niet in de kop op de pagina. Onder de 5
+  // blijft het weg: "(1)" achter "in de buurt van" klopt niet, want daar telt de buurt mee.
+  const zoektitel = onder5 ? titel : `${titel} (${p.aantalScholen})`
+  const omschrijving = beschrijving(stad, p)
 
   return `<!doctype html>
 <html lang="nl">
@@ -41,7 +41,7 @@ export function pagina(stad: Stad, p: Profiel, meta: DatasetMeta): string {
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0B5C6E" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${esc(titel)} | Zoek je school</title>
+    <title>${esc(zoektitel)} | Zoek je school</title>
     <meta name="description" content="${esc(omschrijving)}" />
     <link rel="canonical" href="${url}" />
     <meta property="og:type" content="article" />
@@ -155,6 +155,23 @@ ${broodkruimel(esc(titel), ref(stad))}
   </body>
 </html>
 `
+}
+
+/**
+ * De tekst onder de titel in Google. Bewust geen uitgelichte schoolnamen: kiezen welke je noemt,
+ * is een rangorde, en die maakt deze site niet.
+ */
+function beschrijving(stad: Stad, p: Profiel): string {
+  const een = p.aantalScholen === 1
+  const soort =
+    (stad.gewest ? 'Nederlandstalige ' : '') + (een ? 'middelbare school' : 'middelbare scholen')
+  const richtingen = `${p.aantalRichtingen} ${woord(p.aantalRichtingen, 'studierichting', 'studierichtingen')}`
+  return (
+    `${p.aantalScholen} ${soort} in ${stad.naam}, ${een ? 'met' : 'samen goed voor'} ${richtingen}. ` +
+    (een
+      ? 'Vergelijk met scholen in de buurt en zie de afstand vanaf je adres.'
+      : 'Vergelijk hun aanbod en net, en zie de afstand vanaf je adres.')
+  )
 }
 
 /**
