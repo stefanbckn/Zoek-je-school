@@ -8,6 +8,16 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.18.1 — 11 december 2026
+
+Een onderhoudsversie. Op de site zelf verandert niets.
+
+**Achter de schermen**
+
+- **Zeven pakketten staan op hun nieuwste versie**, waaronder Vite (8.4.2), het pakket waarmee de
+  site gebouwd wordt. Ze dienen om de site te bouwen en te testen. Er was geen lek dat gedicht
+  moest worden.
+
 ## 2.18.0 — 11 december 2026
 
 **Alle gemeenten met een middelbare school staan nu bij elkaar**, op
