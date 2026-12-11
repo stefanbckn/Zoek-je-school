@@ -1,4 +1,4 @@
-import type { Provincie } from '../types'
+import type { Provincie } from '../types.ts'
 
 /**
  * De volgorde waarin de provincies in de filterkolom staan: alfabetisch, met Brussel

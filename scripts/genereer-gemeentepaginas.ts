@@ -20,8 +20,9 @@ import { fileURLToPath } from 'node:url'
 import { heeftAanbod, scholenMetAanbod } from '../src/lib/aanbod.ts'
 import { DOMEIN_RIJEN, domeinLabel } from '../src/lib/domein.ts'
 import { haversineKm } from '../src/lib/haversine.ts'
-import type { Campus, DatasetMeta } from '../src/types.ts'
+import type { Campus, DatasetMeta, Provincie } from '../src/types.ts'
 import { alleSteden } from './gemeenten-afgeleid.ts'
+import { overzicht, type OverzichtGemeente } from './gemeenteoverzicht-html.ts'
 import { pagina } from './gemeentepagina-html.ts'
 import { UITVOERMAP, anker, controleerSlugs, hoortBij, stadPad, type Stad } from './steden.ts'
 
@@ -44,7 +45,7 @@ export interface Profiel {
   netten: { net: string; scholen: number }[]
   okanAdressen: number
   duaalRichtingen: number
-  buurgemeenten: { gemeente: string; adressen: number; km: number }[]
+  buurgemeenten: Buurgemeente[]
   midden: { lat: number; lon: number }
   /** De plaatsnamen die samen deze stad vormen, voor de dieplinks naar de zoeker. */
   gemeenteNamen: string[]
@@ -52,6 +53,14 @@ export interface Profiel {
   groepen: Groep[]
   /** Delen uit `stad.groepen.alle` waar geen enkel adres met aanbod staat. */
   delenZonderSchool: string[]
+}
+
+/** Een andere gemeente met een eigen pagina, binnen BUURT_KM. */
+export interface Buurgemeente {
+  naam: string
+  slug: string
+  adressen: number
+  km: number
 }
 
 export interface Groep {
@@ -78,8 +87,10 @@ function main(): void {
 
   rmSync(resolve(WORTEL, UITVOERMAP), { recursive: true, force: true })
 
+  const perProvincie = new Map<Provincie, OverzichtGemeente[]>()
+
   for (const stad of stedenAlles) {
-    const profiel = maakProfiel(stad, zichtbaar)
+    const profiel = maakProfiel(stad, zichtbaar, stedenAlles)
     const alle = stad.groepen?.alle
     if (alle) {
       const metSchool = new Set(profiel.groepen.map((g) => g.naam))
@@ -99,6 +110,11 @@ function main(): void {
           'Controleer de code tegen het veld "niscode" in vestigingen.json.',
       )
     }
+    const provincie = provincieVan(profiel.adressen)
+    perProvincie.set(provincie, [
+      ...(perProvincie.get(provincie) ?? []),
+      { naam: stad.naam, slug: stad.slug, scholen: profiel.aantalScholen },
+    ])
     const map = resolve(WORTEL, UITVOERMAP, stad.slug)
     mkdirSync(map, { recursive: true })
     writeFileSync(resolve(map, 'index.html'), pagina(stad, profiel, meta), 'utf8')
@@ -109,10 +125,11 @@ function main(): void {
     )
   }
 
+  writeFileSync(resolve(WORTEL, UITVOERMAP, 'index.html'), overzicht(perProvincie), 'utf8')
   schrijfSitemap(stedenAlles)
 }
 
-function maakProfiel(stad: Stad, alle: Campus[]): Profiel {
+function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
   const hoortErbij = (c: Campus) => hoortBij(stad, c.niscode)
   const adressen = alle
     .filter(hoortErbij)
@@ -198,12 +215,23 @@ function maakProfiel(stad: Stad, alle: Campus[]): Profiel {
       .sort((a, b) => a.net.localeCompare(b.net, 'nl')),
     okanAdressen,
     duaalRichtingen: duaal.size,
-    buurgemeenten: buurgemeenten(stad, midden, alle),
+    buurgemeenten: buurgemeenten(stad, midden, alle, stedenAlles),
     midden,
     gemeenteNamen: plaatsnamen(adressen),
     groepen: groepen(stad, adressen),
     delenZonderSchool: [],
   }
+}
+
+/** De provincie met de meeste adressen: na een fusie kan de bron er voor één gemeente twee geven. */
+function provincieVan(adressen: Campus[]): Provincie {
+  const tellingen = new Map<Provincie, number>()
+  for (const c of adressen) {
+    if (c.provincie) tellingen.set(c.provincie, (tellingen.get(c.provincie) ?? 0) + 1)
+  }
+  const meeste = [...tellingen.entries()].sort((a, b) => b[1] - a[1])[0]
+  if (!meeste) throw new Error(`Geen provincie bekend voor ${adressen[0]?.gemeente}.`)
+  return meeste[0]
 }
 
 function plaatsnamen(adressen: Campus[]): string[] {
@@ -266,8 +294,9 @@ function buurgemeenten(
   stad: Stad,
   midden: { lat: number; lon: number },
   alle: Campus[],
-): { gemeente: string; adressen: number; km: number }[] {
-  const per = new Map<string, { adressen: number; km: number }>()
+  stedenAlles: Stad[],
+): Buurgemeente[] {
+  const per = new Map<string, Buurgemeente>()
   for (const c of alle) {
     // Op niscode uitsluiten, niet op naam: anders staat Sint-Andries als buurgemeente van
     // Brugge terwijl het Brugge zelf is.
@@ -275,15 +304,19 @@ function buurgemeenten(
     if (c.lat === null || c.lon === null) continue
     const km = haversineKm(midden.lat, midden.lon, c.lat, c.lon)
     if (km > BUURT_KM) continue
-    const vorig = per.get(c.gemeente)
-    per.set(c.gemeente, {
+    // Per pagina en niet per plaatsnaam: Assebroek en Brugge wijzen naar dezelfde pagina en
+    // horen dus één regel te zijn.
+    const buur = stedenAlles.find((s) => hoortBij(s, c.niscode))
+    if (!buur) continue
+    const vorig = per.get(buur.slug)
+    per.set(buur.slug, {
+      naam: buur.naam,
+      slug: buur.slug,
       adressen: (vorig?.adressen ?? 0) + 1,
       km: Math.min(vorig?.km ?? Infinity, km),
     })
   }
-  return [...per.entries()]
-    .map(([gemeente, v]) => ({ gemeente, ...v }))
-    .sort((a, b) => a.km - b.km)
+  return [...per.values()].sort((a, b) => a.km - b.km)
 }
 
 /**
@@ -294,7 +327,7 @@ function buurgemeenten(
  * en een foute lastmod is voor crawlers slechter dan geen.
  */
 function schrijfSitemap(stedenAlles: Stad[]): void {
-  const paden = ['/', '/uitleg/', '/uitleg/inschrijven/', ...stedenAlles.map(stadPad)]
+  const paden = ['/', '/uitleg/', '/uitleg/inschrijven/', `/${UITVOERMAP}/`, ...stedenAlles.map(stadPad)]
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<!-- Build-time gegenereerd door scripts/genereer-gemeentepaginas.ts, samen met de\n' +

@@ -8,6 +8,24 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.18.0 — 11 december 2026
+
+**Alle gemeenten met een middelbare school staan nu bij elkaar**, op
+[Scholen per gemeente](https://zoekjeschool.be/gemeente/). Je vindt de link onderaan elke pagina.
+De gemeenten staan per provincie en op alfabet, met het aantal scholen erbij.
+
+- **Van de ene gemeente naar de andere.** Onder "In de buurt" op een gemeentepagina klik je nu
+  door naar de pagina van de buurgemeente. Vroeger opende de zoeker.
+- **De uitleg over aso, tso, kso en bso heeft een eigen stukje.** Je ziet er per finaliteit welke
+  van die vier erbij horen.
+- **Duidelijkere titels in Google en Bing.** Bij een gemeente met vijf scholen of meer staat het
+  aantal in de titel. Bij kleinere gemeenten staat er nu "Middelbare scholen in de buurt van", waar
+  het woord "middelbare" ontbrak. De teksten onder het resultaat zijn ook herschreven; daar stond
+  soms "1 middelbare scholen".
+
+Zoekmachines nemen zulke wijzigingen pas over bij een volgend bezoek, en dat kan weken duren. Of
+de site er hoger door komt te staan, beslissen ze zelf.
+
 ## 2.17.0 — 24 november 2026
 
 **De eerste graad staat nu ook in "Alle richtingen".** Naast de tweede en de derde graad is er

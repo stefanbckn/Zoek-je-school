@@ -155,3 +155,16 @@ deze pagina's" hierboven: die beslissing verandert niet zodra het er honderden z
 overzichtspagina op `/gemeente/` mag bestaan als vindbaarheid tegenvalt, met een link in de
 voet, maar zoekjeschool.be zelf blijft nergens naar een gemeentepagina linken — enkel andersom:
 wie van een zoekmachine op zo'n pagina landt, vindt daar de weg naar de zoeker.
+
+### Overzicht en onderlinge links (2.18.0)
+
+De vindbaarheid viel tegen: volgens Search Console stond 71% van de vertoningen met een bekende
+zoekterm op pagina 2 of verder (stand 09/12/2026). Geen enkele pagina linkte naar de
+gemeentepagina's, zoekmachines vonden ze enkel via de sitemap. Daarom gingen de twee plannen
+hierboven door: een overzicht op `/gemeente/` met een link in de footer van elke pagina, en
+buurgemeenten die naar hun eigen pagina wijzen, gegroepeerd per pagina in plaats van per
+plaatsnaam. **De beslissing van 21/09/2026 blijft staan:** buiten de footer linkt de zoeker niet
+naar deze pagina's.
+
+In de titel staat het aantal scholen, behalve onder de 5. Schoolnamen staan bewust niet in de
+beschrijving: "de twee scholen met de meeste richtingen" uitlichten zou een rangorde zijn.
