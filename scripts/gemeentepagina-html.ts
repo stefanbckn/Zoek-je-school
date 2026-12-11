@@ -130,7 +130,15 @@ ${broodkruimel(esc(titel), ref(stad))}
 
     </div>
 
-    <!-- Beknopte footer, zelfde inhoud en zelfde klassen als uitleg/index.html en
+${voet()}
+  </body>
+</html>
+`
+}
+
+/** De footer, gedeeld met het overzicht op /gemeente/ (gemeenteoverzicht-html.ts). */
+export function voet(): string {
+  return `    <!-- Beknopte footer, zelfde inhoud en zelfde klassen als uitleg/index.html en
          src/components/Footer.tsx. Buiten de gecentreerde kolom, zodat de streep over de volle
          breedte loopt net als de kopbalk. De broncodelink is de "way to get the source" die
          artikel 13 van de AGPL vraagt en het contactadres is de voorwaarde van Transitous;
@@ -144,6 +152,9 @@ ${broodkruimel(esc(titel), ref(stad))}
         >.
       </p>
       <p class="mt-1">
+        <a href="/gemeente/" class="underline underline-offset-2">Scholen per gemeente</a>
+      </p>
+      <p class="mt-1">
         Vragen of een fout gezien?
         <a href="mailto:info@zoekjeschool.be" class="underline">info@zoekjeschool.be</a> ·
         <a href="https://github.com/stefanbckn/Zoek-je-school" target="_blank" rel="noreferrer" class="underline"
@@ -151,10 +162,7 @@ ${broodkruimel(esc(titel), ref(stad))}
         >
         onder AGPL-3.0 · © 2026 Stefan Bocken
       </p>
-    </footer>
-  </body>
-</html>
-`
+    </footer>`
 }
 
 /**
@@ -459,7 +467,7 @@ function buurt(stad: Stad, p: Profiel): string {
         <p class="mt-2 text-sm text-zacht">
           Gemeenten met middelbare scholen binnen tien kilometer, in vogelvlucht gerekend vanaf
           het midden van ${stad.gewest ? 'het gewest' : 'de stad'}. Een gemeentegrens zegt weinig over hoe ver fietsen het is.
-        </p>${buurgemeentenLijst(stad, p)}`
+        </p>${buurgemeentenLijst(p)}`
 }
 
 /**
@@ -492,17 +500,17 @@ ${adreslijst(stad, p, p.adressen)}`
           Daaronder gemeenten met middelbare scholen binnen tien kilometer, in vogelvlucht
           gerekend vanaf het midden van ${esc(stad.naam)}.
         </p>${eigen}
-        <h3 class="mt-4 font-semibold">In de buurt</h3>${buurgemeentenLijst(stad, p)}`
+        <h3 class="mt-4 font-semibold">In de buurt</h3>${buurgemeentenLijst(p)}`
 }
 
-function buurgemeentenLijst(stad: Stad, p: Profiel): string {
+function buurgemeentenLijst(p: Profiel): string {
   return `
         <ul class="mt-3 space-y-1">
 ${p.buurgemeenten
   .map(
     (b) => `          <li>
-            <a href="${zoeker(stad, [b.gemeente])}" class="text-accent underline underline-offset-2"
-              >${esc(b.gemeente)}</a
+            <a href="../${b.slug}/" class="text-accent underline underline-offset-2"
+              >${esc(b.naam)}</a
             >
             <span class="text-zacht">· ${b.adressen} ${woord(b.adressen, 'adres', 'adressen')} · ${km(b.km)}</span>
           </li>`,
@@ -540,7 +548,7 @@ function schooljaar(jaar: number | null): string {
   return jaar === null ? '' : ` voor het schooljaar ${jaar}-${jaar + 1}`
 }
 
-function woord(n: number, enkelvoud: string, meervoud: string): string {
+export function woord(n: number, enkelvoud: string, meervoud: string): string {
   return n === 1 ? enkelvoud : meervoud
 }
 
@@ -558,14 +566,14 @@ function datum(iso: string): string {
   return new Date(iso).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-function json(waarde: unknown): string {
+export function json(waarde: unknown): string {
   return JSON.stringify(waarde, null, 2)
     .split('\n')
     .map((r) => `      ${r}`)
     .join('\n')
 }
 
-function esc(waarde: string): string {
+export function esc(waarde: string): string {
   return waarde
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

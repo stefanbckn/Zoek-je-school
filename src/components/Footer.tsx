@@ -32,6 +32,12 @@ export function Footer({
             overlay, want dat lees je terwijl je de zoeker gebruikt. */}
         <a href="/uitleg/" className="underline underline-offset-2">
           Het secundair onderwijs uitgelegd
+        </a>{' '}
+        ·{' '}
+        {/* De enige weg van de zoeker naar de gemeentepagina's, en bewust enkel hier: zie
+            docs/onderzoek/gemeentepaginas.md. Zoekmachines vinden ze zo via een gewone link. */}
+        <a href="/gemeente/" className="underline underline-offset-2">
+          Scholen per gemeente
         </a>
       </p>
       {meta && (
