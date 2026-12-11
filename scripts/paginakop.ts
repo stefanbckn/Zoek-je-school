@@ -30,7 +30,7 @@ export function paginakop(huidige: KopIngang = null, ref: string | null = null):
             zoekjeschool<span class="text-signaal">.be</span>
           </span>
           <span class="hidden text-sm text-wrap text-kop-inkt/90 sm:block">
-            Middelbare scholen in Vlaanderen en Brussel
+            Middelbare scholen in de buurt, in Vlaanderen en Brussel
           </span>
         </span>
       </a>

@@ -506,7 +506,7 @@ function App() {
                   de balance van h1 uit index.css, en die kan de regelbreuk verleggen op 1024 px,
                   waar de regel over twee lijnen loopt. */}
               <span className="hidden text-sm text-wrap text-kop-inkt/90 sm:block">
-                Middelbare scholen in Vlaanderen en Brussel
+                Middelbare scholen in de buurt, in Vlaanderen en Brussel
               </span>
             </h1>
           </a>
