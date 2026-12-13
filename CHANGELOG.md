@@ -9,6 +9,21 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.18.2 — 13 december 2026
+
+Een onderhoudsversie. Op de site zelf verandert niets.
+
+**Achter de schermen**
+
+- **Elke versie krijgt voortaan vanzelf haar tag en haar Release op GitHub**, met dezelfde tekst
+  als hier. Tot nu gebeurde dat met de hand na elke nieuwe versie, en dat liep al eens mis.
+- **Een automatische controle kijkt bij elke wijziging of het versienummer en deze lijst bij
+  elkaar passen.** Zo kan er geen versie meer uitkomen waarvan de uitleg hier ontbreekt.
+
+Wat er niet in zit: een automatische test van de live site meteen na elke nieuwe versie. Netlify
+meldt een nieuwe versie niet aan GitHub, dus er is niets om op te wachten. De wekelijkse test
+blijft.
+
 ## 2.18.1 — 11 december 2026
 
 Een onderhoudsversie. Op de site zelf verandert niets.
