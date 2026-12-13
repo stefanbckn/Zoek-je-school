@@ -223,8 +223,9 @@ export function VergelijkPanel({
                   <span className="block text-xs text-zacht">{school.naam}</span>
                 )}
                 {school.leerlingenkenmerken ? (
-                  <>
-                    <span className="text-lg font-semibold text-inkt tabular-nums">
+                  // Op een telefoon getal en balkje op één regel, in de tabel onder elkaar.
+                  <span className="flex items-center gap-3 sm:block">
+                    <span className="w-14 shrink-0 text-lg font-semibold text-inkt tabular-nums sm:w-auto">
                       {percentageLabel(school.leerlingenkenmerken[kenmerk.veld])}
                     </span>
                     {/* Vaste breedte, niet de celbreedte: de kolommen zijn niet even breed,
@@ -232,9 +233,9 @@ export function VergelijkPanel({
                         smalle kolom korter dan een lager in een brede. Zie KenmerkBalkje. */}
                     <KenmerkBalkje
                       aandeel={school.leerlingenkenmerken[kenmerk.veld]}
-                      className="w-28 max-w-full"
+                      className="w-28 max-w-full max-sm:mt-0"
                     />
-                  </>
+                  </span>
                 ) : (
                   <span className="text-zacht">—</span>
                 )}
@@ -370,10 +371,29 @@ export function VergelijkPanel({
         aria-labelledby="vergelijk-titel"
       >
         {/* Op een telefoon is het venster lang. De sluitknop scrolt daarom mee, net als op de
-            schoolfiche. `-top-4` om dezelfde reden: de overlay heeft p-4. */}
-        <div className="sticky -top-4 z-30 flex items-center justify-between rounded-t-xl border-b border-rand bg-kaart py-1 pr-1 pl-4 sm:hidden print:hidden">
-          <span className="text-sm text-zacht">Vergelijken</span>
-          <SluitKnop onClose={onClose} />
+            schoolfiche. `-top-4` om dezelfde reden: de overlay heeft p-4.
+            Bij "Gegevens" hangt de letterstrook eronder: welke school A is, moet je kunnen zien
+            zonder terug te scrollen. Verborgen voor schermlezers, want elke letter in de rijen
+            draagt de volledige naam al als verborgen tekst. */}
+        <div className="sticky -top-4 z-30 rounded-t-xl bg-kaart sm:hidden print:hidden">
+          <div className="flex items-center justify-between border-b border-rand py-1 pr-1 pl-4">
+            <span className="text-sm text-zacht">Vergelijken</span>
+            <SluitKnop onClose={onClose} />
+          </div>
+          {weergave === 'gegevens' && (
+            <ul
+              aria-hidden="true"
+              className="grid gap-x-3 gap-y-1.5 border-b-2 border-inkt px-4 py-2 text-[0.8125rem] text-inkt"
+              style={{ gridTemplateColumns: `repeat(${Math.min(campussen.length, 2)}, minmax(0, 1fr))` }}
+            >
+              {campussen.map((campus, i) => (
+                <li key={campus.id} className="flex min-w-0 items-center gap-1.5">
+                  <Letter i={i} />
+                  <span className="truncate">{naamVan(campus)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="px-4 pt-4 sm:px-8 sm:pt-7 print:p-0">
           {/* Enkel op papier: wie het blad later op tafel vindt, ziet waar het vandaan komt en
@@ -537,77 +557,89 @@ export function VergelijkPanel({
             </div>
 
             {/* Op een telefoon draait het om: per onderwerp de scholen onder elkaar. Een stapel
-                per adres, zoals vroeger, liet je enkel nog onthouden in plaats van vergelijken:
-                om twee percentages naast elkaar te zien, moest je door een heel adres scrollen. */}
+                per adres, zoals vroeger, liet je enkel nog onthouden in plaats van vergelijken.
+                Elke school krijgt een letter in de volgorde waarin ze aangevinkt werd, geen
+                rangorde. Met de volle naam voor elke waarde was de naam het grootste deel van
+                het scherm en liepen de rijen door elkaar; nu is elke rij letter plus waarde. */}
             <div className="mt-2 sm:hidden print:hidden">
-              {/* Wat de tabel in zijn kop toont: net, adres en afstand. Hier één keer bovenaan,
-                  daarna staat enkel nog de naam bij elke waarde. */}
               <ul className="mx-4 mt-4 flex flex-col divide-y divide-rand border-y border-rand">
-                {campussen.map((campus) => (
-                  <li key={campus.id} className="py-3">
-                    <SchoolKop campus={campus} naam={naamVan(campus)} />
+                {campussen.map((campus, i) => (
+                  <li key={campus.id} className="flex gap-3 py-3">
+                    <Letter i={i} groot />
+                    <div className="min-w-0">
+                      <SchoolKop campus={campus} naam={naamVan(campus)} />
+                    </div>
                   </li>
                 ))}
               </ul>
               {blokken.map((blok) => (
-                <section key={blok.titel} aria-labelledby={`blok-${blok.titel}`}>
-                  <h3 id={`blok-${blok.titel}`} className="px-4 pt-6 pb-2 text-base font-semibold text-inkt">
+                <section key={blok.titel} aria-labelledby={`blok-${blok.titel}`} className="mt-7">
+                  <h3 id={`blok-${blok.titel}`} className="px-4 text-lg leading-tight font-bold text-inkt">
                     {blok.titel}
                     {blok.bijschrift && (
-                      <span className="block text-[0.8125rem] font-normal text-zacht">
+                      <span className="mt-0.5 block text-[0.8125rem] font-normal text-zacht">
                         {blok.bijschrift}
                       </span>
                     )}
                   </h3>
                   {blok.rijen.map((rij) => (
-                    <div key={rij.kop} className={`border-t border-rand px-4 py-3 ${rij.className ?? ''}`}>
-                      <p className="text-sm font-semibold text-inkt">
+                    <div key={rij.kop} className={`px-4 pt-4 ${rij.className ?? ''}`}>
+                      <p className="text-[0.8125rem] text-zacht">
                         {rij.kop}
-                        {rij.uitleg && (
-                          <span className="ml-1.5 text-xs font-normal text-zacht">{rij.uitleg}</span>
-                        )}
+                        {rij.uitleg && `, ${rij.uitleg}`}
                       </p>
-                      <dl className="mt-1.5 flex flex-col gap-3 text-sm">
-                        {campussen.map((campus, i) =>
-                          rij.naast ? (
-                            <div key={campus.id} className="flex items-baseline justify-between gap-3">
-                              <dt className="min-w-0 text-[0.8125rem] text-zacht">{naamVan(campus)}</dt>
-                              <dd className="shrink-0 text-right text-inkt">{rij.cellen[i]}</dd>
-                            </div>
-                          ) : (
-                            <div key={campus.id}>
-                              <dt className="text-[0.8125rem] text-zacht">{naamVan(campus)}</dt>
-                              <dd className="mt-0.5 text-inkt">{rij.cellen[i]}</dd>
-                            </div>
-                          ),
-                        )}
+                      <dl
+                        className={`mt-1.5 text-sm ${rij.naast ? 'flex flex-wrap gap-x-5 gap-y-2' : 'flex flex-col gap-2.5'}`}
+                      >
+                        {campussen.map((campus, i) => (
+                          <div key={campus.id} className="flex min-w-0 items-start gap-2.5">
+                            <dt className="shrink-0">
+                              <Letter i={i} />
+                              <span className="sr-only">{naamVan(campus)}</span>
+                            </dt>
+                            <dd className="min-w-0 text-inkt">{rij.cellen[i]}</dd>
+                          </div>
+                        ))}
                       </dl>
                     </div>
                   ))}
                   {blok.metGraden &&
-                    graden.map((graad) => {
+                    graden.map((graad, gi) => {
                       const open = graadIsOpen(graad)
                       return (
-                        <div key={graad} className="border-t border-rand">
+                        <div
+                          key={graad}
+                          className={`mx-4 border-b border-rand ${gi === 0 ? 'mt-4 border-t' : ''}`}
+                        >
                           <button
                             type="button"
                             aria-expanded={open}
                             onClick={() => wisselGraad(graad)}
-                            className="flex min-h-12 w-full items-center gap-1.5 px-4 text-left text-sm font-semibold text-inkt"
+                            className="flex min-h-12 w-full items-center gap-2 text-left text-sm font-semibold text-inkt"
                           >
                             <Driehoek className={open ? 'rotate-90' : ''} />
-                            {graad}
+                            <span className="flex-1">{graad}</span>
                           </button>
-                          <dl className="flex flex-col gap-2 px-4 pb-3 text-sm">
+                          <dl
+                            className={`pb-3 text-sm ${open ? 'flex flex-col gap-3' : 'flex flex-wrap gap-x-5 gap-y-2'}`}
+                          >
                             {campussen.map((campus, i) => (
-                              <div key={campus.id}>
-                                <div className="flex items-baseline justify-between gap-3">
-                                  <dt className="min-w-0 text-[0.8125rem] text-zacht">
-                                    {naamVan(campus)}
-                                  </dt>
-                                  <dd className="shrink-0 text-inkt">{aantalLabel(i, graad)}</dd>
-                                </div>
-                                {open && <dd className="pl-3">{graadLijst(i, graad)}</dd>}
+                              <div key={campus.id} className="flex min-w-0 items-start gap-2.5">
+                                <dt className="shrink-0">
+                                  <Letter i={i} />
+                                  <span className="sr-only">{naamVan(campus)}</span>
+                                </dt>
+                                <dd className="min-w-0 text-inkt [&>ul]:mt-0">
+                                  {open ? (
+                                    (graadLijst(i, graad) ?? <span className="text-zacht">—</span>)
+                                  ) : (
+                                    <span className="tabular-nums">
+                                      {groepVan(i, graad)?.richtingen.length ?? (
+                                        <span className="text-zacht">—</span>
+                                      )}
+                                    </span>
+                                  )}
+                                </dd>
                               </div>
                             ))}
                           </dl>
@@ -639,6 +671,23 @@ export function VergelijkPanel({
         )}
       </div>
     </div>
+  )
+}
+
+/**
+ * De letter van een school in de vergelijking op een telefoon. A is de eerst aangevinkte school,
+ * geen beste: de volgorde komt van de bezoeker. Een vorm met tekst, geen kleur per school.
+ */
+function Letter({ i, groot = false }: { i: number; groot?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-grid shrink-0 place-items-center rounded-md bg-inkt font-bold text-kaart ${
+        groot ? 'size-7 text-sm' : 'size-5 text-xs'
+      }`}
+    >
+      {String.fromCharCode(65 + i)}
+    </span>
   )
 }
 
