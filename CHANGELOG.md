@@ -9,7 +9,7 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
-## Niet uitgebracht
+## 2.20.0 — 13 december 2026
 
 **Scholen vergelijken is opnieuw opgebouwd**, in dezelfde stijl als de nieuwe schoolfiche.
 
