@@ -112,19 +112,16 @@ automatisch, en `release.yml` zet tag en Release. Wat daarbij verwart:
 - **Een push met enkel `.md`-wijzigingen bouwt niet.** De `ignore`-regel in `netlify.toml`
   annuleert de build als er buiten de documentatie niets veranderde. Terecht — er valt dan niets
   te deployen. Komt een échte wijziging ooit niet live, kijk daar dan eerst.
-- **Terugdraaien** gaat in Netlify zelf: zet de vorige productiedeploy terug live (Deploys →
-  de vorige deploy → publiceren). Daarna de fout op een `fix/`-branch oplossen zoals altijd.
+- **Terugdraaien** gaat in Netlify zelf, in twee stappen (Netlify-docs, "Manage deploys",
+  nagelezen 13/12/2026):
+  1. In de lijst **Deploys** de vorige geslaagde deploy openen en **Publish Deploy** kiezen. Er
+     wordt niets opnieuw gebouwd; de oude versie staat meteen live.
+  2. Meteen daarna in dezelfde lijst **Lock to stop auto publishing**. Anders zet de volgende
+     merge op `main` de kapotte versie gewoon terug live: het automatisch publiceren blijft na
+     een rollback aan.
 
-De workflows in `.github/workflows/`, ter oriëntatie:
-
-| Workflow | Wanneer | Wat |
-| --- | --- | --- |
-| `ci.yml` ("Build en tests") | Elke PR en push op `main` | oxlint, `npm test`, `npm run build`, versiecheck |
-| `release.yml` ("Tag en Release") | Push op `main` die `package.json` raakt | Tag `v<versie>` en GitHub Release, als die nog niet bestaan |
-| `controles.yml` ("Links en kleuren") | PR aan `src/index.css`; per kwartaal | Kleurcheck; linkcheck met issue `links` |
-| `rooktest.yml` ("Rooktest live site") | Elke maandag; handmatig met `url` | Playwright op de live site of een deploy preview |
-| `onderhoud.yml` ("Onderhoudsrapport") | De eerste van de maand | Issue `onderhoud` met de stand van de pakketten |
-| `ververs-scholendata.yml` | Per kwartaal; handmatig | PR met verse scholendata |
+  Daarna de fout op een `fix/`-branch oplossen zoals altijd, en na die merge **Unlock to start
+  auto publishing**. Zolang de lock staat, bouwt Netlify wel, maar publiceert het niets.
 
 ### Vóór de PR
 
@@ -210,4 +207,8 @@ Twee dingen om te weten:
 - **`gh` is ingelogd** (account `stefanbckn`, scope `repo`), dus `gh pr create`, `gh issue` en
   `gh release create` werken gewoon. Pushen blijft iets waar per keer akkoord voor nodig is, ook
   voor een tag.
+- **De PR maakt Claude zelf aan, maar pas na een vraag.** Na de push: kort zeggen welke PR er
+  komt (titel, van welke branch naar `main`), vragen of hij aangemaakt mag worden, en hem dan
+  zelf aanmaken met de template ingevuld. Niet de gebruiker een link geven om het zelf te doen,
+  en ook niet ongevraagd aanmaken.
 
