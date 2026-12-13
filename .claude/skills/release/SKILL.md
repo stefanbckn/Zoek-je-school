@@ -68,9 +68,10 @@ Drie plaatsen moeten samen kloppen:
 
 - **`package.json`** draagt de huidige versie. Zet het nummer in de versie-branch zelf, niet
   achteraf op `main` — dan komt de bump mee in de PR die de functionaliteit brengt.
-- **Een git tag per release**, `v<versie>` (bv. `v0.3.0`), gezet op `main` *nadat* de PR gemerged
-  is. Nooit taggen op een branch die nog niet gemerged is — die commit ligt na de merge niet meer
-  in de geschiedenis van `main`, dus de tag wijst dan naar een losse commit.
+- **Een git tag per release**, `v<versie>` (bv. `v0.3.0`), op `main` *nadat* de PR gemerged
+  is. Sinds 2.18.2 zet `release.yml` die zelf; zie stap 3 hieronder. Zet nooit een tag op een
+  branch die nog niet gemerged is: die commit ligt na de merge niet meer in de geschiedenis van
+  `main`, dus de tag wijst dan naar een losse commit.
 - **De branchnaam** draagt het versienummer: `v0.5.0-lege-vestigingen-filteren` voor een
   roadmapthema. Losse bugfixronden buiten een versie blijven `fix/<kort-onderwerp>`; die krijgen
   hun nummer pas wanneer ze in een release meegaan.
@@ -86,8 +87,13 @@ op GitHub. Werkwijze:
    Netlify-deploy die uit de merge volgt nog het vorige nummer, en bevat de commit waar de tag
    op komt te staan een changelog met "Niet uitgebracht" erin. Dat is bij 0.4.0 misgegaan: de
    correctie belandde ná de tag.
-3. Ná de merge: de tag zetten, en dezelfde tekst als GitHub Release bij die tag plakken. Het
-   bestand is de bron, de Release is de kopie.
+   CI controleert dit: `scripts/versiecheck.ts` faalt als `package.json` en de bovenste kop niet
+   hetzelfde nummer met datum dragen, of als er bij een bump nog "Niet uitgebracht" staat.
+3. Ná de merge zet de workflow `release.yml` de tag en maakt hij de GitHub Release, met de kop
+   als titel en de sectie uit de changelog als tekst. Het bestand is de bron, de Release is de
+   kopie. Kijk in Releases of hij er staat. Faalde de workflow, dan met de hand:
+   `gh release create v<versie> --target main --title "<kop>" --notes-file <(node scripts/releasenotes.ts <versie>)`
+   — pas na akkoord, want dat zet ook een tag op GitHub.
 
 Schrijf de notes vanuit wat een bezoeker merkt ("je ziet nu de reistijd met bus of trein"), niet
 als opsomming van commits — die staat al in git. Wat er niet werkt of niet meegenomen is, hoort er
@@ -98,7 +104,7 @@ is het maar één filter; PATCH bij bugfixes en tekstcorrecties zonder gedragswi
 aangekondigd is.
 
 **Wat wanneer live gaat.** De volledige gang: branch → PR → merge in `main` → Netlify deployt
-automatisch → tag zetten → GitHub Release aanmaken. Twee dingen die daarbij verwarren:
+automatisch, en `release.yml` zet tag en Release. Wat daarbij verwart:
 
 - **Een tag of een release deployt niets.** Netlify luistert enkel naar pushes op `main`; geen
   enkele workflow in `.github/workflows/` deployt. De site staat dus al live vóór de tag bestaat;
@@ -113,7 +119,8 @@ De workflows in `.github/workflows/`, ter oriëntatie:
 
 | Workflow | Wanneer | Wat |
 | --- | --- | --- |
-| `ci.yml` ("Build en tests") | Elke PR en push op `main` | oxlint, `npm test`, `npm run build` |
+| `ci.yml` ("Build en tests") | Elke PR en push op `main` | oxlint, `npm test`, `npm run build`, versiecheck |
+| `release.yml` ("Tag en Release") | Push op `main` die `package.json` raakt | Tag `v<versie>` en GitHub Release, als die nog niet bestaan |
 | `controles.yml` ("Links en kleuren") | PR aan `src/index.css`; per kwartaal | Kleurcheck; linkcheck met issue `links` |
 | `rooktest.yml` ("Rooktest live site") | Elke maandag; handmatig met `url` | Playwright op de live site of een deploy preview |
 | `onderhoud.yml` ("Onderhoudsrapport") | De eerste van de maand | Issue `onderhoud` met de stand van de pakketten |
@@ -152,8 +159,8 @@ in onze eigen repo, dus je mag er gewoon commits aan toevoegen:
 4. Changelog-kop met versie en datum. Schrijf erbij of een bezoeker iets merkt, en hoe groot het
    risico voor ons was: "high" bij GitHub is de ernst van het lek in het algemeen, niet voor dit
    project (een pakket dat enkel bij de build draait, raakt de bezoeker niet).
-5. `npm run build` en `npm test`, commit, en pas pushen na akkoord. Daarna merge, tag en
-   Release zoals hierboven.
+5. `npm run build` en `npm test`, commit, en pas pushen na akkoord. Na de merge zet
+   `release.yml` tag en Release, zoals hierboven.
 6. Na de merge lokaal `git pull` en `npm ci`, anders draait de dev-server nog de oude versie.
 
 Twee dingen om te weten:
