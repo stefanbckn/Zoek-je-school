@@ -37,7 +37,11 @@ const bronnen = import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.ts'
   eager: true,
 })
 
-/** Commentaar weghalen, zodat een uitleg als "geen `localStorage`" niet als code telt. */
+/**
+ * Commentaar weghalen, zodat een uitleg als "geen `localStorage`" niet als code telt. Eenvoudig
+ * gehouden: `//` of `/*` binnen een string wordt ook als commentaar gezien. In de bestanden die
+ * hier gelezen worden, komt dat niet voor.
+ */
 function zonderCommentaar(bron: string): string {
   return bron.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
 }
@@ -82,6 +86,8 @@ describe('voorwaarde 1: de onderwerpen zijn voor elke school dezelfde vragen', (
     expect([...namen].filter((naam) => tekst.includes(naam))).toEqual([])
   })
 
+  // Bewust strenger dan de regel: ook een neutraal getal ("na 16 uur") laat dit falen. Vraag
+  // eerst of het mag, in plaats van de test af te zwakken.
   it('een onderwerp bevat geen getal, dus ook geen cijfer over een school', () => {
     for (const o of ONDERWERPEN) {
       expect([o.titel, o.vraag, o.tip ?? ''].join(' ')).not.toMatch(/\d/)
@@ -231,7 +237,14 @@ describe('voorwaarde 3: er wordt niets bewaard', () => {
     }
   })
 
-  it.each(['./beslisblad.ts', '../components/Beslisblad.tsx'])(
+  // App en het vergelijkingsvenster houden het blad als state vast; daar zou het het
+  // makkelijkst "even" opgeslagen worden. De themakeuze staat in lib/thema.ts, niet hier.
+  it.each([
+    './beslisblad.ts',
+    '../components/Beslisblad.tsx',
+    '../App.tsx',
+    '../components/VergelijkPanel.tsx',
+  ])(
     '%s bevat geen code die iets opslaat of verstuurt',
     (pad) => {
       const code = zonderCommentaar(bron(pad))
@@ -240,7 +253,7 @@ describe('voorwaarde 3: er wordt niets bewaard', () => {
     },
   )
 
-  it('het blad leeft als gewone React-state in App, zonder iets te bewaren', () => {
+  it('het blad leeft als gewone React-state in App', () => {
     const app = zonderCommentaar(bron('../App.tsx'))
     expect(app).toMatch(/useState<Beslisblad>\(LEEG_BLAD\)/)
   })
@@ -251,21 +264,31 @@ describe('voorwaarde 4: de uitkomst vloeit nooit terug naar de lijst, de kaart o
   const gebruikers = Object.entries(bronnen)
     .filter(([pad]) => pad !== './beslisblad.ts')
     .map(([pad, tekst]) => {
-      const imports = [...zonderCommentaar(tekst).matchAll(
-        /import\s+(type\s+)?\{([^}]*)\}\s+from\s+'[./]*(?:lib\/)?beslisblad'/g,
-      )]
+      const code = zonderCommentaar(tekst)
+      // Elke verwijzing naar de module, in welke vorm ook: import, re-export, import().
+      const verwijzingen = [...code.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"][^'"]*\/beslisblad['"]/g)]
+      // Enkel deze vorm kunnen we lezen; al de rest telt als onleesbaar en laat de test falen.
+      const imports = [
+        ...code.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+['"][^'"]*\/beslisblad['"]/g),
+      ]
       return {
         pad,
+        onleesbaar: verwijzingen.length - imports.length,
         waarden: imports
           .filter((m) => !m[1])
           .flatMap((m) => m[2].split(',').map((s) => s.trim()))
           .filter(Boolean)
           .sort(),
         enkelTypes: imports.length > 0 && imports.every((m) => m[1]),
-        gebruikt: imports.length > 0,
+        gebruikt: verwijzingen.length > 0,
       }
     })
     .filter((g) => g.gebruikt)
+
+  it('elk bestand haalt de module binnen met een gewone import met namen', () => {
+    // Een `import * as`, een re-export of een `import()` zou de controles hieronder omzeilen.
+    expect(gebruikers.filter((g) => g.onleesbaar !== 0).map((g) => g.pad)).toEqual([])
+  })
 
   it('enkel App, het vergelijkingsvenster en het beslisblad zelf gebruiken de module', () => {
     expect(gebruikers.map((g) => g.pad).sort()).toEqual([
@@ -292,6 +315,8 @@ describe('voorwaarde 4: de uitkomst vloeit nooit terug naar de lijst, de kaart o
     expect(paneel.enkelTypes).toBe(true)
   })
 
+  // Bewust strenger dan de regel: ook een link zonder uitslag laat dit falen. Wie er een
+  // toevoegt, kijkt eerst na dat er niets van de uitslag in komt, en past dan pas de test aan.
   it('het beslisblad zet niets in de URL, de geschiedenis of een link', () => {
     const code = zonderCommentaar(bron('../components/Beslisblad.tsx'))
     expect(code).not.toMatch(/\bhref\b|history\.|location\.|URLSearchParams|navigator\.share/)
