@@ -1,0 +1,63 @@
+# Zet na een merge met een nieuw versienummer de tag v<versie> en maakt de GitHub Release.
+#
+# Tot 2.18.2 waren dat twee stappen met de hand na elke merge, en ze liepen al eens mis: een tag
+# op een commit die na de merge niet meer in main zat. Hier komt de tag altijd op de commit die
+# op main staat, en de tekst van de Release komt uit CHANGELOG.md (de bron; de Release is de
+# kopie). scripts/versiecheck.ts heeft in de PR al nagekeken dat die sectie er is.
+#
+# Bestaat de tag al, dan doet deze workflow niets. Een push op main zonder versiewijziging
+# (een .md-fix, een Dependabot-PR zonder bump) laat dus geen sporen na.
+#
+# Een tag of Release deployt niets: Netlify bouwt enkel op pushes naar main.
+name: Tag en Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # Node 26 draait .ts-bestanden rechtstreeks (type stripping), dus geen npm ci nodig.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Tag en Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          VERSIE=$(node -p 'require("./package.json").version')
+          TAG="v$VERSIE"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG bestaat al; niets te doen."
+            exit 0
+          fi
+
+          node scripts/releasenotes.ts "$VERSIE" > /tmp/notes.md
+          TITEL=$(node scripts/releasenotes.ts "$VERSIE" --titel)
+
+          # gh release create zet de tag zelf op --target als hij nog niet bestaat
+          # ("automatic tag creation" in gh release create --help).
+          gh release create "$TAG" \
+            --target "$SHA" \
+            --title "$TITEL" \
+            --notes-file /tmp/notes.md
+          echo "Release $TAG aangemaakt op $SHA." >> "$GITHUB_STEP_SUMMARY"
