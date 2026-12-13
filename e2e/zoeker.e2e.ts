@@ -82,11 +82,12 @@ test('zoeken, fiche, fietsroute en dieplink naar Transitous', async ({ page, con
   const fiche = page.getByRole('dialog')
 
   await test.step('fietsafstand via onze Netlify Function', async () => {
-    await expect(fiche.getByText(/\d km · \d+ min \(fietsroute/)).toBeVisible()
+    // Sinds 2.19.0 staan de minuten groot en de afstand eronder, in twee aparte regels.
+    await expect(fiche.getByText(/^\d+([,.]\d)? km langs de fietsroute$/)).toBeVisible()
   })
 
   await test.step('reistijd met openbaar vervoer via Transitous', async () => {
-    await expect(fiche.getByText(/\d+ min · (rechtstreeks|\d+× overstappen)/)).toBeVisible()
+    await expect(fiche.getByText(/^(rechtstreeks|\d+× overstappen)/)).toBeVisible()
   })
 
   await test.step('fietsroute getekend op de kaart', async () => {
