@@ -19,6 +19,7 @@ import { huisnummerLabel } from '../lib/adres'
 import { datumLabel, KENMERKEN, percentageLabel } from '../lib/leerlingenkenmerken'
 import { KenmerkBalkje } from './KenmerkBalkje'
 import { FietsrouteVenster } from './FietsrouteVenster'
+import { Driehoek } from './Driehoek'
 import { richtingInKeuzes, type RichtingKeuze } from '../lib/richtingkeuze'
 import { useDialoogFocus } from '../lib/useDialoogFocus'
 
@@ -457,18 +458,7 @@ export function DetailPanel({
                         className="group border-b border-rand"
                       >
                         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 py-2 [&::-webkit-details-marker]:hidden">
-                          {/* Dicht wijst naar rechts, open naar beneden. De draai is kort en valt
-                              weg bij "beperkte beweging". De schermlezer hoort de stand al van
-                              <details> zelf, dus het teken staat aria-hidden. Getekend en geen
-                              ▸-teken: Plus Jakarta heeft dat teken niet, en uit de systeemletter
-                              kwam het piepklein. */}
-                          <svg
-                            aria-hidden="true"
-                            viewBox="0 0 10 10"
-                            className="size-4 shrink-0 text-inkt transition-transform duration-150 ease-out group-open:rotate-90 motion-reduce:transition-none"
-                          >
-                            <path d="M3 1.5 8.5 5 3 8.5z" fill="currentColor" />
-                          </svg>
+                          <Driehoek className="group-open:rotate-90" />
                           <span className="flex-1 text-[0.9375rem] font-semibold text-inkt">
                             {groep.graad}
                           </span>

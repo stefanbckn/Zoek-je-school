@@ -9,6 +9,26 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## Niet uitgebracht
+
+**Scholen vergelijken is opnieuw opgebouwd**, in dezelfde stijl als de nieuwe schoolfiche.
+
+- **Bovenaan elke kolom staat de naam van de school**, met het net en het adres eronder. Op een
+  computer blijft die kop staan terwijl je scrolt, zodat je altijd weet welke kolom welke
+  school is.
+- **De gegevens staan in drie blokken:** studieaanbod, leerlingenkenmerken en contact. Het
+  aantal richtingen staat groot, zodat je het in één blik naast elkaar ziet.
+- **De graden klappen open en dicht**, voor alle scholen tegelijk. Dicht zie je per school
+  hoeveel richtingen er zijn, of een streepje als de school die graad niet heeft. Op papier
+  staan de richtingen er altijd bij.
+- **Op een telefoon vergelijk je per onderwerp.** De scholen staan onder elkaar, met hun naam
+  ervoor, zodat twee cijfers vlak bij elkaar staan in plaats van een heel scherm uit elkaar.
+- **"Jullie keuze" is één gelinieerd blad**, zonder de kaartjes die bij elk onderwerp de naam
+  en het adres van elke school herhaalden. Links staat de vraag, in elke kolom de notities
+  over één school. De beste krijgt een donkere lijn en een lichte achtergrond.
+- **Jullie volgorde staat onder de kolom van elke school**, met de plaats en het getal. Op
+  papier krijgt een lege notitie een paar lijnen om met de pen in te vullen.
+
 ## 2.19.0 — 13 december 2026
 
 **De schoolfiche is opnieuw opgebouwd.** Wat een ouder het eerst wil weten, staat nu ook het

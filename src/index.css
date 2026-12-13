@@ -428,6 +428,21 @@ p {
   text-wrap: pretty;
 }
 
+/* Het notitieveld van het beslisblad, gelinieerd als een schrift: het blad is bedoeld om mee
+   te nemen naar de infodag, en lijnen zeggen zonder uitleg "hier schrijf je". De regelhoogte
+   ligt vast op de lijnafstand, anders lopen tekst en lijnen na twee regels uit elkaar. De lijn
+   is de randkleur, dus ze schakelt mee met het thema. Op papier staat het veld verborgen. */
+.gelinieerd {
+  line-height: 1.75rem;
+  background-image: linear-gradient(to bottom, transparent calc(1.75rem - 1px), var(--c-rand) calc(1.75rem - 1px));
+  background-size: 100% 1.75rem;
+  background-attachment: local;
+}
+
+.gelinieerd:focus-visible {
+  outline-offset: 4px;
+}
+
 /* Leaflet maakt de bol focusbaar met Tab; zonder dit is er geen zichtbare focus. */
 .cluster-bol:focus-visible {
   outline: 3px solid var(--c-signaal);

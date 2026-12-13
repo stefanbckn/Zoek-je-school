@@ -120,9 +120,16 @@ dan hetzelfde.**
 ## Vergelijken
 
 - **Maximum 4 adressen.** Bij vijf kolommen wordt een kolom smaller dan een schoolnaam.
-- **Op mobiel bestaat de functie wél**, met een zijwaarts scrollende tabel en een vastgezette
-  kenmerkkolom. De kolombreedtes zijn zo gezet dat de volgende kolom net aankijkt; dat is de
-  aanzet om te scrollen.
+- **Op mobiel bestaat de functie wél**, maar omgedraaid: per onderwerp staan de scholen onder
+  elkaar, met hun naam ervoor. Vanaf sm is het een tabel met een vastgezette onderwerpkolom.
+  De rijen staan één keer als gegevens (`TabelRij`) en worden twee keer getekend, zodat de
+  twee weergaven niet uit elkaar lopen.
+- **De kolomkop is de schoolnaam** (`SchoolKop`, via `schoolLabel`), niet het adres, en is
+  dezelfde in "Gegevens" en "Jullie keuze". Vanaf lg blijft hij bovenaan staan; daaronder kan
+  dat niet, want daar scrolt de tabel zijwaarts.
+- **Een graad is één rij voor alle scholen** en klapt voor allemaal tegelijk open. Dicht staat
+  het aantal, open de richtingen, op papier altijd de richtingen. Een streepje betekent dat
+  het adres die graad niet heeft; dat ís de vergelijking.
 - **Exporteren gebeurt als afdruk**, niet als link of CSV. Zo gekozen door de gebruiker.
 
 ## Het beslisblad "Jullie keuze"
@@ -149,10 +156,14 @@ in CLAUDE.md; de rekenregels in `src/lib/beslisblad.ts`, de vorm in `Beslisblad.
   naam (398 van de 1075) vraagt het blad bovenaan "Welke school bedoelen jullie?". **Knip
   geen gemeenschappelijk begin af**: doorgemeten gaf dat naast "Moretus" ook "De", "GO!" en
   "Vrije".
+- **Eén gelinieerd blad, geen kaartjes.** Links het onderwerp, daarnaast één kolom per school
+  (vanaf lg en op papier); de volgorde staat onder de kolom van elke school. Op een telefoon
+  staan de scholen per onderwerp onder elkaar, en de volgorde in de volgorde van hun plaats.
 - **Op papier geen `<textarea>`.** Die snijdt lange tekst af. Het veld is `print:hidden` en
-  ernaast staat de notitie als gewone tekst, of een stippellijn als ze leeg is. De print-CSS
-  zet de lettergroottes van `.beslisblad-blok` apart: de rem-groottes van Tailwind krimpen niet
-  mee met de 8.5pt van het venster, en dan stond de vraag groter dan de titel.
+  ernaast staat de notitie als gewone tekst, of stippellijnen om op te schrijven als ze leeg
+  is. De print-CSS zet de lettergroottes van `.beslisblad-blok` apart: de rem-groottes van
+  Tailwind krimpen niet mee met de 8.5pt van het venster, en dan stond de vraag groter dan de
+  titel.
 
 ## Print
 
