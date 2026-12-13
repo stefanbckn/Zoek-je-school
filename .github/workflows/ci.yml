@@ -38,3 +38,20 @@ jobs:
       - run: npm test
       # tsc -b dekt zowel tsconfig.app.json als tsconfig.node.json, dus ook scripts/ en netlify/.
       - run: npm run build
+      # package.json en de bovenste kop van CHANGELOG.md moeten dezelfde versie dragen. Bij een PR
+      # ook: stijgt de versie tegenover de base-branch, dan mag er geen "Niet uitgebracht" meer
+      # in de changelog staan (zo ging het mis bij 0.4.0). Een stap in deze job en geen eigen job,
+      # zodat één verplichte check "check" in de branch protection volstaat.
+      - name: Versie en changelog
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ -n "$BASE_REF" ]; then
+            git fetch --quiet --depth=1 origin "$BASE_REF"
+            VORIGE=$(git show FETCH_HEAD:package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
+            npx tsx scripts/versiecheck.ts --vorige "$VORIGE"
+          else
+            npx tsx scripts/versiecheck.ts
+          fi
