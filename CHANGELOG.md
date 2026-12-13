@@ -9,6 +9,17 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.18.3 — 13 december 2026
+
+Een onderhoudsversie. Op de site zelf verandert niets.
+
+**Achter de schermen**
+
+- **Een tag die al vooraf op een verkeerde plaats stond, valt nu op.** Dan maakt de automatische
+  Release op GitHub geen Release meer op de verkeerde versie, maar meldt hij het probleem.
+- **De werkwijze om bij een fout terug te keren naar de vorige versie van de site is
+  rechtgezet**, volgens de documentatie van Netlify.
+
 ## 2.18.2 — 13 december 2026
 
 Een onderhoudsversie. Op de site zelf verandert niets.
