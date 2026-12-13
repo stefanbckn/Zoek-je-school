@@ -51,6 +51,20 @@ jobs:
             exit 0
           fi
 
+          # Bestaat de tag al (met de hand gezet) maar de Release nog niet, dan gebruikt gh die tag
+          # en negeert het --target. Wijst hij naar een andere commit dan deze merge, bijvoorbeeld
+          # een commit op de versie-branch, dan liever rood dan een Release op de verkeerde commit.
+          # Niet zelf verplaatsen: een tag op GitHub verschuiven beslist de gebruiker.
+          # `^{}` geeft bij een geannoteerde tag de commit; een gewone tag heeft die regel niet.
+          BESTAAND=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
+          if [ -z "$BESTAAND" ]; then
+            BESTAAND=$(git ls-remote origin "refs/tags/$TAG" | cut -f1)
+          fi
+          if [ -n "$BESTAAND" ] && [ "$BESTAAND" != "$SHA" ]; then
+            echo "::error::Tag $TAG bestaat al en wijst naar $BESTAAND, niet naar deze merge ($SHA). Verwijder de tag of zet hem op de juiste commit, en draai deze workflow opnieuw."
+            exit 1
+          fi
+
           node scripts/releasenotes.ts "$VERSIE" > /tmp/notes.md
           TITEL=$(node scripts/releasenotes.ts "$VERSIE" --titel)
 
