@@ -66,9 +66,8 @@ oude thema te blijven": een filter erbij is een MINOR, hoe klein ook.
 
 Drie plaatsen moeten samen kloppen:
 
-- **`package.json`** draagt de huidige versie. Staat sinds de merge van 0.4.0 op `0.4.0`. Zet
-  het nummer in de versie-branch zelf, niet achteraf op `main` — dan komt de bump mee in de PR
-  die de functionaliteit brengt.
+- **`package.json`** draagt de huidige versie. Zet het nummer in de versie-branch zelf, niet
+  achteraf op `main` — dan komt de bump mee in de PR die de functionaliteit brengt.
 - **Een git tag per release**, `v<versie>` (bv. `v0.3.0`), gezet op `main` *nadat* de PR gemerged
   is. Nooit taggen op een branch die nog niet gemerged is — die commit ligt na de merge niet meer
   in de geschiedenis van `main`, dus de tag wijst dan naar een losse commit.
@@ -101,13 +100,38 @@ aangekondigd is.
 **Wat wanneer live gaat.** De volledige gang: branch → PR → merge in `main` → Netlify deployt
 automatisch → tag zetten → GitHub Release aanmaken. Twee dingen die daarbij verwarren:
 
-- **Een tag of een release deployt niets.** Netlify luistert enkel naar pushes op `main`, en de
-  enige workflow in `.github/workflows/` is de kwartaalverversing van de scholendata. De site
-  staat dus al live vóór de tag bestaat; taggen en releasen zijn boekhouding. Rustig een dag
-  later doen mag.
+- **Een tag of een release deployt niets.** Netlify luistert enkel naar pushes op `main`; geen
+  enkele workflow in `.github/workflows/` deployt. De site staat dus al live vóór de tag bestaat;
+  taggen en releasen zijn boekhouding.
 - **Een push met enkel `.md`-wijzigingen bouwt niet.** De `ignore`-regel in `netlify.toml`
   annuleert de build als er buiten de documentatie niets veranderde. Terecht — er valt dan niets
   te deployen. Komt een échte wijziging ooit niet live, kijk daar dan eerst.
+- **Terugdraaien** gaat in Netlify zelf: zet de vorige productiedeploy terug live (Deploys →
+  de vorige deploy → publiceren). Daarna de fout op een `fix/`-branch oplossen zoals altijd.
+
+De workflows in `.github/workflows/`, ter oriëntatie:
+
+| Workflow | Wanneer | Wat |
+| --- | --- | --- |
+| `ci.yml` ("Build en tests") | Elke PR en push op `main` | oxlint, `npm test`, `npm run build` |
+| `controles.yml` ("Links en kleuren") | PR aan `src/index.css`; per kwartaal | Kleurcheck; linkcheck met issue `links` |
+| `rooktest.yml` ("Rooktest live site") | Elke maandag; handmatig met `url` | Playwright op de live site of een deploy preview |
+| `onderhoud.yml` ("Onderhoudsrapport") | De eerste van de maand | Issue `onderhoud` met de stand van de pakketten |
+| `ververs-scholendata.yml` | Per kwartaal; handmatig | PR met verse scholendata |
+
+### Vóór de PR
+
+Na `npm run build`, `npm run lint` en `npm test`, en vóór je om akkoord voor de push vraagt:
+
+1. **`/code-review`** op de diff tegenover `main`. Altijd.
+2. **`/security-review`** als de wijziging aan `netlify.toml`, `netlify/`, `src/lib/net.ts` of
+   `index.html` komt: daar zitten de CSP, de function en de live calls.
+3. Raakt een versie-PR diezelfde bestanden, start dan na de push de rooktest met de URL van de
+   deploy preview (Actions → "Rooktest live site" → Run workflow → `url`). Een mislukking daar
+   opent bewust geen issue; ze hoort in de PR.
+
+De bevindingen gaan naar de gebruiker. Niets automatisch "fixen": de gebruiker beslist wat ermee
+gebeurt.
 
 ### Dependabot-PR's uitbrengen
 
@@ -164,8 +188,8 @@ Twee dingen om te weten:
   achteraf hernoemen is rommelig. Niet zelf inschatten — de gebruiker beslist dat.
 - **Begin elke nieuwe versie op een eigen branch, meteen bij de eerste commit.** Niet op `main`
   werken en achteraf verplaatsen. Naamgeving: `v0.4.0-gok-indicatoren` — het volledige
-  versienummer plus een kort thema. Alleen losse fixes buiten een versie mogen rechtstreeks
-  op `main`.
+  versienummer plus een kort thema. Niets gaat rechtstreeks op `main`, ook geen losse fix: die
+  gaat via een `fix/`-branch en een PR.
 - **Maak een branch met `git switch -c <naam> --no-track origin/main`.** `--no-track` is hier
   geen detail: zonder dat zet `git checkout -b <naam> origin/main` de upstream van de nieuwe
   branch op `origin/main`, en dan gaat een gewone `git push` van die branch rechtstreeks naar
@@ -177,7 +201,6 @@ Twee dingen om te weten:
   (`git@github.com:stefanbckn/Zoek-je-school.git`, SSH — de HTTPS-remote heeft geen credentials).
   Netlify deployt enkel vanaf `main`, dus werk op een branch gaat niet live tot de PR gemerged is.
 - **`gh` is ingelogd** (account `stefanbckn`, scope `repo`), dus `gh pr create`, `gh issue` en
-  `gh release create` werken gewoon. De regel hierboven in deze skill dat het niet ingelogd was,
-  gold tot 03/09/2026. Pushen blijft wel iets waar per keer akkoord voor nodig is, ook voor een
-  tag.
+  `gh release create` werken gewoon. Pushen blijft iets waar per keer akkoord voor nodig is, ook
+  voor een tag.
 

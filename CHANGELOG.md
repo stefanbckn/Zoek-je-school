@@ -3,7 +3,8 @@
 Release notes per uitgebrachte versie, geschreven vanuit wat een bezoeker van de site merkt —
 niet als lijst van commits, die staat al in de git-geschiedenis.
 
-De nummering volgt MAJOR.MINOR.PATCH; zie de sectie Versienummering in [CLAUDE.md](./CLAUDE.md).
+De nummering volgt MAJOR.MINOR.PATCH; zie de sectie Versienummering in
+[de release-werkwijze](./.claude/skills/release/SKILL.md).
 Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
