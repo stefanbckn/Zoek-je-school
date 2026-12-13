@@ -21,10 +21,9 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 - **De graden klappen open en dicht**, voor alle scholen tegelijk. Dicht zie je per school
   hoeveel richtingen er zijn, of een streepje als de school die graad niet heeft. Op papier
   staan de richtingen er altijd bij.
-- **Op een telefoon vergelijk je per onderwerp.** Elke school krijgt een letter, in de volgorde
-  waarin je ze aanvinkte. Bovenaan blijft een strook staan met welke letter bij welke school
-  hoort, en elke rij is letter plus waarde. Zo staan de cijfers vlak bij elkaar in plaats van
-  verstopt tussen lange schoolnamen.
+- **Op een telefoon staan twee scholen naast elkaar**, met hun naam boven de kolom. Die namen
+  blijven staan terwijl je scrolt, zodat elke waarde onder haar eigen school staat. Vergelijk
+  je er drie of vier, tik dan een naam aan om een andere school in die kolom te zetten.
 - **"Jullie keuze" is één gelinieerd blad**, zonder de kaartjes die bij elk onderwerp de naam
   en het adres van elke school herhaalden. Links staat de vraag, in elke kolom de notities
   over één school. De beste krijgt een donkere lijn en een lichte achtergrond.

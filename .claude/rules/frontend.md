@@ -120,12 +120,12 @@ dan hetzelfde.**
 ## Vergelijken
 
 - **Maximum 4 adressen.** Bij vijf kolommen wordt een kolom smaller dan een schoolnaam.
-- **Op mobiel bestaat de functie wél**, maar omgedraaid: per onderwerp staan de scholen onder
-  elkaar. Elke school krijgt een letter (A, B, C, D) in de volgorde van aanvinken, met een
-  vaste letterstrook onder de sluitknop; elke rij is letter plus waarde. Met de volle naam voor
-  elke waarde liep het scherm door elkaar. **Enkel bij "Gegevens"**: in het beslisblad blijven
-  de volle namen, want daar zou een letter A als "de beste" kunnen lezen. Vanaf sm is het een
-  tabel met een vastgezette onderwerpkolom.
+- **Op mobiel staan twee scholen naast elkaar**, in twee echte kolommen. Hun namen hangen vast
+  onder de sluitknop; bij drie of vier scholen is elke naam een keuzelijst om te wisselen.
+  Vanaf sm is het een tabel met een vastgezette onderwerpkolom. **Niet terug naar scholen
+  onder elkaar:** met de volle naam voor elke waarde en daarna met een letter per school
+  liepen de gegevens door elkaar en moest je namen onthouden (afgewezen door de gebruiker bij
+  2.20.0). Enkel bij "Gegevens"; het beslisblad heeft zijn eigen opbouw.
   De rijen staan één keer als gegevens (`TabelRij`) en worden twee keer getekend, zodat de
   twee weergaven niet uit elkaar lopen.
 - **De kolomkop is de schoolnaam** (`SchoolKop`, via `schoolLabel`), niet het adres, en is

@@ -12,6 +12,7 @@ import {
 } from '../lib/aanbod'
 import { NET_CHIP, NET_STYLES } from '../lib/net'
 import { schoolLabel } from '../lib/vergelijking'
+import { huisnummerLabel } from '../lib/adres'
 import { datumLabel, KENMERKEN, percentageLabel } from '../lib/leerlingenkenmerken'
 import { KenmerkBalkje } from './KenmerkBalkje'
 import { useDialoogFocus } from '../lib/useDialoogFocus'
@@ -26,8 +27,6 @@ interface TabelRij {
   kop: string
   /** Korte uitleg onder het label, één keer voor de hele rij in plaats van in elke cel. */
   uitleg?: string
-  /** Op een telefoon past de waarde naast de schoolnaam (een getal). Anders staat ze eronder. */
-  naast?: boolean
   className?: string
   cellen: React.ReactNode[]
 }
@@ -63,9 +62,8 @@ type Weergave = 'gegevens' | 'keuze'
  *
  * **Waarom dit op een telefoon anders is.** Een tabel van vier kolommen past daar niet: ze is
  * 668 px breed in een venster van 311 px, dus je zag één adres tegelijk. Onder de sm-grens
- * draait de tabel daarom om: per onderwerp staan de scholen onder elkaar, met hun naam ervoor.
- * Zo liggen twee percentages nog altijd vlak bij elkaar. De tabel zelf blijft vanaf sm en op
- * papier. De functie helemaal weglaten op een telefoon zou precies de bezoeker straffen die
+ * staan daarom twee scholen naast elkaar, en kies je bovenaan welke twee. De tabel zelf blijft
+ * vanaf sm en op papier. De functie helemaal weglaten op een telefoon zou precies de bezoeker straffen die
  * geen laptop bij de hand heeft.
  */
 export function VergelijkPanel({
@@ -102,6 +100,11 @@ export function VergelijkPanel({
     () => selectieSleutel !== '' && window.matchMedia('(min-width: 64rem)').matches,
     [selectieSleutel],
   )
+  // Op een telefoon staan twee scholen naast elkaar; dit zijn de ids van de linkse en de
+  // rechtse kolom. Hoort bij een selectie: verandert die, dan begint het weer bij de eerste twee.
+  const [paarStand, setPaarStand] = useState<{ sleutel: string; ids: [string, string] } | null>(
+    null,
+  )
 
   if (!open) return null
 
@@ -115,6 +118,26 @@ export function VergelijkPanel({
     aanbodPerCampus.flatMap((aanbod) => aanbod.map((r) => r.graad ?? 'Overige')),
   )
   const naamVan = (campus: CampusMetAfstand) => schoolLabel(campus, blad.schoolnaam[campus.id])
+
+  /** De twee scholen naast elkaar op een telefoon. Standaard de eerste twee. */
+  const geldigPaar =
+    paarStand?.sleutel === selectieSleutel &&
+    paarStand.ids.every((id) => campussen.some((c) => c.id === id))
+  const paarIds: [string, string] = geldigPaar
+    ? paarStand.ids
+    : [campussen[0].id, campussen[1]?.id ?? campussen[0].id]
+  const paar = paarIds.map((id) => campussen.find((c) => c.id === id)!) as [
+    CampusMetAfstand,
+    CampusMetAfstand,
+  ]
+  const kiesbaar = campussen.length > 2
+  /** Kies een school voor één kolom. Staat die al in de andere kolom, dan wisselen ze om. */
+  function kiesKolom(kant: 0 | 1, id: string) {
+    const ids: [string, string] = [...paarIds]
+    if (ids[1 - kant] === id) ids[1 - kant] = ids[kant]
+    ids[kant] = id
+    setPaarStand({ sleutel: selectieSleutel, ids })
+  }
   const meerdereScholen = campussen.some((c) => c.scholen.length > 1)
 
   /** De richtingen van één adres in één graad, of null als het adres die graad niet heeft. */
@@ -166,7 +189,6 @@ export function VergelijkPanel({
       : []),
     {
       kop: 'Richtingen',
-      naast: true,
       cellen: campussen.map((campus, i) =>
         aanbodPerCampus[i].length > 0 ? (
           <span key={campus.id} className="text-[1.375rem] leading-none font-bold tabular-nums">
@@ -223,9 +245,8 @@ export function VergelijkPanel({
                   <span className="block text-xs text-zacht">{school.naam}</span>
                 )}
                 {school.leerlingenkenmerken ? (
-                  // Op een telefoon getal en balkje op één regel, in de tabel onder elkaar.
-                  <span className="flex items-center gap-3 sm:block">
-                    <span className="w-14 shrink-0 text-lg font-semibold text-inkt tabular-nums sm:w-auto">
+                  <>
+                    <span className="text-lg font-semibold text-inkt tabular-nums">
                       {percentageLabel(school.leerlingenkenmerken[kenmerk.veld])}
                     </span>
                     {/* Vaste breedte, niet de celbreedte: de kolommen zijn niet even breed,
@@ -233,9 +254,9 @@ export function VergelijkPanel({
                         smalle kolom korter dan een lager in een brede. Zie KenmerkBalkje. */}
                     <KenmerkBalkje
                       aandeel={school.leerlingenkenmerken[kenmerk.veld]}
-                      className="w-28 max-w-full max-sm:mt-0"
+                      className="w-28 max-w-full"
                     />
-                  </span>
+                  </>
                 ) : (
                   <span className="text-zacht">—</span>
                 )}
@@ -371,28 +392,69 @@ export function VergelijkPanel({
         aria-labelledby="vergelijk-titel"
       >
         {/* Op een telefoon is het venster lang. De sluitknop scrolt daarom mee, net als op de
-            schoolfiche. `-top-4` om dezelfde reden: de overlay heeft p-4.
-            Bij "Gegevens" hangt de letterstrook eronder: welke school A is, moet je kunnen zien
-            zonder terug te scrollen. Verborgen voor schermlezers, want elke letter in de rijen
-            draagt de volledige naam al als verborgen tekst. */}
+            schoolfiche. `-top-4` om dezelfde reden: de overlay heeft p-4. Bij "Gegevens" hangen
+            de namen van de twee kolommen eronder: welke kolom welke school is, moet je kunnen
+            zien zonder terug te scrollen. */}
         <div className="sticky -top-4 z-30 rounded-t-xl bg-kaart sm:hidden print:hidden">
           <div className="flex items-center justify-between border-b border-rand py-1 pr-1 pl-4">
             <span className="text-sm text-zacht">Vergelijken</span>
             <SluitKnop onClose={onClose} />
           </div>
           {weergave === 'gegevens' && (
-            <ul
-              aria-hidden="true"
-              className="grid gap-x-3 gap-y-1.5 border-b-2 border-inkt px-4 py-2 text-[0.8125rem] text-inkt"
-              style={{ gridTemplateColumns: `repeat(${Math.min(campussen.length, 2)}, minmax(0, 1fr))` }}
-            >
-              {campussen.map((campus, i) => (
-                <li key={campus.id} className="flex min-w-0 items-center gap-1.5">
-                  <Letter i={i} />
-                  <span className="truncate">{naamVan(campus)}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="border-b-2 border-inkt px-4 py-2.5">
+              <div className="grid grid-cols-2 gap-3">
+                {([0, 1] as const).map((kant) => {
+                  const campus = paar[kant]
+                  return kiesbaar ? (
+                    // De naam staat zichtbaar in de kop, de keuzelijst ligt er onzichtbaar
+                    // over: een `<select>` toont maar één regel, en een schoolnaam heeft er
+                    // vaak twee nodig. De focusrand komt dan op het vak zelf.
+                    <label
+                      key={kant}
+                      className="relative block min-h-11 rounded-lg border border-rand px-2.5 py-1.5 has-[select:focus-visible]:outline-[3px] has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[var(--c-signaal)] has-[select:focus-visible]:outline-solid"
+                    >
+                      <span aria-hidden="true" className="block min-w-0">
+                        <span className="line-clamp-3 text-[0.8125rem] leading-snug font-bold text-inkt hyphens-auto [overflow-wrap:anywhere]">
+                          {naamVan(campus)}
+                        </span>
+                        <span className="flex items-center justify-between gap-1 text-xs text-zacht">
+                          <span className="truncate">
+                            {campus.straat} {huisnummerLabel(campus.huisnummer)}
+                          </span>
+                          <Driehoek className="size-3 rotate-90 text-zacht" />
+                        </span>
+                      </span>
+                      <select
+                        value={campus.id}
+                        onChange={(e) => kiesKolom(kant, e.target.value)}
+                        aria-label={kant === 0 ? 'School in de linkse kolom' : 'School in de rechtse kolom'}
+                        className="absolute inset-0 size-full cursor-pointer opacity-0"
+                      >
+                        {campussen.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {naamVan(c)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <div key={kant} className="min-w-0">
+                      <span className="line-clamp-3 text-[0.8125rem] leading-snug font-bold text-inkt hyphens-auto [overflow-wrap:anywhere]">
+                        {naamVan(campus)}
+                      </span>
+                      <span className="block truncate text-xs text-zacht">
+                        {campus.straat} {huisnummerLabel(campus.huisnummer)}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+              {kiesbaar && (
+                <p className="mt-1.5 text-xs text-zacht">
+                  Twee van de {campussen.length} scholen. Tik een naam om te wisselen.
+                </p>
+              )}
+            </div>
           )}
         </div>
         <div className="px-4 pt-4 sm:px-8 sm:pt-7 print:p-0">
@@ -556,25 +618,19 @@ export function VergelijkPanel({
               </table>
             </div>
 
-            {/* Op een telefoon draait het om: per onderwerp de scholen onder elkaar. Een stapel
-                per adres, zoals vroeger, liet je enkel nog onthouden in plaats van vergelijken.
-                Elke school krijgt een letter in de volgorde waarin ze aangevinkt werd, geen
-                rangorde. Met de volle naam voor elke waarde was de naam het grootste deel van
-                het scherm en liepen de rijen door elkaar; nu is elke rij letter plus waarde. */}
+            {/* Op een telefoon twee scholen naast elkaar, in twee echte kolommen met de naam erboven.
+                Drie of vier kolommen passen niet op 343 px. Eerdere pogingen zetten de scholen
+                onder elkaar, eerst met de volle naam voor elke waarde en daarna met een letter
+                per school; allebei lieten ze je namen onthouden en liepen de gegevens door
+                elkaar. Twee kolommen vragen een tik om de derde school erbij te halen, maar elke
+                waarde staat onder zijn eigen school. */}
             <div className="mt-2 sm:hidden print:hidden">
-              <ul className="mx-4 mt-4 flex flex-col divide-y divide-rand border-y border-rand">
-                {campussen.map((campus, i) => (
-                  <li key={campus.id} className="flex gap-3 py-3">
-                    <Letter i={i} groot />
-                    <div className="min-w-0">
-                      <SchoolKop campus={campus} naam={naamVan(campus)} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
               {blokken.map((blok) => (
-                <section key={blok.titel} aria-labelledby={`blok-${blok.titel}`} className="mt-7">
-                  <h3 id={`blok-${blok.titel}`} className="px-4 text-lg leading-tight font-bold text-inkt">
+                <section key={blok.titel} aria-labelledby={`blok-${blok.titel}`} className="mt-6">
+                  <h3
+                    id={`blok-${blok.titel}`}
+                    className="px-4 text-lg leading-tight font-bold text-inkt"
+                  >
                     {blok.titel}
                     {blok.bijschrift && (
                       <span className="mt-0.5 block text-[0.8125rem] font-normal text-zacht">
@@ -583,66 +639,41 @@ export function VergelijkPanel({
                     )}
                   </h3>
                   {blok.rijen.map((rij) => (
-                    <div key={rij.kop} className={`px-4 pt-4 ${rij.className ?? ''}`}>
+                    <div
+                      key={rij.kop}
+                      className={`mx-4 border-b border-rand py-3 ${rij.className ?? ''}`}
+                    >
                       <p className="text-[0.8125rem] text-zacht">
                         {rij.kop}
                         {rij.uitleg && `, ${rij.uitleg}`}
                       </p>
-                      <dl
-                        className={`mt-1.5 text-sm ${rij.naast ? 'flex flex-wrap gap-x-5 gap-y-2' : 'flex flex-col gap-2.5'}`}
-                      >
-                        {campussen.map((campus, i) => (
-                          <div key={campus.id} className="flex min-w-0 items-start gap-2.5">
-                            <dt className="shrink-0">
-                              <Letter i={i} />
-                              <span className="sr-only">{naamVan(campus)}</span>
-                            </dt>
-                            <dd className="min-w-0 text-inkt">{rij.cellen[i]}</dd>
-                          </div>
-                        ))}
-                      </dl>
+                      <TweeKolommen paar={paar} naamVan={naamVan}>
+                        {(campus) => rij.cellen[campussen.indexOf(campus)]}
+                      </TweeKolommen>
                     </div>
                   ))}
                   {blok.metGraden &&
-                    graden.map((graad, gi) => {
+                    graden.map((graad) => {
                       const open = graadIsOpen(graad)
                       return (
-                        <div
-                          key={graad}
-                          className={`mx-4 border-b border-rand ${gi === 0 ? 'mt-4 border-t' : ''}`}
-                        >
+                        <div key={graad} className="mx-4 border-b border-rand pb-3">
                           <button
                             type="button"
                             aria-expanded={open}
                             onClick={() => wisselGraad(graad)}
-                            className="flex min-h-12 w-full items-center gap-2 text-left text-sm font-semibold text-inkt"
+                            className="flex min-h-11 w-full items-center gap-2 text-left text-sm font-semibold text-inkt"
                           >
                             <Driehoek className={open ? 'rotate-90' : ''} />
-                            <span className="flex-1">{graad}</span>
+                            {graad}
                           </button>
-                          <dl
-                            className={`pb-3 text-sm ${open ? 'flex flex-col gap-3' : 'flex flex-wrap gap-x-5 gap-y-2'}`}
-                          >
-                            {campussen.map((campus, i) => (
-                              <div key={campus.id} className="flex min-w-0 items-start gap-2.5">
-                                <dt className="shrink-0">
-                                  <Letter i={i} />
-                                  <span className="sr-only">{naamVan(campus)}</span>
-                                </dt>
-                                <dd className="min-w-0 text-inkt [&>ul]:mt-0">
-                                  {open ? (
-                                    (graadLijst(i, graad) ?? <span className="text-zacht">—</span>)
-                                  ) : (
-                                    <span className="tabular-nums">
-                                      {groepVan(i, graad)?.richtingen.length ?? (
-                                        <span className="text-zacht">—</span>
-                                      )}
-                                    </span>
-                                  )}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
+                          <TweeKolommen paar={paar} naamVan={naamVan}>
+                            {(campus) => {
+                              const i = campussen.indexOf(campus)
+                              return open
+                                ? (graadLijst(i, graad) ?? <span className="text-zacht">—</span>)
+                                : aantalLabel(i, graad)
+                            }}
+                          </TweeKolommen>
                         </div>
                       )
                     })}
@@ -675,19 +706,27 @@ export function VergelijkPanel({
 }
 
 /**
- * De letter van een school in de vergelijking op een telefoon. A is de eerst aangevinkte school,
- * geen beste: de volgorde komt van de bezoeker. Een vorm met tekst, geen kleur per school.
+ * Eén rij op een telefoon: twee cellen naast elkaar, links en rechts zoals de namen in de kop.
+ * De schoolnaam staat er voor een schermlezer bij, want de kop is voor hem maar een keuzelijst.
  */
-function Letter({ i, groot = false }: { i: number; groot?: boolean }) {
+function TweeKolommen({
+  paar,
+  naamVan,
+  children,
+}: {
+  paar: [CampusMetAfstand, CampusMetAfstand]
+  naamVan: (campus: CampusMetAfstand) => string
+  children: (campus: CampusMetAfstand) => React.ReactNode
+}) {
   return (
-    <span
-      aria-hidden="true"
-      className={`inline-grid shrink-0 place-items-center rounded-md bg-inkt font-bold text-kaart ${
-        groot ? 'size-7 text-sm' : 'size-5 text-xs'
-      }`}
-    >
-      {String.fromCharCode(65 + i)}
-    </span>
+    <dl className="mt-1.5 grid grid-cols-2 gap-3 text-sm">
+      {paar.map((campus, kant) => (
+        <div key={kant} className="min-w-0 break-words text-inkt [&_ul]:mt-0">
+          <dt className="sr-only">{naamVan(campus)}</dt>
+          <dd>{children(campus)}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
