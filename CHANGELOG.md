@@ -9,7 +9,7 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
-## Niet uitgebracht
+## 2.19.0 — 13 december 2026
 
 **De schoolfiche is opnieuw opgebouwd.** Wat een ouder het eerst wil weten, staat nu ook het
 eerst.
