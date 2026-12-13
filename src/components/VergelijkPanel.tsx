@@ -142,18 +142,25 @@ export function VergelijkPanel({
       ? [
           {
             kop: 'Scholen op dit adres',
-            cellen: campussen.map((campus) => (
-              <ul key={campus.id} className="flex flex-col gap-1.5">
-                {campus.scholen.map((school) => (
-                  <li key={school.id}>
-                    <span className="text-inkt">{school.naam}</span>
-                    <span className={`ml-1 ${NET_CHIP} ${NET_STYLES[school.net]}`}>
-                      {school.net}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )),
+            // Bij één school staat de naam al in de kop; hem herhalen zegt niets.
+            cellen: campussen.map((campus) =>
+              campus.scholen.length === 1 ? (
+                <span key={campus.id} className="text-zacht">
+                  Enkel deze school
+                </span>
+              ) : (
+                <ul key={campus.id} className="flex flex-col gap-1.5">
+                  {campus.scholen.map((school) => (
+                    <li key={school.id}>
+                      <span className="text-inkt">{school.naam}</span>
+                      <span className={`ml-1 ${NET_CHIP} ${NET_STYLES[school.net]}`}>
+                        {school.net}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ),
+            ),
           },
         ]
       : []),
@@ -354,7 +361,7 @@ export function VergelijkPanel({
       role="presentation"
     >
       <div
-        className="vergelijk-afdruk mt-4 w-full max-w-5xl rounded-xl border border-rand bg-kaart shadow-xl sm:mt-8 print:m-0 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none"
+        className="vergelijk-afdruk mt-4 w-full max-w-5xl rounded-xl border border-rand bg-kaart shadow-xl sm:mt-8 print:m-0 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none focus:outline-none"
         onClick={(e) => e.stopPropagation()}
         ref={vensterRef}
         tabIndex={-1}
@@ -533,6 +540,15 @@ export function VergelijkPanel({
                 per adres, zoals vroeger, liet je enkel nog onthouden in plaats van vergelijken:
                 om twee percentages naast elkaar te zien, moest je door een heel adres scrollen. */}
             <div className="mt-2 sm:hidden print:hidden">
+              {/* Wat de tabel in zijn kop toont: net, adres en afstand. Hier één keer bovenaan,
+                  daarna staat enkel nog de naam bij elke waarde. */}
+              <ul className="mx-4 mt-4 flex flex-col divide-y divide-rand border-y border-rand">
+                {campussen.map((campus) => (
+                  <li key={campus.id} className="py-3">
+                    <SchoolKop campus={campus} naam={naamVan(campus)} />
+                  </li>
+                ))}
+              </ul>
               {blokken.map((blok) => (
                 <section key={blok.titel} aria-labelledby={`blok-${blok.titel}`}>
                   <h3 id={`blok-${blok.titel}`} className="px-4 pt-6 pb-2 text-base font-semibold text-inkt">
