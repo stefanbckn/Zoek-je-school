@@ -9,6 +9,18 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.18.5 — 13 december 2026
+
+Een onderhoudsversie. Op de site zelf verandert niets.
+
+**Achter de schermen**
+
+- **Het beslisblad "Jullie keuze" heeft nu tests.** Ze bewaken de vier voorwaarden waaronder
+  het blad punten mag optellen: dezelfde vragen voor elke school, gewicht en keuze van de
+  ouder, niets bewaard, en een uitkomst die nergens anders op de site opduikt. Breekt een
+  latere wijziging een van die vier, dan faalt de controle op de PR in plaats van dat het
+  ongemerkt live gaat.
+
 ## 2.18.4 — 13 december 2026
 
 Een onderhoudsversie. Op de site zelf verandert niets.
