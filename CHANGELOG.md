@@ -9,6 +9,23 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.19.0 — 13 december 2026
+
+**De schoolfiche is opnieuw opgebouwd.** Wat een ouder het eerst wil weten, staat nu ook het
+eerst.
+
+- **De reistijd staat bovenaan, en groot.** Een lijn loopt van jullie adres naar de school, met
+  de minuten met de fiets en met het openbaar vervoer erop. Op een telefoon staan ze naast
+  elkaar, zodat je beide ziet zonder te scrollen.
+- **Op een computer is de fiche breder, met twee kolommen.** Links hoe je er geraakt en hoe je
+  de school bereikt. Rechts wat je er kan studeren en de leerlingenkenmerken.
+- **De graden in het studieaanbod klappen open en dicht.** In de kop staat hoeveel richtingen
+  er zijn. Een graad met een richting die jullie bij de filters kozen, staat altijd open. Op
+  een telefoon zijn de andere dicht, op een computer enkel de lange.
+- **De link naar de officiële fiche staat hoger**, direct onder de contactgegevens.
+- **Op een telefoon blijft de sluitknop bovenaan staan** terwijl je scrolt, en zijn de rijen
+  met telefoon, e-mail en website groot genoeg om met je duim aan te tikken.
+
 ## 2.18.5 — 13 december 2026
 
 Een onderhoudsversie. Op de site zelf verandert niets.

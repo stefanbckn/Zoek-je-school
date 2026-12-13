@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { CampusMetAfstand, DatasetMeta, SchoolOpCampus } from '../types'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import type { CampusMetAfstand, DatasetMeta, Richting, SchoolOpCampus } from '../types'
 import {
   campusAanbod,
   groepeerPerGraad,
@@ -66,6 +66,15 @@ export function DetailPanel({
   const campusId = campus?.id
   const aankomstmoment = useMemo(() => (campusId ? volgendeSchooldagOchtend() : null), [campusId])
   const vensterRef = useDialoogFocus<HTMLDivElement>(Boolean(campus && school))
+
+  // De schermbreedte bij het openen van dit adres, voor de beginstand van de graden. Eén keer
+  // per adres en niet bij elke render: anders klapt een graad die de bezoeker zelf dicht- of
+  // openklapte vanzelf om wanneer het venster over de 64rem breder of smaller wordt en er
+  // daarna iets opnieuw tekent (de OV-reis die binnenkomt bijvoorbeeld).
+  const breedBijOpenen = useMemo(
+    () => Boolean(campusId) && window.matchMedia('(min-width: 64rem)').matches,
+    [campusId],
+  )
 
   useEffect(() => {
     // Een open kaartvenster hoort bij de vorige school; bij een andere school of een ander adres
@@ -142,14 +151,23 @@ export function DetailPanel({
     ? transitousPlannerUrl(routePunten.van, routePunten.naar, routePunten.namen, aankomstmoment)
     : null
 
+  // Welke graden openstaan als de fiche opent. Een graad met een gekozen richting staat altijd
+  // open: daarom staat dit adres in de lijst. Op een breed scherm staan ook de korte graden
+  // open, want daar is plaats. Op een telefoon is de rest dicht, anders duwt een school met
+  // dertig richtingen de kenmerken een paar schermen naar beneden. Het aantal richtingen staat
+  // in de kop, zodat dichtgeklapt niet "leeg" lijkt.
+  const graadOpen = (richtingen: typeof aanbod) =>
+    richtingen.some((r) => richtingInKeuzes(r, richtingKeuzes)) ||
+    (breedBijOpenen && richtingen.length <= GRAAD_OPEN_TOT)
+
   return (
     <div
-      className="fixed inset-0 z-20 flex items-start justify-center bg-black/30 p-4 overflow-y-auto"
+      className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-black/30 p-4 lg:p-8"
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="mt-8 w-full max-w-lg rounded-lg bg-kaart p-6 shadow-xl focus:outline-none"
+        className="mt-4 w-full max-w-lg rounded-xl border border-rand bg-kaart shadow-xl focus:outline-none lg:mt-4 lg:max-w-[55rem]"
         onClick={(e) => e.stopPropagation()}
         ref={vensterRef}
         tabIndex={-1}
@@ -157,400 +175,535 @@ export function DetailPanel({
         aria-modal="true"
         aria-labelledby="detail-titel"
       >
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="detail-titel" className="text-lg font-semibold text-inkt">{school.naam}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center text-zacht hover:text-inkt"
-            aria-label="Sluiten"
-          >
-            ✕
-          </button>
+        {/* Op een smal scherm is de fiche lang. De sluitknop scrolt daarom mee, zodat je niet
+            terug naar boven moet om weg te geraken. Op een breed scherm staat hij in de kop. */}
+        <div className="sticky -top-4 z-10 flex items-center justify-between rounded-t-xl border-b border-rand bg-kaart py-1 pr-1 pl-5 lg:hidden">
+          <span className="text-sm text-zacht">Schoolfiche</span>
+          <SluitKnop onClose={onClose} />
         </div>
 
-        <span
-          className={`mt-2 inline-block ${NET_CHIP} ${NET_STYLES[school.net]}`}
-        >
-          {school.net}
-        </span>
-
-        {campus.scholen.length > 1 && (
-          <p className="mt-2 text-xs text-zacht">
-            Deelt dit adres met {campus.scholen.length - 1}{' '}
-            {campus.scholen.length - 1 === 1 ? 'andere school' : 'andere scholen'}:{' '}
-            {campus.scholen
-              .filter((s) => s.id !== school.id)
-              .map((s) => s.naam)
-              .join(', ')}
-          </p>
-        )}
-
-        {/* Adres en contact staan bovenaan en apart van de reisinformatie. Wie een school
-            aanklikt, wil eerst weten wáár ze ligt en hoe je ze bereikt; die vier gegevens
-            stonden eerder als gewone regels tussen de (veel wijdlopiger) fiets- en OV-blokken,
-            waardoor ze wegvielen. */}
-        <address className="mt-4 not-italic">
-          <p className="text-base font-medium text-inkt">
-            {campus.straat} {huisnummerLabel(campus.huisnummer)}
-          </p>
-          <p className="text-sm text-zacht">
-            {campus.postcode} {campus.gemeente}
+        <header className="border-b border-rand px-5 pt-5 pb-5 lg:px-8 lg:pt-7 lg:pb-6">
+          <div className="flex items-start justify-between gap-4">
+            <h2
+              id="detail-titel"
+              className="max-w-[24ch] text-[1.625rem] leading-tight font-bold tracking-tight text-inkt lg:text-2xl"
+            >
+              {school.naam}
+            </h2>
+            <div className="-mt-2 -mr-3 hidden lg:block">
+              <SluitKnop onClose={onClose} />
+            </div>
+          </div>
+          <address className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 not-italic">
+            <span className={`${NET_CHIP} ${NET_STYLES[school.net]}`}>{school.net}</span>
+            <span className="text-base text-inkt">
+              {/* trim(): zonder huisnummer stond er anders "Colomalaan , 2800 Mechelen". */}
+              {`${campus.straat} ${huisnummerLabel(campus.huisnummer)}`.trim()}, {campus.postcode}{' '}
+              {campus.gemeente}
+            </span>
             {campus.afstandKm !== null && (
-              <>
-                {' · '}
-                {campus.afstandKm.toLocaleString('nl-BE', { maximumFractionDigits: 1 })} km
-                in vogelvlucht
-              </>
+              <span className="text-sm text-zacht">
+                {campus.afstandKm.toLocaleString('nl-BE', { maximumFractionDigits: 1 })} km in
+                vogelvlucht
+              </span>
             )}
-          </p>
+          </address>
           {campus.lat === null && (
-            <p className="mt-0.5 text-xs text-waarschuwing">
+            <p className="mt-1 text-xs text-waarschuwing">
               Geen coördinaten bekend in de brondata — niet op de kaart en geen afstand
               berekenbaar.
             </p>
           )}
-        </address>
-
-        {/* Elke rij is volledig aanklikbaar: bellen op een telefoon, mailen, of naar de site.
-            De labels links houden de kolom scanbaar zonder dat er iconen bij moeten. */}
-        {(school.telefoon || school.email || school.website) && (
-          <ul className="mt-3 divide-y divide-rand overflow-hidden rounded-md border border-rand text-sm">
-            {school.telefoon && (
-              <li>
-                <a
-                  href={`tel:${school.telefoon.replace(/[^\d+]/g, '')}`}
-                  className="flex items-baseline justify-between gap-3 px-3 py-2 hover:bg-hover"
-                >
-                  <span className="text-zacht">Telefoon</span>
-                  <span className="text-right text-inkt">{school.telefoon}</span>
-                </a>
-              </li>
-            )}
-            {school.email && (
-              <li>
-                <a
-                  href={`mailto:${school.email}`}
-                  className="flex items-baseline justify-between gap-3 px-3 py-2 hover:bg-hover"
-                >
-                  <span className="shrink-0 text-zacht">E-mail</span>
-                  <span className="break-all text-right text-inkt">{school.email}</span>
-                </a>
-              </li>
-            )}
-            {school.website && (
-              <li>
-                <a
-                  href={school.website}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-baseline justify-between gap-3 px-3 py-2 hover:bg-hover"
-                >
-                  <span className="shrink-0 text-zacht">Website</span>
-                  {/* Enkel het domein tonen: de volledige URL is vaak een lange padnaam die
-                      de rij laat overlopen, en zegt niets extra. */}
-                  <span className="break-all text-right text-inkt">{toonUrl(school.website)}</span>
-                </a>
-              </li>
-            )}
-          </ul>
-        )}
-
-        <h3 className="mt-6 border-t border-rand pt-4 text-sm font-medium text-inkt">
-          Hoe geraak je er?
-        </h3>
-
-        <dl className="mt-3 space-y-3 text-sm">
-          {!zoeklocatie && (
-            <div>
-              <dt className="text-zacht">Met de fiets of het openbaar vervoer</dt>
-              <dd className="text-zacht italic">Vul je adres in bovenaan om dit te zien.</dd>
-            </div>
-          )}
-          {fietsroute === 'laden' && (
-            <div>
-              <dt className="text-zacht">Met de fiets</dt>
-              <dd className="text-zacht">Bezig met berekenen…</dd>
-            </div>
-          )}
-          {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'ok' && (
-            <div>
-              <dt className="text-zacht">Met de fiets</dt>
-              <dd className="text-inkt">
-                {fietsroute.route.afstandKm.toLocaleString('nl-BE', { maximumFractionDigits: 1 })} km
-                · {Math.round(fietsroute.route.duurMin)} min (fietsroute, geen
-                verkeersinschatting)
-              </dd>
-              {/* De footer draagt dezelfde attributie, maar dit paneel ligt er als modaal
-                  venster overheen. Vermeld het dus ook hier, naast het resultaat zelf. */}
-              {/* De kaart van openrouteservice neemt sinds de overstap naar routing.heigit.org
-                  geen route meer uit een link (issue #83). We tonen hun route dus zelf, in een
-                  venster. Een knop en geen link: er gaat niets naar een andere pagina. Een
-                  antwoord zonder traject (nog in de browsercache van vóór 2.16.0) toont enkel
-                  de km en minuten. */}
-              {fietsroute.route.traject.length >= 2 && (
-                <dd className="text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setFietskaartOpen(true)}
-                    className="underline text-inkt"
-                  >
-                    Bekijk de fietsroute
-                  </button>
-                  <FietsrouteVenster
-                    open={fietskaartOpen}
-                    onClose={sluitFietskaart}
-                    route={fietsroute.route}
-                    schoolNaam={school.naam}
-                    vertrekLabel={zoeklocatieLabel}
-                  />
-                </dd>
-              )}
-              {/* De vermelding zelf is contractueel verplicht (HeiGIT-voorwaarden), de link
-                  erin niet. Zie .claude/rules/reistijd.md. */}
-              <dd className="text-zacht text-xs">
-                Route © openrouteservice by HeiGIT, data van OpenStreetMap
-              </dd>
-            </div>
-          )}
-          {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'onbeschikbaar' && (
-            <div>
-              <dt className="text-zacht">Met de fiets</dt>
-              <dd className="text-zacht italic">Momenteel niet beschikbaar, probeer later opnieuw.</dd>
-            </div>
-          )}
-
-          {ovReis === 'laden' && (
-            <div>
-              <dt className="text-zacht">Met het openbaar vervoer</dt>
-              <dd className="text-zacht">Bezig met zoeken…</dd>
-            </div>
-          )}
-          {ovReis && ovReis !== 'laden' && ovReis.status === 'ok' && (
-            <div>
-              <dt className="text-zacht">Met het openbaar vervoer</dt>
-              <dd className="text-inkt">
-                {ovReis.reis.duurMin} min ·{' '}
-                {ovReis.reis.overstappen === 0
-                  ? 'rechtstreeks'
-                  : `${ovReis.reis.overstappen}× overstappen`}
-                {ovReis.reis.lijnen.length > 0 && (
-                  <>
-                    {' '}
-                    · {ovReis.reis.lijnen.length === 1 ? 'lijn' : 'lijnen'}{' '}
-                    {ovReis.reis.lijnen.join(', ')}
-                  </>
-                )}
-              </dd>
-              {/* Een reistijd zonder het moment erbij is misleidend: de dienstregeling van een
-                  woensdagochtend is een andere dan die van een zondagavond, en in een
-                  vakantieweek klopt ze sowieso niet voor een schooldag. Toon dus waarvoor
-                  gerekend is. */}
-              <dd className="text-zacht text-xs">
-                Aankomst{' '}
-                {ovReis.reis.aankomst.toLocaleString('nl-BE', {
-                  weekday: 'long',
-                  day: 'numeric',
-                  month: 'long',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-                , met {ovReis.reis.wandelMin} min stappen. Vakantiedagen zitten er niet in.
-              </dd>
-              {/* Verplichte attributie: de footer draagt ze ook, maar dit paneel ligt daar als
-                  modaal venster overheen. Zelfde reden als bij de fietsroute. */}
-              {/* Rechtstreeks naar de webplanner met déze route al ingevuld — daar staan de
-                  haltes, de vertrekuren en de alternatieven die hier niet passen. De algemene
-                  link naar Transitous staat al in de footer, dus die hoeft hier niet nog eens.
-                  Een hyperlink is geen API-gebruik; zie .claude/rules/reistijd.md. */}
-              {plannerUrl && (
-                <dd className="text-xs">
-                  <a href={plannerUrl} target="_blank" rel="noreferrer" className="underline text-inkt">
-                    Bekijk de rit stap voor stap ↗
-                  </a>
-                </dd>
-              )}
-              <dd className="text-zacht text-xs">
-                Reisadvies via Transitous, op basis van de dienstregeling van De Lijn en NMBS
-              </dd>
-            </div>
-          )}
-          {ovReis && ovReis !== 'laden' && ovReis.status === 'te-voet' && (
-            <div>
-              <dt className="text-zacht">Met het openbaar vervoer</dt>
-              <dd className="text-inkt">
-                Niet nodig: {ovReis.wandelMin} min te voet, sneller dan met bus of trein.
-              </dd>
-            </div>
-          )}
-          {ovReis && ovReis !== 'laden' && ovReis.status === 'geen-verbinding' && (
-            <div>
-              <dt className="text-zacht">Met het openbaar vervoer</dt>
-              <dd className="text-zacht italic">
-                Geen verbinding gevonden voor de ochtendspits.
-              </dd>
-            </div>
-          )}
-          {ovReis && ovReis !== 'laden' && ovReis.status === 'onbeschikbaar' && (
-            <div>
-              <dt className="text-zacht">Met het openbaar vervoer</dt>
-              <dd className="text-zacht italic">Momenteel niet beschikbaar, probeer later opnieuw.</dd>
-            </div>
-          )}
-
-        </dl>
-
-        <section className="mt-6 border-t border-rand pt-4">
-          <h3 className="text-sm font-medium text-inkt">
-            Studieaanbod
-            {schooljaarAanbod !== null && (
-              <span className="ml-1 font-normal text-zacht">
-                schooljaar {schooljaarAanbod}-{schooljaarAanbod + 1}
-              </span>
-            )}
-          </h3>
-
-          {campus.scholen.length > 1 && aanbod.length > 0 && (
-            <p className="mt-1 text-xs text-zacht">
-              Alle richtingen op dit adres samen, over de {campus.scholen.length} scholen heen.
+          {campus.scholen.length > 1 && (
+            <p className="mt-2 text-sm text-zacht">
+              Deelt dit adres met {campus.scholen.length - 1}{' '}
+              {campus.scholen.length - 1 === 1 ? 'andere school' : 'andere scholen'}:{' '}
+              {campus.scholen
+                .filter((s) => s.id !== school.id)
+                .map((s) => s.naam)
+                .join(', ')}
             </p>
           )}
+        </header>
 
-          {/* Zegt waarom dit adres in de lijst staat. Zonder markering zocht je in 27 richtingen
-              naar die ene die je in de filter koos. Vet en een vinkje, niet enkel een kleur. */}
-          {aanbod.some((r) => richtingInKeuzes(r, richtingKeuzes)) && (
-            <p className="mt-1 text-xs text-zacht">
-              <span aria-hidden="true">✓</span> Gemarkeerd: wat jullie bij de filters kozen.
-            </p>
-          )}
-
-          {aanbod.length === 0 ? (
-            <p className="mt-2 text-sm text-zacht italic">
-              Geen studieaanbod geregistreerd op dit adres. Kijk op de officiële fiche hieronder.
-            </p>
-          ) : (
-            <div className="mt-3 flex flex-col gap-4">
-              {perGraad.map((groep) => (
-                <div key={groep.graad}>
-                  <h4 className="text-xs font-semibold uppercase tracking-wide text-zacht">
-                    {groep.graad}
-                  </h4>
-                  <ul className="mt-1.5 flex flex-col gap-1">
-                    {groep.richtingen.map((richting) => {
-                      const gekozen = richtingInKeuzes(richting, richtingKeuzes)
-                      return (
-                        <li
-                          key={`${richting.code}-${richting.naam}`}
-                          className={`flex items-start justify-between gap-2 text-sm ${
-                            gekozen ? '-mx-1.5 rounded-md bg-hover px-1.5 py-0.5' : ''
-                          }`}
-                        >
-                          <span className={gekozen ? 'font-semibold text-inkt' : 'text-inkt'}>
-                            {gekozen && (
-                              <>
-                                <span aria-hidden="true" className="mr-1">
-                                  ✓
-                                </span>
-                                <span className="sr-only">Gekozen: </span>
-                              </>
-                            )}
-                            {richting.naam}
-                            {richting.duaal && (
-                              <span className="ml-1 text-xs text-zacht">(duaal leren)</span>
-                            )}
-                          </span>
-                          {richting.finaliteit !== null && (
-                            <span
-                              className={`shrink-0 ${FINALITEIT_CHIP} ${FINALITEIT_STYLES[richting.finaliteit]}`}
-                            >
-                              <span aria-hidden="true" className="text-[0.62em] leading-none">
-                                {FINALITEIT_TEKEN[richting.finaliteit]}
-                              </span>
-                              {richting.finaliteit}
-                            </span>
-                          )}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <p className="mt-3 text-xs text-zacht">
-            Richtingen zijn per graad samengevat: de brondata vermeldt elk leerjaar apart, hier
-            staat elke richting één keer. Controleer de officiële fiche voor het definitieve
-            aanbod.
-          </p>
-        </section>
-
-        {/* Leerlingenkenmerken staan ná het studieaanbod: wie een school bekijkt, zoekt eerst
-            wat je er kan studeren. Ze staan er wel bij, want ze zeggen iets over de groep waarin
-            je kind terechtkomt — met de nodige omkadering, zie de voetnoot onderaan het blok. */}
-        {kenmerkenMeta && (
-          <section className="mt-6 border-t border-rand pt-4">
-            <h3 className="text-sm font-medium text-inkt">
-              Leerlingenkenmerken
-              <span className="ml-1 font-normal text-zacht">
-                schooljaar {kenmerkenMeta.schooljaar}
-              </span>
-            </h3>
-
-            {school.leerlingenkenmerken === null ? (
+        {/* Twee kolommen op een breed scherm: links waar de school ligt en hoe je er geraakt,
+            rechts wat je er kan studeren. Op een smal scherm staan ze onder elkaar, in die
+            volgorde. */}
+        <div className="lg:grid lg:grid-cols-[20.625rem_minmax(0,1fr)]">
+          <div className="px-5 py-5 lg:border-r lg:border-rand lg:px-8 lg:py-6">
+            <h3 className="text-base font-semibold text-inkt">Hoe geraak je er?</h3>
+            {!zoeklocatie ? (
               <p className="mt-2 text-sm text-zacht italic">
-                Deze school staat niet in de publicatie van schooljaar {kenmerkenMeta.schooljaar}.
-                Dat gebeurt bij scholen die geen werkingstoelagen krijgen en bij scholen die pas
-                onlangs zijn opgesplitst of opgericht.
+                Vul je adres in bovenaan om de reistijd met de fiets en het openbaar vervoer te
+                zien.
+              </p>
+            ) : fietsroute === null && ovReis === null ? (
+              // Allebei leeg met een adres ingevuld: dan heeft de school geen coördinaten in de
+              // brondata, en valt er niets te berekenen. Een strook met lege haltes zei dat niet.
+              <p className="mt-2 text-sm text-zacht italic">
+                Zonder coördinaten van de school in de brondata kunnen we de reistijd niet
+                berekenen.
               </p>
             ) : (
+              <Reisstrook>
+                {/* Een modus zonder resultaat valt weg in plaats van een label zonder waarde te
+                    tonen. De fietsroute is null zonder ORS-key, zoals in een deploy preview. */}
+                {fietsroute !== null && (
+                  <Reismodus label="Fiets">
+                    {fietsroute === 'laden' && <ReisMelding>Bezig met berekenen…</ReisMelding>}
+                    {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'onbeschikbaar' && (
+                      <ReisMelding>Momenteel niet beschikbaar, probeer later opnieuw.</ReisMelding>
+                    )}
+                    {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'ok' && (
+                      <>
+                        <ReisDuur minuten={Math.round(fietsroute.route.duurMin)} />
+                        <dd className="text-sm text-zacht">
+                          {fietsroute.route.afstandKm.toLocaleString('nl-BE', {
+                            maximumFractionDigits: 1,
+                          })}{' '}
+                          km langs de fietsroute
+                        </dd>
+                        {/* De kaart van openrouteservice neemt sinds de overstap naar
+                            routing.heigit.org geen route meer uit een link (issue #83). We tonen
+                            hun route dus zelf, in een venster. Een knop en geen link: er gaat niets
+                            naar een andere pagina. Een antwoord zonder traject (nog in de
+                            browsercache van vóór 2.16.0) toont enkel de km en minuten. */}
+                        {fietsroute.route.traject.length >= 2 && (
+                          <dd className="mt-0.5 text-sm">
+                            <button
+                              type="button"
+                              onClick={() => setFietskaartOpen(true)}
+                              className="text-left text-inkt underline"
+                            >
+                              Bekijk de fietsroute
+                            </button>
+                            <FietsrouteVenster
+                              open={fietskaartOpen}
+                              onClose={sluitFietskaart}
+                              route={fietsroute.route}
+                              schoolNaam={school.naam}
+                              vertrekLabel={zoeklocatieLabel}
+                            />
+                          </dd>
+                        )}
+                      </>
+                    )}
+                  </Reismodus>
+                )}
+                {ovReis !== null && (
+                  <Reismodus label="Openbaar vervoer">
+                    {ovReis === 'laden' && <ReisMelding>Bezig met zoeken…</ReisMelding>}
+                    {ovReis && ovReis !== 'laden' && ovReis.status === 'onbeschikbaar' && (
+                      <ReisMelding>Momenteel niet beschikbaar, probeer later opnieuw.</ReisMelding>
+                    )}
+                    {ovReis && ovReis !== 'laden' && ovReis.status === 'geen-verbinding' && (
+                      <ReisMelding>Geen verbinding gevonden voor de ochtendspits.</ReisMelding>
+                    )}
+                    {ovReis && ovReis !== 'laden' && ovReis.status === 'te-voet' && (
+                      <dd className="text-sm text-inkt">
+                        Niet nodig: {ovReis.wandelMin} min te voet, sneller dan met bus of trein.
+                      </dd>
+                    )}
+                    {ovReis && ovReis !== 'laden' && ovReis.status === 'ok' && (
+                      <>
+                        <ReisDuur minuten={ovReis.reis.duurMin} />
+                        <dd className="text-sm text-zacht">
+                          {ovReis.reis.overstappen === 0
+                            ? 'rechtstreeks'
+                            : `${ovReis.reis.overstappen}× overstappen`}
+                          {ovReis.reis.lijnen.length > 0 && (
+                            <>
+                              {' · '}
+                              {ovReis.reis.lijnen.length === 1 ? 'lijn' : 'lijnen'}{' '}
+                              {ovReis.reis.lijnen.join(', ')}
+                            </>
+                          )}
+                        </dd>
+                        {/* Rechtstreeks naar de webplanner met déze route al ingevuld — daar staan
+                            de haltes, de vertrekuren en de alternatieven die hier niet passen. Een
+                            hyperlink is geen API-gebruik; zie .claude/rules/reistijd.md. */}
+                        {plannerUrl && (
+                          <dd className="mt-0.5 text-sm">
+                            <a
+                              href={plannerUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-inkt underline"
+                            >
+                              Bekijk de rit stap voor stap ↗
+                            </a>
+                          </dd>
+                        )}
+                      </>
+                    )}
+                  </Reismodus>
+                )}
+              </Reisstrook>
+            )}
+
+            {/* Wat bij de reistijden hoort maar ze niet mag overstemmen: voor welk moment er
+                gerekend is, en van wie de berekening komt. Het moment staat er omdat een reistijd
+                zonder moment misleidt: een woensdagochtend rijdt anders dan een zondagavond. De
+                bronvermeldingen staan ook in de footer, maar deze fiche ligt daar als modaal
+                venster overheen; zie .claude/rules/reistijd.md. */}
+            {zoeklocatie &&
+              ((fietsroute && fietsroute !== 'laden' && fietsroute.status === 'ok') ||
+                (ovReis && ovReis !== 'laden' && ovReis.status === 'ok')) && (
+                <div className="mt-4 flex flex-col gap-1 text-xs text-zacht">
+                  {ovReis && ovReis !== 'laden' && ovReis.status === 'ok' && (
+                    <p>
+                      Openbaar vervoer: aankomst{' '}
+                      {ovReis.reis.aankomst.toLocaleString('nl-BE', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                      , met {ovReis.reis.wandelMin} min stappen. Vakantiedagen zitten er niet in.
+                      Reisadvies via Transitous, op basis van de dienstregeling van De Lijn en
+                      NMBS.
+                    </p>
+                  )}
+                  {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'ok' && (
+                    <p>
+                      Fiets: zonder verkeersinschatting. Route © openrouteservice by HeiGIT, data
+                      van OpenStreetMap.
+                    </p>
+                  )}
+                </div>
+              )}
+
+            {/* Elke rij is volledig aanklikbaar: bellen op een telefoon, mailen, of naar de site.
+                Het nummer en het adres blijven zichtbaar, zodat je ze ook kan overnemen. Op een
+                smal scherm zijn de rijen 48 px hoog, groot genoeg voor een duim. */}
+            {(school.telefoon || school.email || school.website) && (
               <>
-                {/* Het aanbod hierboven geldt voor het hele adres, deze cijfers niet. Dat
-                    verschil moet er staan, anders leest iemand ze als kenmerken van de campus. */}
-                <p className="mt-1 text-xs text-zacht">
-                  {campus.scholen.length > 1
-                    ? `Alleen van ${school.naam}, niet van de andere scholen op dit adres.`
-                    : 'Van deze school, over al haar vestigingen samen.'}
-                </p>
-
-                <dl className="mt-3 flex flex-col gap-3">
-                  {KENMERKEN.map((kenmerk) => (
-                    <Kenmerkbalk
-                      key={kenmerk.veld}
-                      label={kenmerk.label}
-                      uitleg={kenmerk.uitleg}
-                      aandeel={school.leerlingenkenmerken![kenmerk.veld]}
+                <h3 className="mt-7 text-base font-semibold text-inkt">Contact</h3>
+                <ul className="mt-2 divide-y divide-rand overflow-hidden rounded-md border border-rand text-sm">
+                  {school.telefoon && (
+                    <ContactRij
+                      href={`tel:${school.telefoon.replace(/[^\d+]/g, '')}`}
+                      label="Telefoon"
+                      waarde={school.telefoon}
                     />
-                  ))}
-                </dl>
-
-                <p className="mt-4 text-xs text-zacht">
-                  Geteld op {datumLabel(kenmerkenMeta.teldatum)} voor de berekening van de
-                  werkingstoelagen. Het zijn indicatieve achtergrondcijfers over de
-                  leerlingengroep: ze zeggen niets over de kwaliteit van het onderwijs of over hoe
-                  je kind het er zou doen. Baseer er dus geen schoolkeuze op.
-                </p>
+                  )}
+                  {school.email && (
+                    <ContactRij href={`mailto:${school.email}`} label="E-mail" waarde={school.email} />
+                  )}
+                  {school.website && (
+                    <ContactRij
+                      href={school.website}
+                      label="Website"
+                      waarde={toonUrl(school.website)}
+                      extern
+                    />
+                  )}
+                </ul>
               </>
             )}
-          </section>
-        )}
+            {/* Hoog in de fiche en niet onderaan: het is de plaats waar het definitieve aanbod
+                staat, en wie twijfelt moet er niet eerst voor door de hele fiche. */}
+            <a
+              href={school.linkFiche}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 flex min-h-12 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center text-sm font-medium text-accent-inkt hover:bg-accent"
+            >
+              Officiële fiche bij Onderwijs Vlaanderen ↗
+            </a>
+          </div>
 
-        <a
-          href={school.linkFiche}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-5 inline-block rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt hover:bg-accent"
-        >
-          Bekijk officiële fiche op data-onderwijs.vlaanderen.be
-        </a>
+          <div className="border-t border-rand px-5 py-5 lg:border-t-0 lg:px-8 lg:py-6">
+            <section>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <h3 className="text-base font-semibold text-inkt">Studieaanbod</h3>
+                {schooljaarAanbod !== null && (
+                  <span className="text-sm whitespace-nowrap text-zacht">
+                    schooljaar {schooljaarAanbod}-{schooljaarAanbod + 1}
+                  </span>
+                )}
+              </div>
+              {campus.scholen.length > 1 && aanbod.length > 0 && (
+                <p className="mt-1 text-sm text-zacht">
+                  Alle richtingen op dit adres samen, over de {campus.scholen.length} scholen
+                  heen.
+                </p>
+              )}
+              {/* Zegt waarom dit adres in de lijst staat. Zonder markering zocht je in 27
+                  richtingen naar die ene die je in de filter koos. Vet en een vinkje, niet enkel
+                  een kleur. */}
+              {aanbod.some((r) => richtingInKeuzes(r, richtingKeuzes)) && (
+                <p className="mt-1 text-sm text-zacht">
+                  <span aria-hidden="true">✓</span> Gemarkeerd: wat jullie bij de filters kozen.
+                </p>
+              )}
+              {aanbod.length === 0 ? (
+                <p className="mt-2 text-sm text-zacht italic">
+                  Geen studieaanbod geregistreerd op dit adres. Kijk op de officiële fiche.
+                </p>
+              ) : (
+                // De key hangt aan het adres: een andere school opent met haar eigen beginstand,
+                // niet met wat er bij de vorige open- of dichtgeklapt was.
+                <div key={campus.id} className="mt-3 border-t border-rand">
+                  {perGraad.map((groep) => {
+                    const gekozen = groep.richtingen.filter((r) =>
+                      richtingInKeuzes(r, richtingKeuzes),
+                    ).length
+                    return (
+                      <details
+                        key={groep.graad}
+                        open={graadOpen(groep.richtingen)}
+                        className="group border-b border-rand"
+                      >
+                        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 py-2 [&::-webkit-details-marker]:hidden">
+                          {/* Dicht wijst naar rechts, open naar beneden. De draai is kort en valt
+                              weg bij "beperkte beweging". De schermlezer hoort de stand al van
+                              <details> zelf, dus het teken staat aria-hidden. Getekend en geen
+                              ▸-teken: Plus Jakarta heeft dat teken niet, en uit de systeemletter
+                              kwam het piepklein. */}
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 10 10"
+                            className="size-4 shrink-0 text-inkt transition-transform duration-150 ease-out group-open:rotate-90 motion-reduce:transition-none"
+                          >
+                            <path d="M3 1.5 8.5 5 3 8.5z" fill="currentColor" />
+                          </svg>
+                          <span className="flex-1 text-[0.9375rem] font-semibold text-inkt">
+                            {groep.graad}
+                          </span>
+                          <span className="text-sm text-zacht">
+                            {groep.richtingen.length}{' '}
+                            {groep.richtingen.length === 1 ? 'richting' : 'richtingen'}
+                            {gekozen > 0 && `, ${gekozen} gekozen`}
+                          </span>
+                        </summary>
+                        <ul className="flex flex-col gap-1.5 pb-3.5 pl-6">
+                          {groep.richtingen.map((richting) => (
+                            <RichtingRij
+                              key={`${richting.code}-${richting.naam}`}
+                              richting={richting}
+                              gekozen={richtingInKeuzes(richting, richtingKeuzes)}
+                            />
+                          ))}
+                        </ul>
+                      </details>
+                    )
+                  })}
+                </div>
+              )}
+              <p className="mt-3 text-xs text-zacht">
+                Richtingen zijn per graad samengevat: de brondata vermeldt elk leerjaar apart,
+                hier staat elke richting één keer. Controleer de officiële fiche voor het
+                definitieve aanbod.
+              </p>
+            </section>
+
+            {/* Leerlingenkenmerken staan ná het studieaanbod: wie een school bekijkt, zoekt eerst
+                wat je er kan studeren. Ze staan er wel bij, want ze zeggen iets over de groep
+                waarin je kind terechtkomt — met de nodige omkadering, zie de voetnoot onderaan
+                het blok. */}
+            {kenmerkenMeta && (
+              <section className="mt-7 border-t border-rand pt-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <h3 className="text-base font-semibold text-inkt">Leerlingenkenmerken</h3>
+                  <span className="text-sm whitespace-nowrap text-zacht">schooljaar {kenmerkenMeta.schooljaar}</span>
+                </div>
+                {school.leerlingenkenmerken === null ? (
+                  <p className="mt-2 text-sm text-zacht italic">
+                    Deze school staat niet in de publicatie van schooljaar{' '}
+                    {kenmerkenMeta.schooljaar}. Dat gebeurt bij scholen die geen werkingstoelagen
+                    krijgen en bij scholen die pas onlangs zijn opgesplitst of opgericht.
+                  </p>
+                ) : (
+                  <>
+                    {/* Het aanbod hierboven geldt voor het hele adres, deze cijfers niet. Dat
+                        verschil moet er staan, anders leest iemand ze als kenmerken van de
+                        campus. */}
+                    <p className="mt-1 text-sm text-zacht">
+                      {campus.scholen.length > 1
+                        ? `Alleen van ${school.naam}, niet van de andere scholen op dit adres.`
+                        : 'Van deze school, over al haar vestigingen samen.'}
+                    </p>
+                    <dl className="mt-4 grid gap-5 lg:grid-cols-2 lg:gap-x-6">
+                      {KENMERKEN.map((kenmerk) => (
+                        <Kenmerkbalk
+                          key={kenmerk.veld}
+                          label={kenmerk.label}
+                          uitleg={kenmerk.uitleg}
+                          aandeel={school.leerlingenkenmerken![kenmerk.veld]}
+                        />
+                      ))}
+                    </dl>
+                    <p className="mt-4 text-xs text-zacht">
+                      Geteld op {datumLabel(kenmerkenMeta.teldatum)} voor de berekening van de
+                      werkingstoelagen. Het zijn indicatieve achtergrondcijfers over de
+                      leerlingengroep: ze zeggen niets over de kwaliteit van het onderwijs of over
+                      hoe je kind het er zou doen. Baseer er dus geen schoolkeuze op.
+                    </p>
+                  </>
+                )}
+              </section>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   )
 }
 
+/** Vanaf zoveel richtingen klapt een graad dicht op een breed scherm. */
+const GRAAD_OPEN_TOT = 6
+
+function SluitKnop({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      className="grid size-11 shrink-0 place-items-center text-lg text-zacht hover:text-inkt"
+      aria-label="Sluiten"
+    >
+      ✕
+    </button>
+  )
+}
+
 /**
- * Eén indicator als percentage met een balk erbij. De balk is bewust neutraal grijs: een
- * kleurschaal van groen naar rood zou er een oordeel van maken, en dat is het niet.
+ * De lijn van jullie adres naar de school, met fiets en openbaar vervoer als twee haltes.
+ * Op een smal scherm ligt ze horizontaal en staan de twee naast elkaar, zodat je beide
+ * reistijden ziet zonder te scrollen. Op een breed scherm loopt ze verticaal langs de kolom.
+ *
+ * De lijn en de bollen zijn versiering en staan aria-hidden: de informatie zit in de `<dl>`.
+ */
+function Reisstrook({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative mt-4 lg:pl-7">
+      <div aria-hidden="true" className="lg:hidden">
+        <div className="flex justify-between text-[0.8125rem] text-zacht">
+          <span>Jullie adres</span>
+          <span>School</span>
+        </div>
+        <div className="relative mt-1 h-[1.0625rem]">
+          <div className="absolute inset-x-2 top-[0.4375rem] border-t-[3px] border-accent" />
+          <div className="absolute top-0 left-0 size-[1.0625rem] rounded-full border-[3px] border-accent bg-kaart" />
+          <div className="absolute top-0 right-0 size-[1.0625rem] rounded-full bg-accent" />
+        </div>
+      </div>
+      <div
+        aria-hidden="true"
+        className="absolute top-2 bottom-2.5 left-[0.4375rem] hidden border-l-[3px] border-accent lg:block"
+      />
+      <p aria-hidden="true" className="relative hidden text-sm text-zacht lg:block">
+        <span className="absolute top-0.5 -left-7 size-[1.0625rem] rounded-full border-[3px] border-accent bg-kaart" />
+        Jullie adres
+      </p>
+      <dl className="mt-3 grid grid-cols-2 gap-3 lg:mt-4 lg:grid-cols-1 lg:gap-5">{children}</dl>
+      <p aria-hidden="true" className="relative mt-5 hidden text-sm font-semibold text-inkt lg:block">
+        <span className="absolute top-0.5 -left-7 size-[1.0625rem] rounded-full bg-accent" />
+        School
+      </p>
+    </div>
+  )
+}
+
+function Reismodus({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="relative">
+      <span
+        aria-hidden="true"
+        className="absolute top-2.5 -left-[1.5625rem] hidden size-[0.6875rem] rounded-sm bg-accent lg:block"
+      />
+      <dt className="text-sm font-semibold text-inkt">{label}</dt>
+      {children}
+    </div>
+  )
+}
+
+/** De reistijd zelf, het getal waarvoor een ouder deze fiche opent. */
+function ReisDuur({ minuten }: { minuten: number }) {
+  return (
+    <dd className="text-[1.75rem] leading-tight font-bold text-inkt tabular-nums lg:text-[1.875rem]">
+      {minuten} min
+    </dd>
+  )
+}
+
+function ReisMelding({ children }: { children: ReactNode }) {
+  return <dd className="mt-0.5 text-sm text-zacht italic">{children}</dd>
+}
+
+function ContactRij({
+  href,
+  label,
+  waarde,
+  extern = false,
+}: {
+  href: string
+  label: string
+  waarde: string
+  extern?: boolean
+}) {
+  return (
+    <li>
+      <a
+        href={href}
+        {...(extern ? { target: '_blank', rel: 'noreferrer' } : {})}
+        className="flex min-h-12 items-center justify-between gap-3 px-3 py-2 hover:bg-hover lg:min-h-0"
+      >
+        <span className="shrink-0 text-zacht">{label}</span>
+        {/* Een e-mailadres breekt enkel vóór de @, en elk deel blijft heel: zo gaat
+            "dir.goossens@st-gabriel.be" als "dir.goossens" en "@st-gabriel.be" over twee regels.
+            `break-all` brak waar de rand toevallig viel ("st-gabriel.b" en een losse "e"), en
+            een afbreekpunt na elke punt koos de laatste ("st-gabriel." en "be"). Is één deel
+            zelf breder dan de kolom, dan breekt overflow-wrap het alsnog af in plaats van over te
+            lopen. */}
+        <span className="min-w-0 text-right text-inkt">
+          {waarde.split(/(?=@)/).map((deel, i) => (
+            <span key={i} className="inline-block max-w-full [overflow-wrap:anywhere]">
+              {deel}
+            </span>
+          ))}
+        </span>
+      </a>
+    </li>
+  )
+}
+
+function RichtingRij({ richting, gekozen }: { richting: Richting; gekozen: boolean }) {
+  return (
+    <li
+      className={`flex items-start justify-between gap-2 text-sm ${
+        gekozen ? '-mx-1.5 rounded-md bg-hover px-1.5 py-0.5' : ''
+      }`}
+    >
+      <span className={gekozen ? 'font-semibold text-inkt' : 'text-inkt'}>
+        {gekozen && (
+          <>
+            <span aria-hidden="true" className="mr-1">
+              ✓
+            </span>
+            <span className="sr-only">Gekozen: </span>
+          </>
+        )}
+        {richting.naam}
+        {richting.duaal && <span className="ml-1 text-xs text-zacht">(duaal leren)</span>}
+      </span>
+      {richting.finaliteit !== null && (
+        <span className={`shrink-0 ${FINALITEIT_CHIP} ${FINALITEIT_STYLES[richting.finaliteit]}`}>
+          <span aria-hidden="true" className="text-[0.62em] leading-none">
+            {FINALITEIT_TEKEN[richting.finaliteit]}
+          </span>
+          {richting.finaliteit}
+        </span>
+      )}
+    </li>
+  )
+}
+
+/**
+ * Eén indicator: het percentage groot, met een balk en een uitleg eronder. De balk is bewust
+ * neutraal grijs: een kleurschaal van groen naar rood zou er een oordeel van maken, en dat is
+ * het niet. De uitleg blijft staan: zonder die omkadering lees je de cijfers als een rapport.
  */
 function Kenmerkbalk({
   label,
@@ -563,12 +716,10 @@ function Kenmerkbalk({
 }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <dt className="text-inkt">{label}</dt>
-        <dd className="shrink-0 tabular-nums text-inkt">
-          {percentageLabel(aandeel)}
-        </dd>
-      </div>
+      <dt className="text-sm text-inkt lg:min-h-[2.625rem]">{label}</dt>
+      <dd className="mt-0.5 text-lg font-semibold text-inkt tabular-nums">
+        {percentageLabel(aandeel)}
+      </dd>
       <KenmerkBalkje aandeel={aandeel} />
       <p className="mt-1 text-xs text-zacht">{uitleg}</p>
     </div>
