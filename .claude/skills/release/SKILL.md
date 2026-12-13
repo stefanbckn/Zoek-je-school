@@ -91,9 +91,13 @@ op GitHub. Werkwijze:
    hetzelfde nummer met datum dragen, of als er bij een bump nog "Niet uitgebracht" staat.
 3. Ná de merge zet de workflow `release.yml` de tag en maakt hij de GitHub Release, met de kop
    als titel en de sectie uit de changelog als tekst. Het bestand is de bron, de Release is de
-   kopie. Kijk in Releases of hij er staat. Faalde de workflow, dan met de hand:
-   `gh release create v<versie> --target main --title "<kop>" --notes-file <(node scripts/releasenotes.ts <versie>)`
-   — pas na akkoord, want dat zet ook een tag op GitHub.
+   kopie. Kijk in Releases of hij er staat. De tag is geannoteerd, zoals elke tag sinds v0.7.0;
+   v2.18.2 en v2.18.3 zijn de twee uitzonderingen, gezet door de eerste versie van de workflow.
+   Faalde de workflow, zet dan eerst de tag op de merge-commit, niet op `main` (daar kan intussen
+   iets anders gemerged zijn), en maak daarna de Release bij die tag:
+   `git tag -a v<versie> <merge-sha> -m "<kop>"`, `git push origin refs/tags/v<versie>`, en
+   `gh release create v<versie> --verify-tag --title "<kop>" --notes-file <(node scripts/releasenotes.ts <versie>)`.
+   Pas na akkoord: het zet een tag op GitHub.
 
 Schrijf de notes vanuit wat een bezoeker merkt ("je ziet nu de reistijd met bus of trein"), niet
 als opsomming van commits — die staat al in git. Wat er niet werkt of niet meegenomen is, hoort er

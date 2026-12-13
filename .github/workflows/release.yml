@@ -68,10 +68,19 @@ jobs:
           node scripts/releasenotes.ts "$VERSIE" > /tmp/notes.md
           TITEL=$(node scripts/releasenotes.ts "$VERSIE" --titel)
 
-          # gh release create zet de tag zelf op --target als hij nog niet bestaat
-          # ("automatic tag creation" in gh release create --help).
+          # De tag zetten we zelf, geannoteerd (afspraak sinds v0.7.0). gh release create zou er
+          # een gewone tag van maken; zo gebeurde het bij v2.18.2 en v2.18.3. Staat de tag al op
+          # deze commit (een vorige run die bij de Release stukliep), dan blijft hij staan.
+          if [ -z "$BESTAAND" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$TAG" "$SHA" -m "$TITEL"
+            git push origin "refs/tags/$TAG"
+          fi
+
+          # --verify-tag: enkel een Release bij de tag die er nu staat, nooit er zelf een maken.
           gh release create "$TAG" \
-            --target "$SHA" \
+            --verify-tag \
             --title "$TITEL" \
             --notes-file /tmp/notes.md
           echo "Release $TAG aangemaakt op $SHA." >> "$GITHUB_STEP_SUMMARY"
