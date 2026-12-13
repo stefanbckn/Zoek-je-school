@@ -9,6 +9,16 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.18.4 — 13 december 2026
+
+Een onderhoudsversie. Op de site zelf verandert niets.
+
+**Achter de schermen**
+
+- **De automatische tag bij een nieuwe versie is weer een geannoteerde tag**, zoals alle tags
+  sinds 0.7.0. Bij 2.18.2 en 2.18.3 zette de nieuwe workflow een gewone tag. Die twee blijven
+  zoals ze zijn: ze omzetten zou betekenen dat we tags op GitHub overschrijven.
+
 ## 2.18.3 — 13 december 2026
 
 Een onderhoudsversie. Op de site zelf verandert niets.
