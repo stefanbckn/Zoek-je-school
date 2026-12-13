@@ -651,7 +651,19 @@ function ContactRij({
         className="flex min-h-12 items-center justify-between gap-3 px-3 py-2 hover:bg-hover lg:min-h-0"
       >
         <span className="shrink-0 text-zacht">{label}</span>
-        <span className="break-all text-right text-inkt">{waarde}</span>
+        {/* Een e-mailadres breekt enkel vóór de @, en elk deel blijft heel: zo gaat
+            "dir.goossens@st-gabriel.be" als "dir.goossens" en "@st-gabriel.be" over twee regels.
+            `break-all` brak waar de rand toevallig viel ("st-gabriel.b" en een losse "e"), en
+            een afbreekpunt na elke punt koos de laatste ("st-gabriel." en "be"). Is één deel
+            zelf breder dan de kolom, dan breekt overflow-wrap het alsnog af in plaats van over te
+            lopen. */}
+        <span className="min-w-0 text-right text-inkt">
+          {waarde.split(/(?=@)/).map((deel, i) => (
+            <span key={i} className="inline-block max-w-full [overflow-wrap:anywhere]">
+              {deel}
+            </span>
+          ))}
+        </span>
       </a>
     </li>
   )
