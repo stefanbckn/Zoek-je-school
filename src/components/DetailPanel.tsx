@@ -67,6 +67,15 @@ export function DetailPanel({
   const aankomstmoment = useMemo(() => (campusId ? volgendeSchooldagOchtend() : null), [campusId])
   const vensterRef = useDialoogFocus<HTMLDivElement>(Boolean(campus && school))
 
+  // De schermbreedte bij het openen van dit adres, voor de beginstand van de graden. Eén keer
+  // per adres en niet bij elke render: anders klapt een graad die de bezoeker zelf dicht- of
+  // openklapte vanzelf om wanneer het venster over de 64rem breder of smaller wordt en er
+  // daarna iets opnieuw tekent (de OV-reis die binnenkomt bijvoorbeeld).
+  const breedBijOpenen = useMemo(
+    () => Boolean(campusId) && window.matchMedia('(min-width: 64rem)').matches,
+    [campusId],
+  )
+
   useEffect(() => {
     // Een open kaartvenster hoort bij de vorige school; bij een andere school of een ander adres
     // gaat het dicht.
@@ -147,10 +156,9 @@ export function DetailPanel({
   // open, want daar is plaats. Op een telefoon is de rest dicht, anders duwt een school met
   // dertig richtingen de kenmerken een paar schermen naar beneden. Het aantal richtingen staat
   // in de kop, zodat dichtgeklapt niet "leeg" lijkt.
-  const breed = typeof window !== 'undefined' && window.matchMedia('(min-width: 64rem)').matches
   const graadOpen = (richtingen: typeof aanbod) =>
     richtingen.some((r) => richtingInKeuzes(r, richtingKeuzes)) ||
-    (breed && richtingen.length <= GRAAD_OPEN_TOT)
+    (breedBijOpenen && richtingen.length <= GRAAD_OPEN_TOT)
 
   return (
     <div
@@ -189,7 +197,8 @@ export function DetailPanel({
           <address className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 not-italic">
             <span className={`${NET_CHIP} ${NET_STYLES[school.net]}`}>{school.net}</span>
             <span className="text-base text-inkt">
-              {campus.straat} {huisnummerLabel(campus.huisnummer)}, {campus.postcode}{' '}
+              {/* trim(): zonder huisnummer stond er anders "Colomalaan , 2800 Mechelen". */}
+              {`${campus.straat} ${huisnummerLabel(campus.huisnummer)}`.trim()}, {campus.postcode}{' '}
               {campus.gemeente}
             </span>
             {campus.afstandKm !== null && (
@@ -228,94 +237,107 @@ export function DetailPanel({
                 Vul je adres in bovenaan om de reistijd met de fiets en het openbaar vervoer te
                 zien.
               </p>
+            ) : fietsroute === null && ovReis === null ? (
+              // Allebei leeg met een adres ingevuld: dan heeft de school geen coördinaten in de
+              // brondata, en valt er niets te berekenen. Een strook met lege haltes zei dat niet.
+              <p className="mt-2 text-sm text-zacht italic">
+                Zonder coördinaten van de school in de brondata kunnen we de reistijd niet
+                berekenen.
+              </p>
             ) : (
               <Reisstrook>
-                <Reismodus label="Fiets">
-                  {fietsroute === 'laden' && <ReisMelding>Bezig met berekenen…</ReisMelding>}
-                  {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'onbeschikbaar' && (
-                    <ReisMelding>Momenteel niet beschikbaar, probeer later opnieuw.</ReisMelding>
-                  )}
-                  {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'ok' && (
-                    <>
-                      <ReisDuur minuten={Math.round(fietsroute.route.duurMin)} />
-                      <dd className="text-sm text-zacht">
-                        {fietsroute.route.afstandKm.toLocaleString('nl-BE', {
-                          maximumFractionDigits: 1,
-                        })}{' '}
-                        km langs de fietsroute
-                      </dd>
-                      {/* De kaart van openrouteservice neemt sinds de overstap naar
-                          routing.heigit.org geen route meer uit een link (issue #83). We tonen
-                          hun route dus zelf, in een venster. Een knop en geen link: er gaat niets
-                          naar een andere pagina. Een antwoord zonder traject (nog in de
-                          browsercache van vóór 2.16.0) toont enkel de km en minuten. */}
-                      {fietsroute.route.traject.length >= 2 && (
-                        <dd className="mt-0.5 text-sm">
-                          <button
-                            type="button"
-                            onClick={() => setFietskaartOpen(true)}
-                            className="text-left text-inkt underline"
-                          >
-                            Bekijk de fietsroute
-                          </button>
-                          <FietsrouteVenster
-                            open={fietskaartOpen}
-                            onClose={sluitFietskaart}
-                            route={fietsroute.route}
-                            schoolNaam={school.naam}
-                            vertrekLabel={zoeklocatieLabel}
-                          />
+                {/* Een modus zonder resultaat valt weg in plaats van een label zonder waarde te
+                    tonen. De fietsroute is null zonder ORS-key, zoals in een deploy preview. */}
+                {fietsroute !== null && (
+                  <Reismodus label="Fiets">
+                    {fietsroute === 'laden' && <ReisMelding>Bezig met berekenen…</ReisMelding>}
+                    {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'onbeschikbaar' && (
+                      <ReisMelding>Momenteel niet beschikbaar, probeer later opnieuw.</ReisMelding>
+                    )}
+                    {fietsroute && fietsroute !== 'laden' && fietsroute.status === 'ok' && (
+                      <>
+                        <ReisDuur minuten={Math.round(fietsroute.route.duurMin)} />
+                        <dd className="text-sm text-zacht">
+                          {fietsroute.route.afstandKm.toLocaleString('nl-BE', {
+                            maximumFractionDigits: 1,
+                          })}{' '}
+                          km langs de fietsroute
                         </dd>
-                      )}
-                    </>
-                  )}
-                </Reismodus>
-                <Reismodus label="Openbaar vervoer">
-                  {ovReis === 'laden' && <ReisMelding>Bezig met zoeken…</ReisMelding>}
-                  {ovReis && ovReis !== 'laden' && ovReis.status === 'onbeschikbaar' && (
-                    <ReisMelding>Momenteel niet beschikbaar, probeer later opnieuw.</ReisMelding>
-                  )}
-                  {ovReis && ovReis !== 'laden' && ovReis.status === 'geen-verbinding' && (
-                    <ReisMelding>Geen verbinding gevonden voor de ochtendspits.</ReisMelding>
-                  )}
-                  {ovReis && ovReis !== 'laden' && ovReis.status === 'te-voet' && (
-                    <dd className="text-sm text-inkt">
-                      Niet nodig: {ovReis.wandelMin} min te voet, sneller dan met bus of trein.
-                    </dd>
-                  )}
-                  {ovReis && ovReis !== 'laden' && ovReis.status === 'ok' && (
-                    <>
-                      <ReisDuur minuten={ovReis.reis.duurMin} />
-                      <dd className="text-sm text-zacht">
-                        {ovReis.reis.overstappen === 0
-                          ? 'rechtstreeks'
-                          : `${ovReis.reis.overstappen}× overstappen`}
-                        {ovReis.reis.lijnen.length > 0 && (
-                          <>
-                            {' · '}
-                            {ovReis.reis.lijnen.length === 1 ? 'lijn' : 'lijnen'}{' '}
-                            {ovReis.reis.lijnen.join(', ')}
-                          </>
+                        {/* De kaart van openrouteservice neemt sinds de overstap naar
+                            routing.heigit.org geen route meer uit een link (issue #83). We tonen
+                            hun route dus zelf, in een venster. Een knop en geen link: er gaat niets
+                            naar een andere pagina. Een antwoord zonder traject (nog in de
+                            browsercache van vóór 2.16.0) toont enkel de km en minuten. */}
+                        {fietsroute.route.traject.length >= 2 && (
+                          <dd className="mt-0.5 text-sm">
+                            <button
+                              type="button"
+                              onClick={() => setFietskaartOpen(true)}
+                              className="text-left text-inkt underline"
+                            >
+                              Bekijk de fietsroute
+                            </button>
+                            <FietsrouteVenster
+                              open={fietskaartOpen}
+                              onClose={sluitFietskaart}
+                              route={fietsroute.route}
+                              schoolNaam={school.naam}
+                              vertrekLabel={zoeklocatieLabel}
+                            />
+                          </dd>
                         )}
+                      </>
+                    )}
+                  </Reismodus>
+                )}
+                {ovReis !== null && (
+                  <Reismodus label="Openbaar vervoer">
+                    {ovReis === 'laden' && <ReisMelding>Bezig met zoeken…</ReisMelding>}
+                    {ovReis && ovReis !== 'laden' && ovReis.status === 'onbeschikbaar' && (
+                      <ReisMelding>Momenteel niet beschikbaar, probeer later opnieuw.</ReisMelding>
+                    )}
+                    {ovReis && ovReis !== 'laden' && ovReis.status === 'geen-verbinding' && (
+                      <ReisMelding>Geen verbinding gevonden voor de ochtendspits.</ReisMelding>
+                    )}
+                    {ovReis && ovReis !== 'laden' && ovReis.status === 'te-voet' && (
+                      <dd className="text-sm text-inkt">
+                        Niet nodig: {ovReis.wandelMin} min te voet, sneller dan met bus of trein.
                       </dd>
-                      {/* Rechtstreeks naar de webplanner met déze route al ingevuld — daar staan
-                          de haltes, de vertrekuren en de alternatieven die hier niet passen. Een
-                          hyperlink is geen API-gebruik; zie .claude/rules/reistijd.md. */}
-                      {plannerUrl && (
-                        <dd className="mt-0.5 text-sm">
-                          <a
-                            href={plannerUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-inkt underline"
-                          >
-                            Bekijk de rit stap voor stap ↗
-                          </a>
+                    )}
+                    {ovReis && ovReis !== 'laden' && ovReis.status === 'ok' && (
+                      <>
+                        <ReisDuur minuten={ovReis.reis.duurMin} />
+                        <dd className="text-sm text-zacht">
+                          {ovReis.reis.overstappen === 0
+                            ? 'rechtstreeks'
+                            : `${ovReis.reis.overstappen}× overstappen`}
+                          {ovReis.reis.lijnen.length > 0 && (
+                            <>
+                              {' · '}
+                              {ovReis.reis.lijnen.length === 1 ? 'lijn' : 'lijnen'}{' '}
+                              {ovReis.reis.lijnen.join(', ')}
+                            </>
+                          )}
                         </dd>
-                      )}
-                    </>
-                  )}
-                </Reismodus>
+                        {/* Rechtstreeks naar de webplanner met déze route al ingevuld — daar staan
+                            de haltes, de vertrekuren en de alternatieven die hier niet passen. Een
+                            hyperlink is geen API-gebruik; zie .claude/rules/reistijd.md. */}
+                        {plannerUrl && (
+                          <dd className="mt-0.5 text-sm">
+                            <a
+                              href={plannerUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-inkt underline"
+                            >
+                              Bekijk de rit stap voor stap ↗
+                            </a>
+                          </dd>
+                        )}
+                      </>
+                    )}
+                  </Reismodus>
+                )}
               </Reisstrook>
             )}
 
@@ -503,7 +525,7 @@ export function DetailPanel({
                         ? `Alleen van ${school.naam}, niet van de andere scholen op dit adres.`
                         : 'Van deze school, over al haar vestigingen samen.'}
                     </p>
-                    <dl className="mt-4 grid gap-5 sm:grid-cols-2 sm:gap-x-6">
+                    <dl className="mt-4 grid gap-5 lg:grid-cols-2 lg:gap-x-6">
                       {KENMERKEN.map((kenmerk) => (
                         <Kenmerkbalk
                           key={kenmerk.veld}
@@ -682,7 +704,7 @@ function Kenmerkbalk({
 }) {
   return (
     <div>
-      <dt className="text-sm text-inkt sm:min-h-[2.625rem]">{label}</dt>
+      <dt className="text-sm text-inkt lg:min-h-[2.625rem]">{label}</dt>
       <dd className="mt-0.5 text-lg font-semibold text-inkt tabular-nums">
         {percentageLabel(aandeel)}
       </dd>
