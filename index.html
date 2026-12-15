@@ -70,7 +70,10 @@
 
   </head>
   <body>
-    <div id="root"></div>
+    <!-- De markering wordt bij de build vervangen door een h1, een introzin en links naar de
+         gemeentepagina's en de uitleg (scripts/statische-homepage.ts). Zonder dat was de body
+         leeg voor wie geen JavaScript draait. React vervangt het blok bij het laden. -->
+    <div id="root"><!--statisch--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

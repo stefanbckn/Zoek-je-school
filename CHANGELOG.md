@@ -9,6 +9,17 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.20.2 — 15 december 2026
+
+Wie de site met JavaScript bezoekt, merkt niets. Dit gaat over hoe zoekmachines de startpagina
+lezen.
+
+- **De startpagina heeft nu tekst en links zonder JavaScript.** Tot nu was ze leeg voor wie geen
+  JavaScript draait, en dat geldt ook voor een deel van de zoekmachines. Er staat nu een kop,
+  een zin over wat de site doet, en links naar de scholen per gemeente, de uitleg over het
+  secundair onderwijs en veertien grote steden. Zodra de zoeker laadt, neemt die de plaats in.
+- **robots.txt** sprak nog van één publieke pagina. Dat zijn er intussen veel meer.
+
 ## 2.20.1 — 15 december 2026
 
 Op de site zelf verandert er niets. Dit gaat over de wekelijkse controle van de live site.

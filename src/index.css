@@ -675,3 +675,13 @@ button:not(:disabled) {
     display: none;
   }
 }
+
+/* De statische inhoud van de startpagina (scripts/statische-homepage.ts) is er voor wie geen
+   JavaScript draait. Met JavaScript vervangt React haar binnen een fractie van een seconde; dit
+   verbergt ze in die tussentijd, zodat de pagina niet eerst die tekst toont en dan verspringt.
+   Een browser die deze mediaquery niet kent, toont het blok gewoon even: dat is de veilige kant. */
+@media (scripting: enabled) {
+  .statisch {
+    display: none;
+  }
+}
