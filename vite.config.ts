@@ -8,6 +8,7 @@ import { haalFietsroute, parsePunt } from './shared/ors.js'
 import { alleSteden } from './scripts/gemeenten-afgeleid.ts'
 import { gemeenteRef, paginakop, type KopIngang } from './scripts/paginakop.ts'
 import { UITVOERMAP } from './scripts/steden.ts'
+import { statischeHomepage } from './scripts/statische-homepage.ts'
 
 // package.json is de enige plek waar de versie staat; de footer toont ze via __APP_VERSION__.
 // createRequire in plaats van een gewone import, zodat we geen resolveJsonModule nodig hebben.
@@ -129,6 +130,22 @@ function gedeeldeKop(): Plugin {
   }
 }
 
+/**
+ * Zet de statische inhoud van de startpagina binnen `#root`, op de plaats van `<!--statisch-->`.
+ * React vervangt ze zodra de app laadt; ze is er voor wie (of wat) geen JavaScript draait. Zie
+ * scripts/statische-homepage.ts.
+ */
+function statischeInhoud(): Plugin {
+  const MARKERING = '<!--statisch-->'
+  return {
+    name: 'statische-inhoud',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => (html.includes(MARKERING) ? html.replace(MARKERING, statischeHomepage()) : html),
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // Laadt .env-bestanden zonder prefix-filter, zodat we ORS_API_KEY server-side kunnen lezen.
@@ -142,6 +159,7 @@ export default defineConfig(({ mode }) => {
       fietsrouteDevProxy(env.ORS_API_KEY),
       gedeeldeScripts(),
       gedeeldeKop(),
+      statischeInhoud(),
     ],
     define: {
       __APP_VERSION__: JSON.stringify(version),

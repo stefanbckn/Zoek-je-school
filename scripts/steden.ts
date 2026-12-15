@@ -60,7 +60,13 @@ export interface Stad {
   }
 }
 
-export const STEDEN: Stad[] = [
+/**
+ * De grote steden met een eigen entry: Antwerpen, Gent, Brussel en elf centrumsteden. Vilvoorde,
+ * ook een centrumstad, staat hier niet bij: dat heeft niets bijzonders nodig en krijgt zijn
+ * pagina uit scripts/gemeenten-afgeleid.ts. Apart geëxporteerd omdat de statische inhoud van de
+ * startpagina naar deze steden linkt (zie scripts/statische-homepage.ts).
+ */
+export const CENTRUMSTEDEN: Stad[] = [
   { slug: 'aalst', naam: 'Aalst', niscode: '41002' },
   { slug: 'brugge', naam: 'Brugge', niscode: '31005' },
   { slug: 'genk', naam: 'Genk', niscode: '71016' },
@@ -120,6 +126,9 @@ export const STEDEN: Stad[] = [
       ],
     },
   },
+]
+
+const FUSIEGEMEENTEN: Stad[] = [
   // Zes fusiegemeenten van 1 januari 2025 waar de meerderheidsregel in
   // scripts/gemeenten-afgeleid.ts de verkeerde naam zou kiezen: `Campus.gemeente` is per
   // definitie de deelgemeente die de school opgeeft (bv. "Bilzen" en "Hoeselt" apart), niet de
@@ -140,6 +149,8 @@ export const STEDEN: Stad[] = [
     niscode: '46030',
   },
 ]
+
+export const STEDEN: Stad[] = [...CENTRUMSTEDEN, ...FUSIEGEMEENTEN]
 
 /** Hoort een adres met deze niscode bij de stad? Zie `Stad.niscode` voor het prefix. */
 export function hoortBij(stad: Stad, niscode: string): boolean {
