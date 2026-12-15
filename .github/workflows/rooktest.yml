@@ -12,6 +12,14 @@
 # Faalt hij, dan opent hij één issue met het label `rooktest` en werkt dat bij in plaats van
 # elke week een nieuw te maken; slaagt hij weer, dan sluit hij het. Zelfde werkwijze als de
 # linkcheck in controles.yml.
+#
+# Faalt de eerste ronde op de live site, dan wacht hij 20 minuten en probeert hij nog één keer.
+# Pas als ook die tweede ronde faalt, komt er een issue. De herkansing van Playwright zelf
+# (retries in playwright.config.ts) start na enkele seconden en helpt dus niet tegen een dienst
+# die een kwartier plat ligt. Zo ging het op 15/12/2026: de geolocatiedienst van Vlaanderen
+# antwoordde 's nachts niet, beide pogingen faalden, en een uur later werkte alles weer
+# (issue #108). Een fout op onze eigen site faalt ook na 20 minuten en wordt dus nog gemeld.
+# Op een deploy preview wacht hij niet: daar kijk je zelf mee, en telt de eerste uitkomst.
 name: Rooktest live site
 
 on:
@@ -52,12 +60,27 @@ jobs:
 
       - name: Rooktest
         id: test
+        # Op de live site mag de eerste ronde falen zonder dat de job rood wordt: dan volgt de
+        # herkansing hieronder. Op een deploy preview telt de eerste ronde meteen.
+        continue-on-error: ${{ inputs.url == '' }}
         env:
           ROOKTEST_URL: ${{ inputs.url }}
         run: |
           # Een lege ROOKTEST_URL telt in playwright.config.ts niet als "niet gezet", dus
           # enkel doorgeven als er iets ingevuld is.
           if [ -z "$ROOKTEST_URL" ]; then unset ROOKTEST_URL; fi
+          npm run rooktest 2>&1 | tee /tmp/rooktest.log
+
+      - name: Twintig minuten wachten voor de herkansing
+        if: steps.test.outcome == 'failure' && inputs.url == ''
+        run: sleep 1200
+
+      - name: Rooktest, herkansing
+        id: herkansing
+        if: steps.test.outcome == 'failure' && inputs.url == ''
+        run: |
+          # Overschrijft de log en test-results/ van de eerste ronde: het issue en het artefact
+          # gaan over de toestand van nu.
           npm run rooktest 2>&1 | tee /tmp/rooktest.log
 
       - name: Screenshots en trace bewaren
@@ -71,7 +94,7 @@ jobs:
       - name: Issue openen of bijwerken
         # Enkel op de echte site. Een mislukte run op een deploy preview hoort in die PR, niet in
         # een issue over de live site.
-        if: failure() && steps.test.outcome == 'failure' && inputs.url == ''
+        if: failure() && steps.herkansing.outcome == 'failure' && inputs.url == ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -79,7 +102,7 @@ jobs:
           gh label create rooktest --color d93f0b --description "Automatische rooktest op de live site" --force
 
           {
-            echo "De wekelijkse rooktest op zoekjeschool.be faalde, ook na een tweede poging."
+            echo "De wekelijkse rooktest op zoekjeschool.be faalde, ook bij een herkansing 20 minuten later."
             echo
             echo "Kijk eerst welke stap misliep: is het onze site (CSP, function, key) of een"
             echo "dienst die we gebruiken (geolocatie, openrouteservice, Transitous)? Een andere"

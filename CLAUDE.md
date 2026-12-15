@@ -78,8 +78,10 @@ en werkt dat bij in plaats van er elk kwartaal een nieuw te maken.
 
 De workflow `rooktest.yml` (in Actions: "Rooktest live site") loopt elke maandag één keer door
 zoekjeschool.be: zoeken, de fiche, fiets en OV, de getekende fietsroute en de dieplink naar de
-planner van Transitous. Faalt hij, dan opent of werkt hij één issue bij met het label
-`rooktest`, en slaagt hij weer, dan sluit hij het. Hij draait bewust live en niet bij elke PR:
+planner van Transitous. Faalt hij, dan wacht hij 20 minuten en probeert hij het nog één keer,
+zodat een korte storing bij een dienst geen vals alarm geeft. Faalt ook die herkansing, dan
+opent of werkt hij één issue bij met het label `rooktest`, en slaagt hij weer, dan sluit hij
+het. Hij draait bewust live en niet bij elke PR:
 de fouten die hij vangt (CSP, keys in Netlify, de function, dieplinks bij anderen) bestaan
 enkel daar. **Laat de blokkade van Simple Analytics in `e2e/zoeker.e2e.ts` staan**, anders telt
 elke run als bezoek.
