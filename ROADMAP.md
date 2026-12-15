@@ -93,6 +93,7 @@ uitgebracht in 2.17.0.
 | 3 | Dropouts + doorstroom hoger onderwijs | Vroegtijdige schoolverlaters en rechtstreekse doorstroom naar het hoger onderwijs, per school | *Nice to have.* **Bron gevonden, data afgesloten.** Staat per school in ScholenKompas, maar daar is download uitgezet (`allowDataAccess: false`); niet in Dataloep (enkel Vlaams + gemeente) en niet in het API-portaal. Volgende stap is de cijfers opvragen onder het recht op hergebruik, zie [docs/onderzoek/scholenkompas.md](./docs/onderzoek/scholenkompas.md) |
 | 4 | Infodagen | Infomomenten en opendeurdagen per school | *Nice to have.* **Geen bron.** In 0.2.0 al geschrapt en sindsdien niets veranderd: de volledige catalogus van het onderwijsportaal is nagekeken en geen enkel product bevat ze. onderwijskiezer.be heeft ze wel maar valt juridisch af, en hun API (OKAPI) bevat ze niet (bevestigd door de beheerder, oktober 2026). **Volgende stap: maart/april 2027** opnieuw contact opnemen over de nieuwe Onderwijskiezer-API, die tegen september 2027 komt. Dan ook de CLB per school meevragen. Zie [docs/onderzoek/databronnen.md](./docs/onderzoek/databronnen.md). Tot dan valt er niets te bouwen |
 | 5 | Praktisch | Fietsvriendelijkheid route, fietsenstalling, fietsbus, afstand tot halte, warme maaltijden, opvang | Afstand tot halte: **bron gevonden** (`/haltes/indebuurt/{lat,lng}` bij De Lijn, zie [docs/onderzoek/openbaar-vervoer.md](./docs/onderzoek/openbaar-vervoer.md)). Rest nog te onderzoeken |
+| 6 | Code in het Engels | Namen, comments, bestandsnamen en de sleutels in de JSON-data in het Engels; wat een bezoeker ziet blijft Nederlands | *Voorkeur van de gebruiker, geen functionaliteit.* **Klaar om te bouwen.** Een bezoeker merkt er niets van. Plan en afbakening: zie [Code in het Engels](#code-in-het-engels-besproken-15122026) hieronder |
 
 Uit de parkeerstand gehaald: **reistijd met de bus** stond geparkeerd en is in 0.3.0 uitgebracht
 via Transitous. De Lijn zelf heeft nog steeds geen routeplanner-API — niet opnieuw gaan zoeken.
@@ -184,6 +185,51 @@ van de tweede graad aansluiten. Wat we daarover weten:
 **Vorm, als stuk 1 er komt.** Een regel of blokje bij het aanbod in `DetailPanel`, niet een
 apart paneel, en zeker geen pijlendiagram: het gaat om een handvol richtingen per adres. In de
 vergelijkingstabel hoort het voorlopig niet thuis, daar staat het aanbod al per graad.
+
+## Code in het Engels (besproken 15/12/2026)
+
+**Waarom.** Voorkeur van de gebruiker: code hoort in het Engels, en Nederlandse namen als
+`parseRichtingKeuzes` of `toonZonderAanbod` lezen als een recept dat halverwege van taal
+wisselt. Er is geen bijdrager of andere externe aanleiding.
+
+**Omvang** (gemeten op 15/12/2026, versie 2.20.1): 85 codebestanden met samen zo'n 14.000
+regels, waarvan zo'n 2.350 commentaarregels; ongeveer 830 eigen namen (functies, types,
+constanten); zo'n twintig Nederlandse bestandsnamen in `src/` en `scripts/`; de sleutels in
+`public/data/*.json` (`opgehaaldOp`, `naam`, `graad`…). Inschatting: drie tot vijf lange
+sessies.
+
+**Wat Engels wordt:**
+
+- Namen van functies, types, variabelen en props, en alle comments.
+- Bestandsnamen in `src/`, `scripts/`, `netlify/` en `e2e/`.
+- De sleutels in de JSON-data. Die horen bij de code, ook al staan ze in `public/data/`. Pas
+  ze aan in `fetch-data.ts` en schrijf de dataset opnieuw weg; de waarden zelf veranderen niet.
+
+**Wat Nederlands blijft:**
+
+- Alles wat een bezoeker ziet, en de changelog.
+- **De URL-parameters** (`straal`, `richting`, `finaliteit`, `rcode`…). Die zitten in links die
+  ouders al gedeeld hebben; hernoemen maakt die kapot.
+- Waarden uit de dataset, zoals "Eerste graad". Die zijn data, geen code.
+- `CLAUDE.md`, `.claude/rules/`, de skills en `docs/`, maar met de nieuwe bestandsnamen erin,
+  anders wijzen ze naar bestanden die niet meer bestaan. Docs vertalen kan later nog.
+- De commitberichten, tenzij de gebruiker anders beslist.
+
+**Volgorde.** Elke stap is een eigen PR; build, tests en rooktest slagen telkens.
+
+1. Een regel in `CLAUDE.md`: code, comments en bestandsnamen in het Engels, zichtbare tekst in
+   het Nederlands. Zonder die regel komt er tijdens de omzetting nieuwe Nederlandse code bij.
+2. Een woordenlijst voor begrippen zonder vanzelfsprekende vertaling (vestiging, campus,
+   finaliteit, graad, net, GOK, studiedomein…), zodat één begrip overal dezelfde Engelse naam
+   krijgt. Die lijst komt in `.claude/rules/`.
+3. `scripts/` en de sleutels in de data.
+4. `src/lib/`.
+5. De componenten. Hier het grootste risico: namen en zichtbare tekst staan door elkaar, en er
+   mag geen enkele tekst op het scherm verschuiven.
+6. `e2e/`, de workflows en de verwijzingen in de docs.
+
+**Wat het kost buiten het werk:** `git blame` wordt voor bijna elke regel onbruikbaar. Zet de
+grote hernoemcommits daarom in een `.git-blame-ignore-revs`, dan slaat GitHub ze over.
 
 ## Kwaliteitsbewaking: CI, tests en schemavalidatie (besproken 01/09/2026)
 
