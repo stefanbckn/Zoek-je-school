@@ -9,6 +9,16 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.20.1 — 15 december 2026
+
+Op de site zelf verandert er niets. Dit gaat over de wekelijkse controle van de live site.
+
+- **De rooktest meldt een storing pas als ze blijft duren.** Faalt de test, dan probeert hij
+  het twintig minuten later nog eens, en pas als dat ook misloopt, komt er een melding. Op
+  15 december gaf de geolocatiedienst van Vlaanderen 's nachts even geen antwoord, en dat leidde
+  tot een vals alarm, terwijl er met de site niets mis was. Een fout op de site zelf blijft ook
+  na twintig minuten bestaan en wordt dus nog altijd gemeld, alleen iets later.
+
 ## 2.20.0 — 13 december 2026
 
 **Scholen vergelijken is opnieuw opgebouwd**, in dezelfde stijl als de nieuwe schoolfiche.
