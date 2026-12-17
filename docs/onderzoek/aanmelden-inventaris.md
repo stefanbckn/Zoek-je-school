@@ -63,6 +63,11 @@ De webdienst achter het onderwijsaanbod is een interne dienst van een publieke p
 documentatie of hergebruiksvoorwaarden. Wie erop wil bouwen, gebruikt best de CSV-download, de
 knop die de pagina zelf aanbiedt, zodra de kolom gevuld is. Kijk in februari na of dat zo is.
 
+Gebruik daarvoor `https://data-onderwijs.vlaanderen.be/onderwijsaanbod/csv.ashx?ohs=311&lj=1`
+(het hele eerste leerjaar). Op 17/12/2026 gaf die 893 vestigingsplaatsen, precies de unie van
+de lijst voor 1A (856) en die voor 1B (486). Het scheidingsteken is `;`, de regeleinden zijn
+CR, en het bestand begint met een BOM.
+
 ## Gemeenschappelijke tijdlijn 2027-2028
 
 Volgens het stappenplan loopt de aanmeldperiode voor 1A en 1B overal van **23 maart tot en met
