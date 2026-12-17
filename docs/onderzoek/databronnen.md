@@ -79,7 +79,9 @@ geen filter op. Beide staan uitgewerkt in [matrix-studiedomein.md](./matrix-stud
 
 - **Infodagen en infomomenten.** De volledige catalogus is nagekeken: geen enkel product bevat
   ze. onderwijskiezer.be heeft ze wel, maar valt juridisch af (zie onder).
-- **Aanmelden.** Geen veld voor. Zie [aanmelden.md](./aanmelden.md).
+- **Aanmelden.** Geen veld in de API (opnieuw nagekeken op 17/12/2026). Het staat wel per
+  vestigingsplaats in het onderwijsaanbod op data-onderwijs.vlaanderen.be, van 1 februari tot
+  30 juni. Zie [aanmelden-inventaris.md](./aanmelden-inventaris.md).
 - **Doorstroommatrix** (welke richting van de derde graad volgt op welke van de tweede).
   `/administratievegroep` levert finaliteit, graad, leerjaar, onderwijsvorm, studiegebied,
   studierichting, duaal, modulair, niche, stem-categorie en gemoderniseerd. Geen enkel veld
