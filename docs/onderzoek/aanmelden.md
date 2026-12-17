@@ -5,6 +5,11 @@ is; sinds 09/09/2026 staat het bovenaan in [ROADMAP.md](../../ROADMAP.md), als h
 de gebruiker er nog echt bij wil.** Dat verandert niets aan wat hieronder staat: er is nog altijd
 geen register, en de aanpak blijft handmatige curatie.
 
+**Bijgewerkt op 17/12/2026.** Er bestaat wel een officieel veld per vestigingsplaats: het
+onderwijsaanbod van data-onderwijs.vlaanderen.be toont of een school aanmeldt, gevuld tussen 1
+februari en 30 juni. Het zegt niet via welk systeem. De inventaris van de systemen per regio en
+de details over dat veld staan in [aanmelden-inventaris.md](./aanmelden-inventaris.md).
+
 Er is **geen register, dataset of API** die scholen aan een aanmeldsysteem koppelt. Nagekeken:
 de API-catalogus van het onderwijsportaal bevat geen aanmelden-product (zie
 [databronnen.md](./databronnen.md)), en er bestaat geen centrale lijst van
