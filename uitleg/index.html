@@ -65,11 +65,12 @@
         <span>Het secundair onderwijs uitgelegd</span>
       </nav>
 
-      <!-- De schakelaar tussen de twee uitlegpagina's. Bewust twee links en geen JavaScript:
-           elke helft houdt zo een eigen adres, titel en socialkaart, en ze werkt zonder script.
+      <!-- De schakelaar tussen de drie uitlegpagina's. Bewust links en geen JavaScript: elke
+           pagina houdt zo een eigen adres, titel en socialkaart, en ze werkt zonder script.
            Géén role="tablist": die rol belooft aan een schermlezer dat er panelen wisselen
-           zonder navigatie, en dat klopt hier niet. aria-current markeert de actieve pagina. -->
-      <nav class="mt-4 inline-flex rounded-lg border border-rand bg-kaart p-1 text-sm" aria-label="Uitleg voor ouders">
+           zonder navigatie, en dat klopt hier niet. aria-current markeert de actieve pagina.
+           flex-wrap: drie tabs passen niet naast elkaar op een telefoon. -->
+      <nav class="mt-4 inline-flex flex-wrap rounded-lg border border-rand bg-kaart p-1 text-sm" aria-label="Uitleg voor ouders">
         <a
           href="./"
           aria-current="page"
@@ -80,6 +81,11 @@
           href="inschrijven/"
           class="rounded-md px-3 py-1.5 font-medium text-zacht transition-colors hover:text-inkt"
           >Aanmelden en inschrijven</a
+        >
+        <a
+          href="scholen/"
+          class="rounded-md px-3 py-1.5 font-medium text-zacht transition-colors hover:text-inkt"
+          >Scholen en nummers</a
         >
       </nav>
 

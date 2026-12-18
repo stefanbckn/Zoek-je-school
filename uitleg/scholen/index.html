@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Zelfde iconenset als de zoeker; zie index.html voor waarom er twee PNG's naast staan. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0B5C6E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eén school, soms twee nummers | Zoek je school</title>
+    <meta
+      name="description"
+      content="Een middenschool en een bovenbouw kunnen voor de overheid twee scholen zijn, elk met een eigen nummer. Wat dat betekent bij de overstap na het tweede jaar."
+    />
+    <link rel="canonical" href="https://zoekjeschool.be/uitleg/scholen/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://zoekjeschool.be/uitleg/scholen/" />
+    <meta property="og:site_name" content="Zoek je school" />
+    <meta property="og:locale" content="nl_BE" />
+    <meta property="og:title" content="Eén school, soms twee nummers" />
+    <meta
+      property="og:description"
+      content="Een middenschool en een bovenbouw kunnen voor de overheid twee scholen zijn, elk met een eigen nummer. Wat dat betekent bij de overstap na het tweede jaar."
+    />
+    <!-- Dezelfde afbeelding als de zoeker: er is geen aparte voor deze pagina, en een link
+         zonder voorbeeld ziet er in chat-apps kaler uit dan een generieke. -->
+    <meta property="og:image" content="https://zoekjeschool.be/og-image-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="zoekjeschool.be: welke scholen liggen bij jou in de buurt?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Broodkruimels voor Google, zie uitleg/index.html. De tussenstap volgt de mappen en
+         niet de navigatie: deze pagina hangt onder /uitleg/. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Zoek je school", "item": "https://zoekjeschool.be/" },
+          { "@type": "ListItem", "position": 2, "name": "Het secundair onderwijs uitgelegd", "item": "https://zoekjeschool.be/uitleg/" },
+          { "@type": "ListItem", "position": 3, "name": "Eén school, soms twee nummers", "item": "https://zoekjeschool.be/uitleg/scholen/" }
+        ]
+      }
+    </script>
+
+    <!-- Vite bundelt deze stylesheet mee via het eigen entry point; deze pagina staat twee mappen
+         diep, vandaar het dubbele ../. -->
+    <link rel="stylesheet" href="../../src/index.css" />
+  </head>
+  <body>
+    <!-- De kopbalk komt hier uit scripts/paginakop.ts, via de plugin gedeeldeKop in
+         vite.config.ts. Niet met de hand invullen. -->
+    <!--kop-->
+    <div class="mx-auto max-w-3xl px-4 py-8">
+      <nav class="text-sm text-zacht" aria-label="Kruimelpad">
+        <a href="/" class="text-accent underline underline-offset-2">Zoek je school</a>
+        <span aria-hidden="true"> &rsaquo; </span>
+        <span>Eén school, soms twee nummers</span>
+      </nav>
+
+      <!-- De schakelaar tussen de drie uitlegpagina's. Bewust links en geen JavaScript: elke
+           pagina houdt zo een eigen adres, titel en socialkaart, en ze werkt zonder script.
+           Géén role="tablist": die rol belooft aan een schermlezer dat er panelen wisselen
+           zonder navigatie, en dat klopt hier niet. aria-current markeert de actieve pagina.
+           flex-wrap: drie tabs passen niet naast elkaar op een telefoon. -->
+      <nav class="mt-4 inline-flex flex-wrap rounded-lg border border-rand bg-kaart p-1 text-sm" aria-label="Uitleg voor ouders">
+        <a
+          href="../"
+          class="rounded-md px-3 py-1.5 font-medium text-zacht transition-colors hover:text-inkt"
+          >De terminologie</a
+        >
+        <a
+          href="../inschrijven/"
+          class="rounded-md px-3 py-1.5 font-medium text-zacht transition-colors hover:text-inkt"
+          >Aanmelden en inschrijven</a
+        >
+        <a
+          href="./"
+          aria-current="page"
+          class="rounded-md bg-accent px-3 py-1.5 font-medium text-accent-inkt"
+          >Scholen en nummers</a
+        >
+      </nav>
+
+      <article class="mt-4 rounded-lg border border-rand bg-kaart p-5 sm:p-8">
+        <h1 class="text-2xl font-semibold text-inkt">Eén school, soms twee nummers</h1>
+        <p class="mt-3 text-zacht">
+          Wat jij de school noemt, kan voor de overheid uit twee of drie scholen bestaan. Vaak zijn
+          de middenschool en de bovenbouw elk een aparte school met een eigen nummer, soms zelfs in
+          een andere straat.
+        </p>
+        <!-- Bewust zonder echte schoolnamen: de projectregel verbiedt hardgecodeerde namen, en een
+             voorbeeld veroudert zodra een school herstructureert. De regel zelf staat in de Codex
+             Secundair Onderwijs, art. 110/1 §3 en §4 (versie van 1 september 2026). -->
+        <figure class="mt-4">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="rounded-md border border-rand p-3">
+              <p class="font-medium text-inkt">Eén nummer, twee adressen</p>
+              <div class="mt-2 overflow-hidden rounded-md border border-accent">
+                <p class="bg-accent px-2.5 py-1.5 text-sm font-medium text-accent-inkt">School A</p>
+                <ul class="space-y-1 p-2 text-sm text-inkt">
+                  <li class="rounded bg-hover px-2 py-1">Adres 1: jaar 1 tot 4</li>
+                  <li class="rounded bg-hover px-2 py-1">Adres 2: jaar 5 en 6</li>
+                </ul>
+              </div>
+            </div>
+            <div class="rounded-md border border-rand p-3">
+              <p class="font-medium text-inkt">Twee nummers</p>
+              <div class="mt-2 overflow-hidden rounded-md border border-accent">
+                <p class="bg-accent px-2.5 py-1.5 text-sm font-medium text-accent-inkt">School A, middenschool</p>
+                <ul class="space-y-1 p-2 text-sm text-inkt">
+                  <li class="rounded bg-hover px-2 py-1">Adres 1: jaar 1 en 2</li>
+                </ul>
+              </div>
+              <div class="mt-2 overflow-hidden rounded-md border border-accent">
+                <p class="bg-accent px-2.5 py-1.5 text-sm font-medium text-accent-inkt">School B, bovenbouw</p>
+                <ul class="space-y-1 p-2 text-sm text-inkt">
+                  <li class="rounded bg-hover px-2 py-1">Adres 2: jaar 3 tot 6</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <figcaption class="mt-2 text-sm text-zacht">
+            Elk gekleurd kader is één school met een eigen nummer bij de overheid.
+          </figcaption>
+        </figure>
+        <p class="mt-3 text-zacht">
+          Dat telt bij de overstap na het tweede jaar. Een inschrijving geldt voor je hele
+          schoolloopbaan in dezelfde school, ook als je kind binnen die school naar een ander
+          gebouw verhuist. Gaat het naar een school met een ander nummer, dan schrijf je opnieuw
+          in, ook al draagt die school dezelfde naam. Dat kan vanaf de eerste schooldag na de
+          paasvakantie, zolang er plaats is. Meer daarover bij Onderwijs en Vorming, onder
+          <a
+            href="https://www.vlaanderen.be/onderwijs-en-vorming/inschrijving-en-toelating-in-onderwijs/basis-en-secundair-onderwijs/veranderen-van-school-of-studierichting"
+            target="_blank"
+            rel="noreferrer"
+            class="underline"
+            >veranderen van school</a
+          >.
+        </p>
+        <p class="mt-3 text-zacht">
+          Er is één uitzondering. Liggen twee scholen van hetzelfde schoolbestuur vlak bij elkaar,
+          op aangrenzende percelen of met hooguit een straat ertussen, dan mag dat bestuur de
+          inschrijving laten doorlopen. Doet het dat, dan staat het in het schoolreglement. Vraag
+          het na bij je eerste inschrijving, dan weet je het meteen.
+        </p>
+        <p class="mt-3 text-zacht">
+          Op de schoolfiche wijzen we naar de andere adressen van dezelfde school. Een
+          middenschool en een bovenbouw met elk een eigen nummer kunnen we niet aan elkaar
+          koppelen: in de gegevens van de overheid staat geen veld dat zegt dat ze bij elkaar
+          horen.
+        </p>
+      </article>
+
+      <p class="mt-6 text-sm">
+        <a href="../../" class="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
+          Zoek een school in je buurt &rarr;
+        </a>
+      </p>
+
+      <!-- Beknopte footer, identiek aan die van de termenpagina. De broncodelink is de "way to
+           get the source" die artikel 13 van de AGPL vraagt en het contactadres is de voorwaarde
+           van Transitous; die twee horen op elke pagina van de site. Zie CLAUDE.md. -->
+    </div>
+
+    <!-- Beknopte footer, buiten de gecentreerde kolom zodat de streep over de volle breedte
+         loopt, net als de kopbalk. Klassen overgenomen uit src/components/Footer.tsx.
+         De broncodelink is de "way to get the source" die artikel 13 van de AGPL vraagt en het
+         contactadres is de voorwaarde van Transitous; die twee horen op elke pagina van de
+         site, niet enkel op de zoeker. Zie CLAUDE.md. -->
+    <footer class="border-t border-rand px-4 py-3 text-xs text-zacht">
+      <p>
+        Geen officiële bron: de fiche van Onderwijs en Vorming gaat altijd voor. Gegevens over
+        scholen en studieaanbod komen van
+        <a
+          href="https://www.vlaanderen.be/onderwijs-en-vorming"
+          target="_blank"
+          rel="noreferrer"
+          class="underline"
+          >Onderwijs en Vorming</a
+        >.
+      </p>
+      <p class="mt-1">
+        <a href="/gemeente/" class="underline underline-offset-2">Scholen per gemeente</a>
+      </p>
+      <p class="mt-1">
+        Vragen of een fout gezien?
+        <a href="mailto:info@zoekjeschool.be" class="underline">info@zoekjeschool.be</a> ·
+        <a
+          href="https://github.com/stefanbckn/Zoek-je-school"
+          target="_blank"
+          rel="noreferrer"
+          class="underline"
+          >Broncode</a
+        >
+        onder AGPL-3.0 · © 2026 Stefan Bocken
+      </p>
+      <!-- Handgeschreven kopie van SteunKnop.tsx: een statische pagina kan die component niet
+           gebruiken. Die docstring is de waarheid; wijzigt daar de tekst, de link of het
+           kopje, pas het hier dan mee aan. -->
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <a
+          href="https://ko-fi.com/n7b826hces"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt hover:opacity-90"
+        >
+          <img src="/kofi-symbool.svg" alt="" aria-hidden="true" class="h-4 w-auto" />
+          Steun deze site op Ko-fi
+        </a>
+        <!-- Handgeschreven kopie van de Simple Analytics-badge uit Footer.tsx: het commentaar
+             daar is de waarheid. De twee varianten wisselen via .sa-badge-licht en
+             .sa-badge-donker in src/index.css. -->
+        <a
+          href="https://www.simpleanalytics.com/?utm_source=zoekjeschool.be&amp;utm_content=badge"
+          target="_blank"
+          rel="noopener"
+          referrerpolicy="origin"
+          class="rounded-md"
+        >
+          <img
+            src="/simple-analytics-badge.svg"
+            alt="Bezoekers geteld met Simple Analytics, privacyvriendelijk"
+            width="151"
+            height="36"
+            class="sa-badge-licht h-9 w-auto"
+          />
+          <img
+            src="/simple-analytics-badge-donker.svg"
+            alt="Bezoekers geteld met Simple Analytics, privacyvriendelijk"
+            width="151"
+            height="36"
+            loading="lazy"
+            class="sa-badge-donker h-9 w-auto"
+          />
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>

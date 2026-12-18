@@ -327,7 +327,7 @@ function buurgemeenten(
  * en een foute lastmod is voor crawlers slechter dan geen.
  */
 function schrijfSitemap(stedenAlles: Stad[]): void {
-  const paden = ['/', '/uitleg/', '/uitleg/inschrijven/', `/${UITVOERMAP}/`, ...stedenAlles.map(stadPad)]
+  const paden = ['/', '/uitleg/', '/uitleg/inschrijven/', '/uitleg/scholen/', `/${UITVOERMAP}/`, ...stedenAlles.map(stadPad)]
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<!-- Build-time gegenereerd door scripts/genereer-gemeentepaginas.ts, samen met de\n' +

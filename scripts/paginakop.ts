@@ -1,5 +1,6 @@
 /**
- * De kopbalk voor de statische pagina's: /uitleg/, /uitleg/inschrijven/ en de stadspagina's.
+ * De kopbalk voor de statische pagina's: /uitleg/, /uitleg/inschrijven/, /uitleg/scholen/ en de
+ * stadspagina's.
  *
  * Waarom hier en niet als React-component: die pagina's zijn statische HTML en moeten leesbaar
  * en indexeerbaar blijven zonder JavaScript. Deze functie levert dezelfde balk als `<header>`
