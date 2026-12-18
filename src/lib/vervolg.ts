@@ -1,0 +1,157 @@
+/**
+ * Wat volgt er na de tweede graad op dit adres? Zie ROADMAP.md, "Wat volgt er na deze richting?".
+ *
+ * We tonen enkel de uitzonderingen, en enkel wat een feit is in onze eigen dataset:
+ *
+ * - Een adres met een tweede graad maar zonder derde graad. Dan zeggen we op welke andere
+ *   adressen dezelfde school (zelfde `schoolnummer`) de derde graad wél inricht.
+ * - Een richting van de tweede graad waarvan dit adres in de derde graad niets heeft in hetzelfde
+ *   studiedomein, en ook niet dezelfde studierichting. Dan zeggen we waar dezelfde school dat
+ *   domein in de derde graad wél heeft, of dat ze het nergens heeft.
+ *
+ * Bewust NIET: "de logische vervolgrichting" of "zelfde domein en finaliteit". Dat is een
+ * afleiding, geen feit, en bij aso zegt het niets: alle aso-richtingen hebben het domein
+ * Domeinoverschrijdend.
+ *
+ * Geteld op de dataset van 24/11/2026: 43 adressen hebben een tweede graad zonder derde graad,
+ * en bij 39 daarvan richt dezelfde school de derde graad op een ander adres in. Op 33 andere
+ * adressen staan 59 richtingen zonder vervolg in hun domein, waarvan 34 met een ander adres.
+ * "Doodlopen op dit adres" betekent dus meestal van gebouw veranderen, niet van school. Daarom
+ * staat het andere adres er altijd bij.
+ *
+ * Werkt op schoolnummer, niet op scholengemeenschap: een andere school uit dezelfde
+ * scholengemeenschap is een andere school, met een eigen inschrijving.
+ */
+import type { Campus, Richting } from '../types'
+import { campusAanbod } from './aanbod'
+import { haversineKm } from './haversine'
+
+const TWEEDE = 'Tweede graad'
+const DERDE = 'Derde graad'
+
+/** Een ander adres van dezelfde school, met een derde graad. */
+export interface VervolgAdres {
+  campusId: string
+  /** Het schoolnummer waarlangs dit adres gevonden is, om de juiste school te openen. */
+  schoolnummer: string
+  straat: string
+  huisnummer: string
+  gemeente: string
+  /** Aantal richtingen in de derde graad op dat adres (alle scholen daar samen). */
+  aantalDerdeGraad: number
+}
+
+export interface RichtingZonderVervolg {
+  /** Zoals `campusAanbod` ze aanlevert: korte naam, één regel per richting. */
+  richting: Richting
+  /** Adressen van dezelfde school met een derde graad in dit domein. Leeg: nergens. */
+  elders: VervolgAdres[]
+}
+
+export interface VervolgOpCampus {
+  /** Gezet als het adres een tweede graad heeft maar geen derde. */
+  geenDerdeGraad: { elders: VervolgAdres[] } | null
+  /** Richtingen van de tweede graad zonder vervolg in hun domein op dit adres. */
+  zonderVervolg: RichtingZonderVervolg[]
+}
+
+interface Vestiging {
+  campus: Campus
+  derdeGraad: Richting[]
+}
+
+/** Per schoolnummer: elk adres waar die school een derde graad heeft, met die richtingen. */
+export type VervolgIndex = Map<string, Vestiging[]>
+
+export function bouwVervolgIndex(campussen: Campus[]): VervolgIndex {
+  const index: VervolgIndex = new Map()
+  for (const campus of campussen) {
+    for (const school of campus.scholen) {
+      const derdeGraad = school.richtingen.filter((r) => r.graad === DERDE)
+      if (derdeGraad.length === 0) continue
+      const lijst = index.get(school.schoolnummer) ?? []
+      lijst.push({ campus, derdeGraad })
+      index.set(school.schoolnummer, lijst)
+    }
+  }
+  return index
+}
+
+export function vervolgVoorCampus(campus: Campus, index: VervolgIndex): VervolgOpCampus {
+  const aanbod = campusAanbod(campus)
+  const tweede = aanbod.filter((r) => r.graad === TWEEDE)
+  const derde = aanbod.filter((r) => r.graad === DERDE)
+  if (tweede.length === 0) return { geenDerdeGraad: null, zonderVervolg: [] }
+
+  if (derde.length === 0) {
+    const schoolnummers = campus.scholen
+      .filter((s) => s.richtingen.some((r) => r.graad === TWEEDE))
+      .map((s) => s.schoolnummer)
+    return {
+      geenDerdeGraad: { elders: elders(campus, schoolnummers, index, () => true) },
+      zonderVervolg: [],
+    }
+  }
+
+  const zonderVervolg: RichtingZonderVervolg[] = []
+  for (const r of tweede) {
+    // Zonder domein (zou in de tweede graad niet mogen voorkomen) zeggen we niets.
+    if (r.domeinCode === null) continue
+    const looptDoor = derde.some(
+      (d) =>
+        d.domeinCode === r.domeinCode ||
+        (r.studierichtingCode !== null && d.studierichtingCode === r.studierichtingCode),
+    )
+    if (looptDoor) continue
+    // Enkel de scholen op dit adres die deze richting zelf aanbieden: hun vervolg telt.
+    const schoolnummers = campus.scholen
+      .filter((s) => s.richtingen.some((x) => x.graad === TWEEDE && zelfdeRichting(x, r)))
+      .map((s) => s.schoolnummer)
+    zonderVervolg.push({
+      richting: r,
+      elders: elders(campus, schoolnummers, index, (d) => d.domeinCode === r.domeinCode),
+    })
+  }
+  return { geenDerdeGraad: null, zonderVervolg }
+}
+
+/**
+ * `campusAanbod` ontdubbelt op korte naam, graad en finaliteit en geeft de korte naam terug.
+ * De studierichtingcode is per richting stabiel over de leerjaren heen, dus daarop vergelijken
+ * we; zonder code vallen we terug op de finaliteit plus het domein.
+ */
+function zelfdeRichting(x: Richting, r: Richting): boolean {
+  if (r.studierichtingCode !== null) return x.studierichtingCode === r.studierichtingCode
+  return x.domeinCode === r.domeinCode && x.finaliteit === r.finaliteit
+}
+
+/** Andere adressen van deze scholen met een passende derde graad, dichtstbijzijnde eerst. */
+function elders(
+  campus: Campus,
+  schoolnummers: string[],
+  index: VervolgIndex,
+  past: (r: Richting) => boolean,
+): VervolgAdres[] {
+  const perAdres = new Map<string, VervolgAdres & { afstand: number }>()
+  for (const nummer of new Set(schoolnummers)) {
+    for (const v of index.get(nummer) ?? []) {
+      if (v.campus.id === campus.id || perAdres.has(v.campus.id)) continue
+      if (!v.derdeGraad.some(past)) continue
+      perAdres.set(v.campus.id, {
+        campusId: v.campus.id,
+        schoolnummer: nummer,
+        straat: v.campus.straat,
+        huisnummer: v.campus.huisnummer,
+        gemeente: v.campus.gemeente,
+        aantalDerdeGraad: campusAanbod(v.campus).filter((r) => r.graad === DERDE).length,
+        afstand:
+          campus.lat !== null && campus.lon !== null && v.campus.lat !== null && v.campus.lon !== null
+            ? haversineKm(campus.lat, campus.lon, v.campus.lat, v.campus.lon)
+            : Infinity,
+      })
+    }
+  }
+  return [...perAdres.values()]
+    .sort((a, b) => a.afstand - b.afstand || a.straat.localeCompare(b.straat, 'nl'))
+    .map(({ afstand: _afstand, ...adres }) => adres)
+}
