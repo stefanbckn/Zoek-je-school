@@ -18,20 +18,19 @@ wat er op dit adres te volgen is, niet waar je kind de jaren ervoor of erna zou 
 - **Jaren op een ander adres.** Ontbreken er op een adres jaren die dezelfde school elders wel
   inricht, dan staat er onder het studieaanbod waar, met het aantal richtingen en het dichtste
   adres eerst. Een klik opent die fiche. Dat werkt in beide richtingen: bij een middenschool zie je
-  waar jaar 3 tot 6 zitten, bij een bovenbouw waar jaar 1 tot 4 zitten. Het gaat om 293 adressen.
+  waar jaar 3 tot 6 zitten, bij een bovenbouw waar jaar 1 tot 4 zitten. Het gaat om 230 adressen.
   Staan er meerdere scholen op het adres, dan zie je ook welke school het andere adres heeft.
-- **Hier stopt het.** Heeft de school het volgende jaar op geen enkel adres, dan staat dat er ook,
-  want dan verandert je kind echt van school.
 - **Richtingen zonder vervolg op dit adres.** Heeft een richting van de tweede graad op dit adres
-  in jaar 5 en 6 niets in hetzelfde studiedomein, dan staat dat eronder, met het adres
-  waar dezelfde school dat domein wel heeft, of dat ze het nergens heeft. In de kop van de tweede
-  graad zie je hoeveel richtingen dat zijn.
+  in jaar 5 en 6 niets in hetzelfde studiedomein, dan staat dat eronder, en ook waar dezelfde
+  school dat domein wel heeft, als we dat vinden. In de kop van de tweede graad zie je hoeveel
+  richtingen dat zijn.
 
-Het gaat om dezelfde school, niet om de scholengemeenschap: dat is een andere school met een
-eigen inschrijving. Daardoor mist de site de scholen waar de eerste graad als aparte school
-geregistreerd staat, met een eigen nummer. Een zevende jaar telt niet mee, want dat volgt pas op
-het zesde. De site zegt ook niet welke richting de logische vervolgrichting is. Dat staat nergens
-als open data, en een verkeerde raad is hier erger dan geen.
+Wat dit niet kan: een middenschool en haar bovenbouw staan vaak als twee scholen met elk een eigen
+nummer, en niets in de officiële gegevens koppelt ze aan elkaar. Bij zo'n school zegt de fiche dus
+niets over de andere jaren. Ze zegt ook nooit dat een school iets "nergens" heeft, want dat weten
+we niet. Het gaat altijd om dezelfde school, niet om de scholengemeenschap. Een zevende jaar telt
+niet mee, want dat volgt pas op het zesde. De site zegt ook niet welke richting de logische
+vervolgrichting is. Dat staat nergens als open data, en een verkeerde raad is hier erger dan geen.
 
 ## 2.20.2 — 15 december 2026
 

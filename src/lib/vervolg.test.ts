@@ -84,9 +84,9 @@ describe('vervolgVoorCampus', () => {
     ])
   })
 
-  it('meldt bij een middenschool zonder ander adres enkel de tweede graad', () => {
+  it('zegt nooit "nergens": zonder ander adres meldt een middenschool niets', () => {
     const a = campus('a', [school('1', [eerste])])
-    expect(samenvatting(vervolgVoorCampus(a, index([a])))).toEqual([[['Tweede graad'], []]])
+    expect(samenvatting(vervolgVoorCampus(a, index([a])))).toEqual([])
   })
 
   it('telt dezelfde studierichting als vervolg, ook buiten het domein', () => {
@@ -134,9 +134,9 @@ describe('vervolgVoorCampus', () => {
     ])
   })
 
-  it('zegt ook wanneer de school nergens een derde graad heeft', () => {
+  it('meldt geen ontbrekende derde graad als de school die nergens anders heeft', () => {
     const a = campus('a', [school('1', [zorg2])])
-    expect(samenvatting(vervolgVoorCampus(a, index([a])))).toEqual([[['Derde graad'], []]])
+    expect(samenvatting(vervolgVoorCampus(a, index([a])))).toEqual([])
   })
 
   it('rekent op het volledige adres, ook als een filter er een school van verbergt', () => {

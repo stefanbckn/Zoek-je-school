@@ -723,8 +723,8 @@ function aanbodSleutel(r: Richting): string {
  * stond soms vlak onder een groep "Derde graad" met enkel zevende jaren. En "jaar 1 tot 4"
  * zegt een ouder meer dan "eerste en tweede graad".
  *
- * Enkel dezelfde school, niet de scholengemeenschap: dat is een andere inschrijving. Welke
- * graden er staan en waarom, staat in `lib/vervolg.ts`.
+ * Enkel dezelfde school, niet de scholengemeenschap: dat is een andere inschrijving. Enkel wat
+ * we vinden, nooit "nergens": waarom, staat in `lib/vervolg.ts`.
  */
 function Ontbrekend({
   groepen,
@@ -741,26 +741,14 @@ function Ontbrekend({
         const jaren = jarenLabel(graden)
         return (
           <section key={graden.join('|')}>
-            <h4 className="font-semibold text-inkt">
-              {elders.length > 0
-                ? `${hoofdletter(jaren)} op een ander adres`
-                : `Geen ${jaren} op dit adres`}
-            </h4>
-            {elders.length > 0 ? (
-              <AdressenPerSchool
-                elders={elders}
-                meerdereScholen={meerdereScholen}
-                zin="richt ze in op:"
-                onOpenAdres={onOpenAdres}
-                metAantal
-              />
-            ) : (
-              <p className="mt-0.5 text-zacht">
-                {meerdereScholen
-                  ? 'Geen van de scholen op dit adres richt ze op een ander adres in.'
-                  : 'Deze school richt ze op geen ander adres in.'}
-              </p>
-            )}
+            <h4 className="font-semibold text-inkt">{hoofdletter(jaren)} op een ander adres</h4>
+            <AdressenPerSchool
+              elders={elders}
+              meerdereScholen={meerdereScholen}
+              zin="richt ze in op:"
+              onOpenAdres={onOpenAdres}
+              metAantal
+            />
           </section>
         )
       })}
@@ -882,12 +870,9 @@ function RichtingRij({
           <span aria-hidden="true">⚠</span>
           <div>
             <p>
-              {geenVervolgZin(richting)}
-              {geenVervolg.length > 0
-                ? '.'
-                : meerdereScholen
-                  ? ', en ook niet op een ander adres van de school met deze richting.'
-                  : ', en ook niet op een ander adres van deze school.'}
+              {/* Enkel wat over dit adres vaststaat. "Ook niet bij deze school" zeggen we niet: de
+                  bovenbouw kan een andere school met een eigen nummer zijn (lib/vervolg.ts). */}
+              {geenVervolgZin(richting)}.
             </p>
             {geenVervolg.length > 0 && (
               <AdressenPerSchool

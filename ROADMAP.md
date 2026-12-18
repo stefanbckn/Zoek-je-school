@@ -71,7 +71,7 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](./CHANGELOG.md) — niet
 | **2.15.0** | Van jullie keuze | Op elk kaartje een regel met de gekozen richtingen die dat adres heeft (vanaf twee keuzes) · gekozen richtingen gemarkeerd in het studieaanbod van de fiche · de filter blijft bewust een OF, een EN-filter is niet gebouwd (beslist door de gebruiker op 05/11/2026) |
 | **2.17.0** | Matrix: eerste graad | Derde keuze "Eerste graad" in "Alle richtingen", geen raster maar een lijst per leerjaar: 1A en 1B, basisopties 2A, basisopties 2B (met de combinaties) · aantal adressen per leerjaar, een klik zoekt op de optie in 2A en 2B samen · het leerjaar komt uit de officiële naam van elke aangeboden rij · de Franstalige BuSO-jaren en opleidingsvorm 4 staan er niet in |
 | **2.18.0** | Vindbaarheid | Overzicht van alle gemeentepagina's op `/gemeente/`, met één link in de footer · buurgemeenten linken naar hun eigen pagina · nieuwe titels en beschrijvingen voor de zoeker, de uitleg en de gemeentepagina's · aso, tso, kso en bso naast de finaliteit op `/uitleg/` |
-| **2.21.0** | Waar zitten de andere jaren | In de fiche: een blok met de jaren die op dit adres ontbreken en de adressen waar dezelfde school ze wel inricht, in beide richtingen (middenschool en bovenbouw), op 293 adressen · "hier stopt het" als de school het volgende jaar nergens heeft · een regel onder elke richting van de tweede graad zonder jaar 5 en 6 in haar studiedomein op dit adres · met de schoolnaam erbij als er meerdere scholen op het adres staan · enkel dezelfde school, niet de scholengemeenschap · geen "logische vervolgrichting" |
+| **2.21.0** | Waar zitten de andere jaren | In de fiche: een blok met de jaren die op dit adres ontbreken en de adressen waar dezelfde school ze wel inricht, in beide richtingen (middenschool en bovenbouw), op 230 adressen · een regel onder elke richting van de tweede graad zonder jaar 5 en 6 in haar studiedomein op dit adres · met de schoolnaam erbij als er meerdere scholen op het adres staan · enkel dezelfde school, nooit "nergens", geen "logische vervolgrichting" |
 
 ## Nog te doen
 
@@ -150,13 +150,16 @@ hieronder, allebei na het tellen op de dataset van 24/11/2026:
 
 - **Ook in de andere richting.** Op voorstel van de gebruiker (18/12/2026) toont het blok elke
   graad die op een adres ontbreekt, niet enkel de derde: een bovenbouw ziet waar de eerste en
-  tweede graad zitten, een middenschool waar de hogere graden zitten. Geteld: 293 adressen krijgen
-  een blok. Zonder ander adres melden we enkel de graad die meteen volgt op wat er is (63 keer,
-  bijna allemaal middenscholen). Een ontbrekende eerste graad zonder ander adres zegt niets.
-  Beperking: van de 158 adressen met een tweede en derde graad zonder eerste, vinden we bij 83
-  geen eerste graad van dezelfde school. Daar staat de eerste graad vaak als aparte school met
-  een eigen nummer ("... 1e graad"); koppelen op naam of bestuur is een afleiding en is bewust
-  niet gedaan.
+  tweede graad zitten, een middenschool waar de hogere graden zitten. Geteld: 230 adressen.
+- **Nooit "nergens".** Een middenschool en haar bovenbouw staan vaak als twee scholen met elk een
+  eigen nummer, zonder enig veld dat ze koppelt. Voorbeeld: Sint-Annacollege in Antwerpen, met de
+  middenschool (46813) aan de Halewijnlaan en de bovenbouw (47282) aan de Oscar De Gruyterlaan.
+  Een tussenversie zei bij die middenschool "Geen jaar 3 en 4, en deze school richt ze op geen
+  ander adres in". Dat klopte formeel, maar las als "je kind moet na twee jaar weg". Beslist met
+  de gebruiker: enkel tonen wat we vinden, nooit een afwezigheid buiten dit adres. Nagekeken en
+  afgewezen als koppeling: de scholengemeenschap (gemiddeld 5 kandidaten, tot 16) en het bestuur
+  (bij 8 van de 74 bovenbouwen één kandidaat; samen met dezelfde website bij 22). Dat blijft een
+  afleiding, geen officieel verband.
 - **"Doodlopen" betekent meestal van gebouw veranderen, niet van school.** Van de 44 adressen
   met een tweede graad zonder derde graad, richt dezelfde school de derde graad bij 40 op een
   ander adres in. Van de 64 richtingen zonder vervolg in hun domein op hun adres, heeft dezelfde

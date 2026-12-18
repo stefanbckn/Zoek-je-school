@@ -5,13 +5,16 @@
  *
  * - Een graad die op dit adres ontbreekt. Dan zeggen we op welke andere adressen dezelfde school
  *   (zelfde `schoolnummer`) die graad wél inricht. Dat werkt in beide richtingen: een middenschool
- *   ziet waar de tweede graad zit, een bovenbouw waar de eerste en tweede graad zitten. Heeft de
- *   school de ontbrekende graad nergens, dan zeggen we dat enkel voor de graad die meteen volgt op
- *   wat hier wel is: daar moet je kind echt van school veranderen. Een ontbrekende eerste graad
- *   zonder ander adres zegt niets, want daar kom je toch van een andere school.
+ *   ziet waar de tweede graad zit, een bovenbouw waar de eerste en tweede graad zitten.
  * - Een richting van de tweede graad waarvan dit adres in de derde graad niets heeft in hetzelfde
- *   studiedomein, en ook niet dezelfde studierichting. Dan zeggen we waar dezelfde school dat
- *   domein in de derde graad wél heeft, of dat ze het nergens heeft.
+ *   studiedomein, en ook niet dezelfde studierichting. Dat is een feit over dit adres. Heeft
+ *   dezelfde school dat domein elders, dan zeggen we waar.
+ *
+ * Bewust NIET: "deze school heeft het nergens". Een middenschool en haar bovenbouw staan vaak als
+ * twee scholen met elk een eigen nummer, zonder enig veld dat ze aan elkaar koppelt (beslist met
+ * de gebruiker op 18/12/2026, na het voorbeeld van Sint-Annacollege in Antwerpen). Dat iets niet
+ * bij dit schoolnummer staat, betekent dus niet dat het niet bestaat. We tonen enkel wat we wél
+ * vinden.
  *
  * Bewust NIET: "de logische vervolgrichting" of "zelfde domein en finaliteit". Dat is een
  * afleiding, geen feit, en bij aso zegt het niets: alle aso-richtingen hebben het domein
@@ -58,14 +61,14 @@ export interface VervolgAdres {
  */
 export interface OntbrekendeGraden {
   graden: Graad[]
-  /** Adressen van dezelfde school met deze graden. Leeg: nergens. */
+  /** Adressen van dezelfde school met deze graden. Nooit leeg. */
   elders: VervolgAdres[]
 }
 
 export interface RichtingZonderVervolg {
   /** Zoals `campusAanbod` ze aanlevert: korte naam, één regel per richting. */
   richting: Richting
-  /** Adressen van dezelfde school met een derde graad in dit domein. Leeg: nergens. */
+  /** Adressen van dezelfde school met een derde graad in dit domein. Leeg: niets gevonden. */
   elders: VervolgAdres[]
 }
 
@@ -127,14 +130,15 @@ export function vervolgVoorCampus(getoond: Campus, index: VervolgIndex): Vervolg
   const campus = index.perId.get(getoond.id) ?? getoond
   const aanbod = campusAanbod(campus)
   const aanwezig = new Set(aanbod.map((r) => graadVan(r, index.zevendeCodes)))
-  const hoogste = Math.max(-1, ...GRADEN.map((g, i) => (aanwezig.has(g) ? i : -1)))
   const schoolnummers = campus.scholen.map((s) => s.schoolnummer)
   const meerdereScholen = new Set(schoolnummers).size > 1
-  if (hoogste === -1) return { meerdereScholen, ontbrekend: [], zonderVervolg: [] }
+  if (!GRADEN.some((g) => aanwezig.has(g))) {
+    return { meerdereScholen, ontbrekend: [], zonderVervolg: [] }
+  }
 
   return {
     meerdereScholen,
-    ontbrekend: ontbrekendeGraden(campus, aanwezig, hoogste, schoolnummers, index),
+    ontbrekend: ontbrekendeGraden(campus, aanwezig, schoolnummers, index),
     zonderVervolg: richtingenZonderVervolg(campus, aanbod, index),
   }
 }
@@ -142,7 +146,6 @@ export function vervolgVoorCampus(getoond: Campus, index: VervolgIndex): Vervolg
 function ontbrekendeGraden(
   campus: Campus,
   aanwezig: Set<Graad | null>,
-  hoogste: number,
   schoolnummers: string[],
   index: VervolgIndex,
 ): OntbrekendeGraden[] {
@@ -151,8 +154,7 @@ function ontbrekendeGraden(
   const perGraad = GRADEN.flatMap((graad, i) => {
     if (aanwezig.has(graad)) return []
     const adressen = elders(campus, schoolnummers, index, [graad], () => true)
-    // Zonder ander adres enkel de graad die meteen volgt op wat hier is.
-    if (adressen.length === 0 && i !== hoogste + 1) return []
+    if (adressen.length === 0) return []
     const ids = adressen.map((a) => `${a.campusId}:${a.schoolnummer}`).sort().join('|')
     return [{ graad, i, adressen, ids }]
   })
