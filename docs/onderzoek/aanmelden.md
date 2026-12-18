@@ -5,6 +5,9 @@ is; sinds 09/09/2026 staat het bovenaan in [ROADMAP.md](../../ROADMAP.md), als h
 de gebruiker er nog echt bij wil.** Dat verandert niets aan wat hieronder staat: er is nog altijd
 geen register, en de aanpak blijft handmatige curatie.
 
+**Geparkeerd op 18/12/2026** door de gebruiker: aanmelden is informatie voor ná de schoolkeuze.
+Zie ROADMAP.md.
+
 **Bijgewerkt op 17/12/2026.** Er bestaat wel een officieel veld per vestigingsplaats: het
 onderwijsaanbod van data-onderwijs.vlaanderen.be toont of een school aanmeldt, gevuld tussen 1
 februari en 30 juni. Het zegt niet via welk systeem. De inventaris van de systemen per regio en
