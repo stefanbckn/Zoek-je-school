@@ -96,6 +96,15 @@ describe('vervolgVoorCampus', () => {
     expect(vervolgVoorCampus(a, bouwVervolgIndex([a])).geenDerdeGraad).toEqual({ elders: [] })
   })
 
+  it('rekent op het volledige adres, ook als een filter er een school van verbergt', () => {
+    const vol = campus('a', [school('1', [zorg2]), school('2', [zorg3])])
+    const gefilterd = { ...vol, scholen: [vol.scholen[0]] }
+    expect(vervolgVoorCampus(gefilterd, bouwVervolgIndex([vol]))).toEqual({
+      geenDerdeGraad: null,
+      zonderVervolg: [],
+    })
+  })
+
   it('volgt enkel de scholen op het adres die de richting zelf aanbieden', () => {
     const a = campus('a', [school('1', [sport2]), school('2', [zorg2, zorg3])])
     const b = campus('b', [school('2', [sport3])])

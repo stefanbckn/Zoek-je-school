@@ -21,6 +21,10 @@
  *
  * Werkt op schoolnummer, niet op scholengemeenschap: een andere school uit dezelfde
  * scholengemeenschap is een andere school, met een eigen inschrijving.
+ *
+ * Rekent altijd op het volledige adres uit de dataset, niet op de campus die de fiche toont. Die
+ * draagt enkel de scholen die door de filters op net en schoolnaam komen; zit de derde graad bij
+ * een weggefilterde school op hetzelfde adres, dan zou "hier stopt het" anders onwaar zijn.
  */
 import type { Campus, Richting } from '../types'
 import { campusAanbod } from './aanbod'
@@ -60,24 +64,30 @@ interface Vestiging {
   derdeGraad: Richting[]
 }
 
-/** Per schoolnummer: elk adres waar die school een derde graad heeft, met die richtingen. */
-export type VervolgIndex = Map<string, Vestiging[]>
+export interface VervolgIndex {
+  /** Per schoolnummer: elk adres waar die school een derde graad heeft, met die richtingen. */
+  perSchool: Map<string, Vestiging[]>
+  /** Elk adres zoals het in de dataset staat, met al zijn scholen. */
+  perId: Map<string, Campus>
+}
 
+/** Bouw dit op de volledige dataset, zonder filters. */
 export function bouwVervolgIndex(campussen: Campus[]): VervolgIndex {
-  const index: VervolgIndex = new Map()
+  const perSchool = new Map<string, Vestiging[]>()
   for (const campus of campussen) {
     for (const school of campus.scholen) {
       const derdeGraad = school.richtingen.filter((r) => r.graad === DERDE)
       if (derdeGraad.length === 0) continue
-      const lijst = index.get(school.schoolnummer) ?? []
+      const lijst = perSchool.get(school.schoolnummer) ?? []
       lijst.push({ campus, derdeGraad })
-      index.set(school.schoolnummer, lijst)
+      perSchool.set(school.schoolnummer, lijst)
     }
   }
-  return index
+  return { perSchool, perId: new Map(campussen.map((c) => [c.id, c])) }
 }
 
-export function vervolgVoorCampus(campus: Campus, index: VervolgIndex): VervolgOpCampus {
+export function vervolgVoorCampus(getoond: Campus, index: VervolgIndex): VervolgOpCampus {
+  const campus = index.perId.get(getoond.id) ?? getoond
   const aanbod = campusAanbod(campus)
   const tweede = aanbod.filter((r) => r.graad === TWEEDE)
   const derde = aanbod.filter((r) => r.graad === DERDE)
@@ -134,7 +144,7 @@ function elders(
 ): VervolgAdres[] {
   const perAdres = new Map<string, VervolgAdres & { afstand: number }>()
   for (const nummer of new Set(schoolnummers)) {
-    for (const v of index.get(nummer) ?? []) {
+    for (const v of index.perSchool.get(nummer) ?? []) {
       if (v.campus.id === campus.id || perAdres.has(v.campus.id)) continue
       if (!v.derdeGraad.some(past)) continue
       perAdres.set(v.campus.id, {

@@ -75,6 +75,12 @@ export function DetailPanel({
   const campusId = campus?.id
   const aankomstmoment = useMemo(() => (campusId ? volgendeSchooldagOchtend() : null), [campusId])
   const vensterRef = useDialoogFocus<HTMLDivElement>(Boolean(campus && school))
+  // Eén keer per adres, niet bij elke render: de fiche rendert opnieuw bij elke fietsroute en
+  // OV-reis die binnenkomt, en dit telt het aanbod van elk ander adres van de school op.
+  const vervolg = useMemo(
+    () => (campus ? vervolgVoorCampus(campus, vervolgIndex) : null),
+    [campus, vervolgIndex],
+  )
 
   // Een ander adres openen vanuit de fiche zelf (zie lib/vervolg.ts): het venster blijft open,
   // dus useDialoogFocus doet niets. Zonder dit bleef de nieuwe fiche halverwege gescrold staan,
@@ -156,9 +162,8 @@ export function DetailPanel({
   const perGraad = groepeerPerGraad(aanbod, zevendeCodes)
   // Enkel de uitzonderingen: een adres zonder derde graad, en richtingen van de tweede graad
   // zonder vervolg in hun domein op dit adres. Gesleuteld zoals campusAanbod ontdubbelt.
-  const vervolg = vervolgVoorCampus(campus, vervolgIndex)
   const zonderVervolg = new Map(
-    vervolg.zonderVervolg.map((z) => [aanbodSleutel(z.richting), z.elders]),
+    (vervolg?.zonderVervolg ?? []).map((z) => [aanbodSleutel(z.richting), z.elders]),
   )
 
   // Dieplink naar de webplanner van Transitous, met van/naar en de aankomsttijd al ingevuld.
@@ -515,7 +520,7 @@ export function DetailPanel({
                   })}
                 </div>
               )}
-              {vervolg.geenDerdeGraad && (
+              {vervolg?.geenDerdeGraad && (
                 <GeenDerdeGraad elders={vervolg.geenDerdeGraad.elders} onOpenAdres={onOpenAdres} />
               )}
               <p className="mt-3 text-xs text-zacht">
@@ -700,28 +705,6 @@ function aanbodSleutel(r: Richting): string {
   return `${r.naam}|${r.graad}|${r.finaliteit}`
 }
 
-/** Andere adressen als knoppen in een zin: "A", "A of B", "A, B of C". */
-function AdresLinks({
-  adressen,
-  onOpenAdres,
-}: {
-  adressen: VervolgAdres[]
-  onOpenAdres: (campusId: string, schoolnummer: string) => void
-}) {
-  return adressen.map((a, i) => (
-    <span key={a.campusId}>
-      {i > 0 && (i === adressen.length - 1 ? ' of ' : ', ')}
-      <button
-        type="button"
-        onClick={() => onOpenAdres(a.campusId, a.schoolnummer)}
-        className="text-left text-inkt underline"
-      >
-        {a.straat} {huisnummerLabel(a.huisnummer)}, {a.gemeente}
-      </button>
-    </span>
-  ))
-}
-
 /**
  * Een adres met een tweede graad maar zonder derde. Meestal heeft dezelfde school de derde graad
  * op een ander adres; dat zeggen we, met een knop naar die fiche. Enkel dezelfde school, niet de
@@ -784,52 +767,77 @@ function RichtingRij({
   onOpenAdres: (campusId: string, schoolnummer: string) => void
 }) {
   return (
-    <>
-    <li
-      className={`flex items-start justify-between gap-2 text-sm ${
-        gekozen ? '-mx-1.5 rounded-md bg-hover px-1.5 py-0.5' : ''
-      }`}
-    >
-      <span className={gekozen ? 'font-semibold text-inkt' : 'text-inkt'}>
-        {gekozen && (
-          <>
-            <span aria-hidden="true" className="mr-1">
-              ✓
-            </span>
-            <span className="sr-only">Gekozen: </span>
-          </>
-        )}
-        {richting.naam}
-        {richting.duaal && <span className="ml-1 text-xs text-zacht">(duaal leren)</span>}
-      </span>
-      {richting.finaliteit !== null && (
-        <span className={`shrink-0 ${FINALITEIT_CHIP} ${FINALITEIT_STYLES[richting.finaliteit]}`}>
-          <span aria-hidden="true" className="text-[0.62em] leading-none">
-            {FINALITEIT_TEKEN[richting.finaliteit]}
-          </span>
-          {richting.finaliteit}
+    // Eén lijstitem per richting, ook met de waarschuwing erbij: anders telt een schermlezer
+    // een richting meer dan de kop van de graad zegt.
+    <li className="text-sm">
+      <div
+        className={`flex items-start justify-between gap-2 ${
+          gekozen ? '-mx-1.5 rounded-md bg-hover px-1.5 py-0.5' : ''
+        }`}
+      >
+        <span className={gekozen ? 'font-semibold text-inkt' : 'text-inkt'}>
+          {gekozen && (
+            <>
+              <span aria-hidden="true" className="mr-1">
+                ✓
+              </span>
+              <span className="sr-only">Gekozen: </span>
+            </>
+          )}
+          {richting.naam}
+          {richting.duaal && <span className="ml-1 text-xs text-zacht">(duaal leren)</span>}
         </span>
+        {richting.finaliteit !== null && (
+          <span className={`shrink-0 ${FINALITEIT_CHIP} ${FINALITEIT_STYLES[richting.finaliteit]}`}>
+            <span aria-hidden="true" className="text-[0.62em] leading-none">
+              {FINALITEIT_TEKEN[richting.finaliteit]}
+            </span>
+            {richting.finaliteit}
+          </span>
+        )}
+      </div>
+      {geenVervolg && (
+        // Geen kleur alleen: een icoon en een volledige zin dragen de melding (WCAG 1.4.1).
+        <div className="mt-0.5 flex gap-1.5 pl-4 text-xs text-waarschuwing">
+          <span aria-hidden="true">⚠</span>
+          <div>
+            <p>
+              {geenVervolgZin(richting)}
+              {geenVervolg.length > 0
+                ? '. Dezelfde school heeft die wel op:'
+                : ', en ook niet op een ander adres van deze school.'}
+            </p>
+            {geenVervolg.length > 0 && (
+              <ul className="flex flex-col">
+                {geenVervolg.map((a) => (
+                  <li key={a.campusId}>
+                    {/* Tikdoel van 48 px op een telefoon, zoals de andere knoppen in de fiche. */}
+                    <button
+                      type="button"
+                      onClick={() => onOpenAdres(a.campusId, a.schoolnummer)}
+                      className="min-h-12 text-left text-inkt underline lg:min-h-0"
+                    >
+                      {a.straat} {huisnummerLabel(a.huisnummer)}, {a.gemeente}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       )}
     </li>
-    {geenVervolg && (
-      // Geen kleur alleen: een icoon en een volledige zin dragen de melding (WCAG 1.4.1).
-      <li className="-mt-1 flex gap-1.5 pl-4 text-xs text-waarschuwing">
-        <span aria-hidden="true">⚠</span>
-        <span>
-          Geen derde graad in dit studiedomein ({domeinLabel(richting.domeinCode)}) op dit adres
-          {geenVervolg.length > 0 ? (
-            <>
-              . Dezelfde school heeft die wel op{' '}
-              <AdresLinks adressen={geenVervolg} onOpenAdres={onOpenAdres} />.
-            </>
-          ) : (
-            ', en ook niet op een ander adres van deze school.'
-          )}
-        </span>
-      </li>
-    )}
-    </>
   )
+}
+
+/**
+ * Het begin van de waarschuwing. In de tweede graad is het domein Domeinoverschrijdend (code 9)
+ * volledig aso: geteld op 18/12/2026, 12 van de 12 richtingen. "Dit studiedomein
+ * (Domeinoverschrijdend)" zegt een ouder niets, "aso" wel.
+ */
+function geenVervolgZin(richting: Richting): string {
+  if (richting.domeinCode === '9') return 'Geen aso-richting in de derde graad op dit adres'
+  return `Geen derde graad in dit studiedomein (${domeinLabel(richting.domeinCode)}) op dit adres`
 }
 
 /**
