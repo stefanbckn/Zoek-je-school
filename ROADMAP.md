@@ -71,6 +71,7 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](./CHANGELOG.md) — niet
 | **2.15.0** | Van jullie keuze | Op elk kaartje een regel met de gekozen richtingen die dat adres heeft (vanaf twee keuzes) · gekozen richtingen gemarkeerd in het studieaanbod van de fiche · de filter blijft bewust een OF, een EN-filter is niet gebouwd (beslist door de gebruiker op 05/11/2026) |
 | **2.17.0** | Matrix: eerste graad | Derde keuze "Eerste graad" in "Alle richtingen", geen raster maar een lijst per leerjaar: 1A en 1B, basisopties 2A, basisopties 2B (met de combinaties) · aantal adressen per leerjaar, een klik zoekt op de optie in 2A en 2B samen · het leerjaar komt uit de officiële naam van elke aangeboden rij · de Franstalige BuSO-jaren en opleidingsvorm 4 staan er niet in |
 | **2.18.0** | Vindbaarheid | Overzicht van alle gemeentepagina's op `/gemeente/`, met één link in de footer · buurgemeenten linken naar hun eigen pagina · nieuwe titels en beschrijvingen voor de zoeker, de uitleg en de gemeentepagina's · aso, tso, kso en bso naast de finaliteit op `/uitleg/` |
+| **2.21.0** | Waar zitten de andere jaren | In de fiche: een blok met de jaren die op dit adres ontbreken en de adressen waar dezelfde school ze wel inricht, in beide richtingen (middenschool en bovenbouw), op 230 adressen · een regel onder elke richting van de tweede graad zonder jaar 5 en 6 in haar studiedomein op dit adres · met de schoolnaam erbij als er meerdere scholen op het adres staan · enkel dezelfde school, nooit "nergens", geen "logische vervolgrichting" |
 
 ## Nog te doen
 
@@ -91,7 +92,7 @@ in de tabel geen punt meer dat "echt" bij de site hoort: alles wat overblijft is
 
 | # | Thema | Inhoud | Status / blocker |
 | --- | --- | --- | --- |
-| 1 | Wat volgt er na deze richting? | Bij het aanbod van de 2e graad tonen waar die richting op dit adres naartoe loopt in de 3e graad, en zichtbaar maken wanneer ze hier doodloopt | *Nice to have.* **Deels klaar om te bouwen, deels bron nodig.** Wat op dit adres zelf doorloopt is een feit uit onze eigen data en kan meteen. De officiële doorstroommatrix (welke richting waar logisch op volgt, ook buiten dit adres) staat niet in het API-portaal en is nog niet gevonden, zie hieronder |
+| 1 | Wat volgt er na deze richting? | Tonen welke richting van de derde graad officieel aansluit op een richting van de tweede graad, ook buiten dit adres | *Nice to have.* **Deel 1 uitgebracht in 2.21.0** (wat er op dit adres ontbreekt en waar dezelfde school het wel heeft). **Deel 2, de officiële doorstroommatrix, heeft nog geen bron**: niet in het API-portaal. Zie hieronder |
 | 2 | Dropouts + doorstroom hoger onderwijs | Vroegtijdige schoolverlaters en rechtstreekse doorstroom naar het hoger onderwijs, per school | *Nice to have.* **Bron gevonden, data afgesloten.** Staat per school in ScholenKompas, maar daar is download uitgezet (`allowDataAccess: false`); niet in Dataloep (enkel Vlaams + gemeente) en niet in het API-portaal. Volgende stap is de cijfers opvragen onder het recht op hergebruik, zie [docs/onderzoek/scholenkompas.md](./docs/onderzoek/scholenkompas.md) |
 | 3 | Infodagen | Infomomenten en opendeurdagen per school | *Nice to have.* **Geen bron.** In 0.2.0 al geschrapt en sindsdien niets veranderd: de volledige catalogus van het onderwijsportaal is nagekeken en geen enkel product bevat ze. onderwijskiezer.be heeft ze wel maar valt juridisch af, en hun API (OKAPI) bevat ze niet (bevestigd door de beheerder, oktober 2026). **Volgende stap: maart/april 2027** opnieuw contact opnemen over de nieuwe Onderwijskiezer-API, die tegen september 2027 komt. Dan ook de CLB per school meevragen. Zie [docs/onderzoek/databronnen.md](./docs/onderzoek/databronnen.md). Tot dan valt er niets te bouwen |
 | 4 | Praktisch | Fietsvriendelijkheid route, fietsenstalling, fietsbus, afstand tot halte, warme maaltijden, opvang | Afstand tot halte: **bron gevonden** (`/haltes/indebuurt/{lat,lng}` bij De Lijn, zie [docs/onderzoek/openbaar-vervoer.md](./docs/onderzoek/openbaar-vervoer.md)). Rest nog te onderzoeken |
@@ -133,7 +134,7 @@ anders begraven bleven in secties over versies die al uit zijn.
   dezelfde schoolnaam komt vaker meerdere keren terug. Als dat in de praktijk stoort, is de
   oplossing de gemeente in het resultaat prominenter maken, niet de filter aanpassen.
 
-## Wat volgt er na deze richting? (nog niet onderzocht)
+## Wat volgt er na deze richting? (deel 1 uitgebracht in 2.21.0)
 
 De vraag die een ouder bij de tweede graad eigenlijk stelt, is niet "wat kan mijn kind hier
 kiezen" maar "waar loopt dat op uit". Een richting kiezen in het derde jaar is in de praktijk
@@ -142,7 +143,34 @@ aanbod staat per graad gegroepeerd, zonder enig verband tussen die groepen.
 
 Er zitten twee dingen in, met een heel verschillende zekerheid. Niet door elkaar halen.
 
-**1. Wat loopt er door op dít adres? Feit, en nu al te bouwen.**
+**1. Wat loopt er door op dít adres? Uitgebracht in 2.21.0.**
+
+Wat er gebouwd is, staat in `src/lib/vervolg.ts`. Twee bijsturingen tegenover het plan
+hieronder, allebei na het tellen op de dataset van 24/11/2026:
+
+- **Ook in de andere richting.** Op voorstel van de gebruiker (18/12/2026) toont het blok elke
+  graad die op een adres ontbreekt, niet enkel de derde: een bovenbouw ziet waar de eerste en
+  tweede graad zitten, een middenschool waar de hogere graden zitten. Geteld: 230 adressen.
+- **Nooit "nergens".** Een middenschool en haar bovenbouw staan vaak als twee scholen met elk een
+  eigen nummer, zonder enig veld dat ze koppelt. Voorbeeld: Sint-Annacollege in Antwerpen, met de
+  middenschool (46813) aan de Halewijnlaan en de bovenbouw (47282) aan de Oscar De Gruyterlaan.
+  Een tussenversie zei bij die middenschool "Geen jaar 3 en 4, en deze school richt ze op geen
+  ander adres in". Dat klopte formeel, maar las als "je kind moet na twee jaar weg". Beslist met
+  de gebruiker: enkel tonen wat we vinden, nooit een afwezigheid buiten dit adres. Nagekeken en
+  afgewezen als koppeling: de scholengemeenschap (gemiddeld 5 kandidaten, tot 16) en het bestuur
+  (bij 8 van de 74 bovenbouwen één kandidaat; samen met dezelfde website bij 22). Dat blijft een
+  afleiding, geen officieel verband.
+- **"Doodlopen" betekent meestal van gebouw veranderen, niet van school.** Van de 44 adressen
+  met een tweede graad zonder derde graad, richt dezelfde school de derde graad bij 40 op een
+  ander adres in. Van de 64 richtingen zonder vervolg in hun domein op hun adres, heeft dezelfde
+  school 34 keer een ander adres met dat domein. Daarom toont de fiche altijd dat andere adres.
+  Een zevende leerjaar telt niet als derde graad: dat volgt op het zesde jaar, niet op de
+  tweede graad.
+- **Enkel de uitzonderingen, geen regel "zelfde domein en finaliteit".** Alle aso-richtingen
+  hebben het domein Domeinoverschrijdend: "Latijn" kreeg dan tien richtingen in de derde graad als
+  mogelijk vervolg. Dat is ruis, en het blijft een afleiding.
+
+De oorspronkelijke tekst:
 
 We hebben per adres alle richtingen met `graad`, `studiegebied` en `finaliteit` (zie
 `Richting` in `src/types.ts`). Daarmee is te tonen welke richtingen van de tweede graad hier

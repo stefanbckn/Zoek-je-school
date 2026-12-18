@@ -95,9 +95,9 @@ function gedeeldeScripts(): Plugin {
 /**
  * Zet de kopbalk in de statische pagina's, op de plaats van `<!--kop-->`.
  *
- * Eén bron voor alle vier: de twee uitlegpagina's en de stadspagina's. Zonder dit zou de balk
- * vier keer met de hand gekopieerd staan, en dan lopen ze uit elkaar — dat is met de footer al
- * bijna gebeurd (zie het commentaar in uitleg/index.html).
+ * Eén bron voor alle statische pagina's: de uitlegpagina's en de stadspagina's. Zonder dit zou
+ * de balk op elke pagina met de hand gekopieerd staan, en dan lopen ze uit elkaar. Met de footer
+ * is dat al bijna gebeurd (zie het commentaar in uitleg/index.html).
  *
  * `index.html` draagt de markering niet: daar tekent React de echte balk, met knoppen die de
  * panelen ter plaatse openen in plaats van links naar `?matrix=1` en co.
@@ -176,6 +176,7 @@ export default defineConfig(({ mode }) => {
           main: resolve(__dirname, 'index.html'),
           uitleg: resolve(__dirname, 'uitleg/index.html'),
           inschrijven: resolve(__dirname, 'uitleg/inschrijven/index.html'),
+          scholen: resolve(__dirname, 'uitleg/scholen/index.html'),
           gemeenten: resolve(__dirname, UITVOERMAP, 'index.html'),
           // De stadspagina's staan niet in git: `npm run prebuild` schrijft ze net vóór deze
           // build weg in gemeente/<slug>/index.html. Ontbreken ze, dan faalt de build hier

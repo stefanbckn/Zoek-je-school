@@ -30,6 +30,7 @@ import { MAX_VERGELIJK, toggleVergelijking } from './lib/vergelijking'
 import { heeftInvoer, LEEG_BLAD, zonderCampus } from './lib/beslisblad'
 import type { Beslisblad } from './lib/beslisblad'
 import { useVestigingen } from './lib/useVestigingen'
+import { bouwVervolgIndex } from './lib/vervolg'
 import type { CampusMetAfstand, SchoolOpCampus } from './types'
 
 type Weergave = 'lijst' | 'kaart'
@@ -396,6 +397,37 @@ function App() {
 
   function selecteer(campus: CampusMetAfstand, school: SchoolOpCampus) {
     setGeselecteerd({ campus, school })
+  }
+
+  /**
+   * Waar elke school een derde graad heeft, over de vólledige dataset: een filter mag het adres
+   * waar de derde graad zit niet verbergen. Zie `lib/vervolg.ts`.
+   */
+  const vervolgIndex = useMemo(
+    () => bouwVervolgIndex(campussen, zevendeCodes),
+    [campussen, zevendeCodes],
+  )
+
+  /**
+   * Opent vanuit een fiche de fiche van een ander adres van dezelfde school. Net als bij de
+   * vergelijking uit de volledige dataset, met enkel de schakelaar "zonder studieaanbod" erop.
+   */
+  function openAdres(campusId: string, schoolnummer: string) {
+    const vol = campussen.find((c) => c.id === campusId)
+    if (!vol) return
+    const campus = state.toonZonderAanbod || !heeftAanbod(vol) ? vol : scholenMetAanbod(vol)
+    const school = campus.scholen.find((s) => s.schoolnummer === schoolnummer) ?? campus.scholen[0]
+    if (!school) return
+    selecteer(
+      {
+        ...campus,
+        afstandKm:
+          state.lat !== null && state.lon !== null && campus.lat !== null && campus.lon !== null
+            ? haversineKm(state.lat, state.lon, campus.lat, campus.lon)
+            : null,
+      },
+      school,
+    )
   }
 
   /**
@@ -787,6 +819,8 @@ function App() {
         kenmerkenMeta={meta?.leerlingenkenmerken ?? null}
         zevendeCodes={zevendeCodes}
         richtingKeuzes={state.richtingKeuzes}
+        vervolgIndex={vervolgIndex}
+        onOpenAdres={openAdres}
         onClose={() => setGeselecteerd(null)}
       />
 

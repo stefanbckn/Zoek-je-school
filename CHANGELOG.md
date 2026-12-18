@@ -9,6 +9,39 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.21.0 — 18 december 2026
+
+**De fiche zegt nu waar de andere jaren van een school zitten, als die niet op hetzelfde adres
+zijn.** Veel scholen spreiden hun graden over meerdere adressen. Tot nu zag je in de fiche enkel
+wat er op dit adres te volgen is, niet waar je kind de jaren ervoor of erna zou volgen.
+
+- **Jaren op een ander adres.** Ontbreken er op een adres jaren die dezelfde school elders wel
+  inricht, dan staat er onder het studieaanbod waar, met het aantal richtingen en het dichtste
+  adres eerst. Een klik opent die fiche. Dat werkt in beide richtingen: bij een middenschool zie je
+  waar jaar 3 tot 6 zitten, bij een bovenbouw waar jaar 1 tot 4 zitten. Het gaat om 230 adressen.
+  Staan er meerdere scholen op het adres, dan zie je ook welke school het andere adres heeft.
+- **Richtingen zonder vervolg op dit adres.** Heeft een richting van de tweede graad op dit adres
+  in jaar 5 en 6 niets in hetzelfde studiedomein, dan staat dat eronder, en ook waar dezelfde
+  school dat domein wel heeft, als we dat vinden. In de kop van de tweede graad zie je hoeveel
+  richtingen dat zijn.
+- **Nieuw stuk uitleg: "Eén school, soms twee nummers".** Op een eigen pagina,
+  [Scholen en nummers](https://zoekjeschool.be/uitleg/scholen/), met een derde tab naast de
+  terminologie en het inschrijven. Er staat, met een tekening, dat een middenschool en een
+  bovenbouw voor de overheid twee scholen kunnen zijn. Wat dat betekent bij de overstap na het
+  tweede jaar: opnieuw inschrijven, tenzij het schoolbestuur de inschrijving laat doorlopen en dat
+  in het schoolreglement zet.
+- **[Aanmelden en inschrijven](https://zoekjeschool.be/uitleg/inschrijven/) leest vlotter.** De zinnen zijn herschreven zonder dat de uitleg
+  verandert, op één punt na: er stond dat je in de ene gemeente voor alle scholen samen aanmeldt
+  en in de andere helemaal niet. Er bestaat ook een tussenvorm, waarbij enkel sommige scholen
+  aanmelden, elk apart.
+
+Wat dit niet kan: een middenschool en haar bovenbouw staan vaak als twee scholen met elk een eigen
+nummer, en niets in de officiële gegevens koppelt ze aan elkaar. Bij zo'n school zegt de fiche dus
+niets over de andere jaren. Ze zegt ook nooit dat een school iets "nergens" heeft, want dat weten
+we niet. Het gaat altijd om dezelfde school, niet om de scholengemeenschap. Een zevende jaar telt
+niet mee, want dat volgt pas op het zesde. De site zegt ook niet welke richting de logische
+vervolgrichting is. Dat staat nergens als open data, en een verkeerde raad is hier erger dan geen.
+
 ## 2.20.2 — 15 december 2026
 
 Wie de site met JavaScript bezoekt, merkt niets. Dit gaat over hoe zoekmachines de startpagina
