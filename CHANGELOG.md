@@ -9,6 +9,25 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.21.0 — 18 december 2026
+
+**De fiche zegt nu waar je na de tweede graad terechtkomt, als dat niet op hetzelfde adres is.**
+Een richting kiezen in het derde jaar is vaak al half kiezen wat het vijfde en zesde jaar worden.
+Tot nu zag je niet of dat vervolg op dit adres zit.
+
+- **Adressen zonder derde graad.** Heeft een adres een tweede graad maar geen derde, dan staat er
+  onder het studieaanbod waar dezelfde school de derde graad wel inricht, met het aantal
+  richtingen en het dichtste adres eerst. Een klik opent die fiche.
+- **Richtingen zonder vervolg op dit adres.** Heeft een richting van de tweede graad op dit adres
+  in de derde graad niets in hetzelfde studiedomein, dan staat dat eronder. Er staat ook bij op
+  welk ander adres dezelfde school dat domein wel heeft, of dat ze het nergens heeft. In de kop
+  van de tweede graad zie je hoeveel richtingen dat zijn.
+
+Het gaat om dezelfde school, niet om de scholengemeenschap: dat is een andere school met een
+eigen inschrijving. De site zegt ook niet welke richting de logische vervolgrichting is. Dat staat
+nergens als open data, en een verkeerde raad is hier erger dan geen. In de meeste gevallen
+betekent "geen vervolg hier" trouwens dat je kind van gebouw verandert, niet van school.
+
 ## 2.20.2 — 15 december 2026
 
 Wie de site met JavaScript bezoekt, merkt niets. Dit gaat over hoe zoekmachines de startpagina
