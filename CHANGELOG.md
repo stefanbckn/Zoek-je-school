@@ -29,6 +29,10 @@ wat er op dit adres te volgen is, niet waar je kind de jaren ervoor of erna zou 
   tekening, dat een middenschool en een bovenbouw voor de overheid twee scholen kunnen zijn. Wat
   dat betekent bij de overstap na het tweede jaar: opnieuw inschrijven, tenzij het schoolbestuur
   de inschrijving laat doorlopen en dat in het schoolreglement zet.
+- **De rest van die pagina leest vlotter.** De zinnen zijn herschreven zonder dat de uitleg
+  verandert, op één punt na: er stond dat je in de ene gemeente voor alle scholen samen aanmeldt
+  en in de andere helemaal niet. Er bestaat ook een tussenvorm, waarbij enkel sommige scholen
+  aanmelden, elk apart.
 
 Wat dit niet kan: een middenschool en haar bovenbouw staan vaak als twee scholen met elk een eigen
 nummer, en niets in de officiële gegevens koppelt ze aan elkaar. Bij zo'n school zegt de fiche dus
