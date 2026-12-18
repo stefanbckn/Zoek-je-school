@@ -403,7 +403,10 @@ function App() {
    * Waar elke school een derde graad heeft, over de vólledige dataset: een filter mag het adres
    * waar de derde graad zit niet verbergen. Zie `lib/vervolg.ts`.
    */
-  const vervolgIndex = useMemo(() => bouwVervolgIndex(campussen), [campussen])
+  const vervolgIndex = useMemo(
+    () => bouwVervolgIndex(campussen, zevendeCodes),
+    [campussen, zevendeCodes],
+  )
 
   /**
    * Opent vanuit een fiche de fiche van een ander adres van dezelfde school. Net als bij de

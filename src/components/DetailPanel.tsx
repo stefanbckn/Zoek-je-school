@@ -520,7 +520,10 @@ export function DetailPanel({
                   })}
                 </div>
               )}
-              {vervolg?.geenDerdeGraad && (
+              {/* Enkel als de fiche zelf een tweede graad toont. Het blok rekent op het hele adres,
+                  de lijst erboven enkel op de scholen die door de filters komen: zonder deze
+                  voorwaarde stond er "na de tweede graad" onder een fiche zonder tweede graad. */}
+              {vervolg?.geenDerdeGraad && perGraad.some((g) => g.graad === 'Tweede graad') && (
                 <GeenDerdeGraad elders={vervolg.geenDerdeGraad.elders} onOpenAdres={onOpenAdres} />
               )}
               <p className="mt-3 text-xs text-zacht">
@@ -706,7 +709,11 @@ function aanbodSleutel(r: Richting): string {
 }
 
 /**
- * Een adres met een tweede graad maar zonder derde. Meestal heeft dezelfde school de derde graad
+ * Een adres met een tweede graad maar zonder derde. In jaren gezegd, niet in graden: een zevende
+ * jaar staat in de bron onder de derde graad, dus "geen derde graad" stond soms vlak onder een
+ * groep "Derde graad" met enkel zevende jaren.
+ *
+ * Meestal heeft dezelfde school de derde graad
  * op een ander adres; dat zeggen we, met een knop naar die fiche. Enkel dezelfde school, niet de
  * scholengemeenschap: dat is een andere inschrijving.
  */
@@ -720,12 +727,12 @@ function GeenDerdeGraad({
   return (
     <div className="mt-3 rounded-lg border border-rand px-3 py-2.5 text-sm">
       <p className="font-semibold text-inkt">
-        {elders.length > 0 ? 'Derde graad op een ander adres' : 'Geen derde graad'}
+        {elders.length > 0 ? '5de en 6de jaar op een ander adres' : 'Geen 5de en 6de jaar'}
       </p>
       {elders.length > 0 ? (
         <>
           <p className="mt-0.5 text-zacht">
-            Op dit adres stopt het na de tweede graad. Dezelfde school richt de derde graad in op:
+            Het 5de en 6de jaar zijn niet op dit adres. Dezelfde school richt ze in op:
           </p>
           <ul className="mt-1.5 flex flex-col gap-1">
             {elders.map((a) => (
@@ -746,8 +753,8 @@ function GeenDerdeGraad({
         </>
       ) : (
         <p className="mt-0.5 text-zacht">
-          Op dit adres stopt het na de tweede graad, en deze school heeft op geen ander adres een
-          derde graad.
+          Het 5de en 6de jaar zijn niet op dit adres, en deze school richt ze op geen ander adres
+          in.
         </p>
       )}
     </div>
@@ -833,11 +840,12 @@ function RichtingRij({
 /**
  * Het begin van de waarschuwing. In de tweede graad is het domein Domeinoverschrijdend (code 9)
  * volledig aso: geteld op 18/12/2026, 12 van de 12 richtingen. "Dit studiedomein
- * (Domeinoverschrijdend)" zegt een ouder niets, "aso" wel.
+ * (Domeinoverschrijdend)" zegt een ouder niets, "aso" wel. In jaren en niet "derde graad", om
+ * dezelfde reden als bij `GeenDerdeGraad`: een zevende jaar staat in de bron onder de derde graad.
  */
 function geenVervolgZin(richting: Richting): string {
-  if (richting.domeinCode === '9') return 'Geen aso-richting in de derde graad op dit adres'
-  return `Geen derde graad in dit studiedomein (${domeinLabel(richting.domeinCode)}) op dit adres`
+  if (richting.domeinCode === '9') return 'Geen aso in het 5de en 6de jaar op dit adres'
+  return `Geen 5de en 6de jaar in dit studiedomein (${domeinLabel(richting.domeinCode)}) op dit adres`
 }
 
 /**

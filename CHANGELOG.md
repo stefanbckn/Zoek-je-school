@@ -24,7 +24,7 @@ Tot nu zag je niet of dat vervolg op dit adres zit.
   van de tweede graad zie je hoeveel richtingen dat zijn.
 
 Het gaat om dezelfde school, niet om de scholengemeenschap: dat is een andere school met een
-eigen inschrijving. De site zegt ook niet welke richting de logische vervolgrichting is. Dat staat
+eigen inschrijving. Een zevende jaar telt niet als derde graad, want dat volgt pas op het zesde. De site zegt ook niet welke richting de logische vervolgrichting is. Dat staat
 nergens als open data, en een verkeerde raad is hier erger dan geen. In de meeste gevallen
 betekent "geen vervolg hier" trouwens dat je kind van gebouw verandert, niet van school.
 

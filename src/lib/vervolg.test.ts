@@ -29,6 +29,10 @@ function campus(id: string, scholen: SchoolOpCampus[], lat = 51, lon = 4): Campu
   return { id, straat: `Straat ${id}`, huisnummer: '1', gemeente: 'Gemeente', lat, lon, scholen } as Campus
 }
 
+function index(campussen: Campus[], zevendeCodes = new Set<string>()) {
+  return bouwVervolgIndex(campussen, zevendeCodes)
+}
+
 const sport2 = richting('Beweging en sport BSO', 'Tweede graad', '7', 's2')
 const sport3 = richting('Sport BSO', 'Derde graad', '7', 's3')
 const zorg2 = richting('Zorg en welzijn BSO', 'Tweede graad', '6', 'z2')
@@ -39,13 +43,13 @@ const latijn3 = richting('Latijn ASO', 'Derde graad', '9', 'l')
 describe('vervolgVoorCampus', () => {
   it('meldt niets als elke richting in haar domein doorloopt', () => {
     const a = campus('a', [school('1', [zorg2, zorg3])])
-    const v = vervolgVoorCampus(a, bouwVervolgIndex([a]))
+    const v = vervolgVoorCampus(a, index([a]))
     expect(v).toEqual({ geenDerdeGraad: null, zonderVervolg: [] })
   })
 
   it('meldt niets voor een adres zonder tweede graad', () => {
     const a = campus('a', [school('1', [zorg3])])
-    expect(vervolgVoorCampus(a, bouwVervolgIndex([a]))).toEqual({
+    expect(vervolgVoorCampus(a, index([a]))).toEqual({
       geenDerdeGraad: null,
       zonderVervolg: [],
     })
@@ -54,13 +58,13 @@ describe('vervolgVoorCampus', () => {
   it('telt dezelfde studierichting als vervolg, ook buiten het domein', () => {
     const anderDomein = { ...latijn3, domeinCode: '1' }
     const a = campus('a', [school('1', [latijn2, anderDomein])])
-    expect(vervolgVoorCampus(a, bouwVervolgIndex([a])).zonderVervolg).toEqual([])
+    expect(vervolgVoorCampus(a, index([a])).zonderVervolg).toEqual([])
   })
 
   it('wijst het adres aan waar dezelfde school het domein in de derde graad heeft', () => {
     const a = campus('a', [school('1', [sport2, zorg2, zorg3])])
     const b = campus('b', [school('1', [sport3])])
-    const v = vervolgVoorCampus(a, bouwVervolgIndex([a, b]))
+    const v = vervolgVoorCampus(a, index([a, b]))
     expect(v.zonderVervolg).toHaveLength(1)
     expect(v.zonderVervolg[0].richting.naam).toBe('Beweging en sport BSO')
     expect(v.zonderVervolg[0].elders.map((e) => e.campusId)).toEqual(['b'])
@@ -69,21 +73,21 @@ describe('vervolgVoorCampus', () => {
   it('kijkt niet naar een andere school, ook niet op een ander adres', () => {
     const a = campus('a', [school('1', [sport2, zorg2, zorg3])])
     const b = campus('b', [school('2', [sport3])])
-    const v = vervolgVoorCampus(a, bouwVervolgIndex([a, b]))
+    const v = vervolgVoorCampus(a, index([a, b]))
     expect(v.zonderVervolg[0].elders).toEqual([])
   })
 
   it('negeert een ander adres van de school zonder dat domein', () => {
     const a = campus('a', [school('1', [sport2, zorg2, zorg3])])
     const b = campus('b', [school('1', [zorg3])])
-    expect(vervolgVoorCampus(a, bouwVervolgIndex([a, b])).zonderVervolg[0].elders).toEqual([])
+    expect(vervolgVoorCampus(a, index([a, b])).zonderVervolg[0].elders).toEqual([])
   })
 
   it('geeft bij een adres zonder derde graad de adressen van de school, dichtstbij eerst', () => {
     const a = campus('a', [school('1', [zorg2, sport2])], 51, 4)
     const ver = campus('ver', [school('1', [zorg3])], 51.5, 4)
     const dicht = campus('dicht', [school('1', [sport3, zorg3])], 51.01, 4)
-    const v = vervolgVoorCampus(a, bouwVervolgIndex([a, ver, dicht]))
+    const v = vervolgVoorCampus(a, index([a, ver, dicht]))
     expect(v.zonderVervolg).toEqual([])
     expect(v.geenDerdeGraad?.elders.map((e) => [e.campusId, e.aantalDerdeGraad])).toEqual([
       ['dicht', 2],
@@ -93,22 +97,32 @@ describe('vervolgVoorCampus', () => {
 
   it('zegt ook wanneer de school nergens een derde graad heeft', () => {
     const a = campus('a', [school('1', [zorg2])])
-    expect(vervolgVoorCampus(a, bouwVervolgIndex([a])).geenDerdeGraad).toEqual({ elders: [] })
+    expect(vervolgVoorCampus(a, index([a])).geenDerdeGraad).toEqual({ elders: [] })
   })
 
   it('rekent op het volledige adres, ook als een filter er een school van verbergt', () => {
     const vol = campus('a', [school('1', [zorg2]), school('2', [zorg3])])
     const gefilterd = { ...vol, scholen: [vol.scholen[0]] }
-    expect(vervolgVoorCampus(gefilterd, bouwVervolgIndex([vol]))).toEqual({
+    expect(vervolgVoorCampus(gefilterd, index([vol]))).toEqual({
       geenDerdeGraad: null,
       zonderVervolg: [],
     })
   })
 
+  it('telt een zevende leerjaar niet als derde graad', () => {
+    const zevende = richting('7e leerjaar Kinderbegeleider', 'Derde graad', '6', 'k7')
+    const a = campus('a', [school('1', [zorg2, zevende])])
+    const b = campus('b', [school('1', [zorg3, zevende])])
+    const v = vervolgVoorCampus(a, index([a, b], new Set(['k7'])))
+    expect(v.geenDerdeGraad?.elders.map((e) => [e.campusId, e.aantalDerdeGraad])).toEqual([
+      ['b', 1],
+    ])
+  })
+
   it('volgt enkel de scholen op het adres die de richting zelf aanbieden', () => {
     const a = campus('a', [school('1', [sport2]), school('2', [zorg2, zorg3])])
     const b = campus('b', [school('2', [sport3])])
-    const v = vervolgVoorCampus(a, bouwVervolgIndex([a, b]))
+    const v = vervolgVoorCampus(a, index([a, b]))
     expect(v.zonderVervolg[0].elders).toEqual([])
   })
 })

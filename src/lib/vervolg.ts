@@ -13,14 +13,19 @@
  * afleiding, geen feit, en bij aso zegt het niets: alle aso-richtingen hebben het domein
  * Domeinoverschrijdend.
  *
- * Geteld op de dataset van 24/11/2026: 43 adressen hebben een tweede graad zonder derde graad,
- * en bij 39 daarvan richt dezelfde school de derde graad op een ander adres in. Op 33 andere
- * adressen staan 59 richtingen zonder vervolg in hun domein, waarvan 34 met een ander adres.
+ * Geteld op de dataset van 24/11/2026, zonder zevende jaren: 44 adressen hebben een tweede
+ * graad zonder derde graad, en bij 40 daarvan richt dezelfde school de derde graad op een ander
+ * adres in. Op 34 andere adressen staan 64 richtingen zonder vervolg in hun domein, waarvan 34
+ * met een ander adres.
  * "Doodlopen op dit adres" betekent dus meestal van gebouw veranderen, niet van school. Daarom
  * staat het andere adres er altijd bij.
  *
  * Werkt op schoolnummer, niet op scholengemeenschap: een andere school uit dezelfde
  * scholengemeenschap is een andere school, met een eigen inschrijving.
+ *
+ * Een zevende leerjaar telt niet als derde graad: je begint eraan na een zesde jaar, het is
+ * dus geen vervolg op de tweede graad. Herkend via de vlag uit de catalogus
+ * (`zevendeLeerjaarCodes`), niet op de naam.
  *
  * Rekent altijd op het volledige adres uit de dataset, niet op de campus die de fiche toont. Die
  * draagt enkel de scholen die door de filters op net en schoolnaam komen; zit de derde graad bij
@@ -41,7 +46,7 @@ export interface VervolgAdres {
   straat: string
   huisnummer: string
   gemeente: string
-  /** Aantal richtingen in de derde graad op dat adres (alle scholen daar samen). */
+  /** Aantal richtingen in de derde graad op dat adres (alle scholen samen, zonder zevende jaren). */
   aantalDerdeGraad: number
 }
 
@@ -69,28 +74,37 @@ export interface VervolgIndex {
   perSchool: Map<string, Vestiging[]>
   /** Elk adres zoals het in de dataset staat, met al zijn scholen. */
   perId: Map<string, Campus>
+  /** Studierichtingcodes van de zevende leerjaren: die tellen niet als derde graad. */
+  zevendeCodes: Set<string>
 }
 
 /** Bouw dit op de volledige dataset, zonder filters. */
-export function bouwVervolgIndex(campussen: Campus[]): VervolgIndex {
+export function bouwVervolgIndex(campussen: Campus[], zevendeCodes: Set<string>): VervolgIndex {
   const perSchool = new Map<string, Vestiging[]>()
   for (const campus of campussen) {
     for (const school of campus.scholen) {
-      const derdeGraad = school.richtingen.filter((r) => r.graad === DERDE)
+      const derdeGraad = school.richtingen.filter((r) => isDerdeGraad(r, zevendeCodes))
       if (derdeGraad.length === 0) continue
       const lijst = perSchool.get(school.schoolnummer) ?? []
       lijst.push({ campus, derdeGraad })
       perSchool.set(school.schoolnummer, lijst)
     }
   }
-  return { perSchool, perId: new Map(campussen.map((c) => [c.id, c])) }
+  return { perSchool, perId: new Map(campussen.map((c) => [c.id, c])), zevendeCodes }
+}
+
+/** Derde graad, zonder de zevende leerjaren. */
+function isDerdeGraad(r: Richting, zevendeCodes: Set<string>): boolean {
+  return (
+    r.graad === DERDE && !(r.studierichtingCode !== null && zevendeCodes.has(r.studierichtingCode))
+  )
 }
 
 export function vervolgVoorCampus(getoond: Campus, index: VervolgIndex): VervolgOpCampus {
   const campus = index.perId.get(getoond.id) ?? getoond
   const aanbod = campusAanbod(campus)
   const tweede = aanbod.filter((r) => r.graad === TWEEDE)
-  const derde = aanbod.filter((r) => r.graad === DERDE)
+  const derde = aanbod.filter((r) => isDerdeGraad(r, index.zevendeCodes))
   if (tweede.length === 0) return { geenDerdeGraad: null, zonderVervolg: [] }
 
   if (derde.length === 0) {
@@ -153,7 +167,9 @@ function elders(
         straat: v.campus.straat,
         huisnummer: v.campus.huisnummer,
         gemeente: v.campus.gemeente,
-        aantalDerdeGraad: campusAanbod(v.campus).filter((r) => r.graad === DERDE).length,
+        aantalDerdeGraad: campusAanbod(v.campus).filter((r) =>
+          isDerdeGraad(r, index.zevendeCodes),
+        ).length,
         afstand:
           campus.lat !== null && campus.lon !== null && v.campus.lat !== null && v.campus.lon !== null
             ? haversineKm(campus.lat, campus.lon, v.campus.lat, v.campus.lon)

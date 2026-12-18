@@ -148,10 +148,12 @@ Er zitten twee dingen in, met een heel verschillende zekerheid. Niet door elkaar
 Wat er gebouwd is, staat in `src/lib/vervolg.ts`. Twee bijsturingen tegenover het plan
 hieronder, allebei na het tellen op de dataset van 24/11/2026:
 
-- **"Doodlopen" betekent meestal van gebouw veranderen, niet van school.** Van de 43 adressen
-  met een tweede graad zonder derde graad, richt dezelfde school de derde graad bij 39 op een
-  ander adres in. Van de 59 richtingen zonder vervolg in hun domein op hun adres, heeft dezelfde
+- **"Doodlopen" betekent meestal van gebouw veranderen, niet van school.** Van de 44 adressen
+  met een tweede graad zonder derde graad, richt dezelfde school de derde graad bij 40 op een
+  ander adres in. Van de 64 richtingen zonder vervolg in hun domein op hun adres, heeft dezelfde
   school 34 keer een ander adres met dat domein. Daarom toont de fiche altijd dat andere adres.
+  Een zevende leerjaar telt niet als derde graad: dat volgt op het zesde jaar, niet op de
+  tweede graad.
 - **Enkel de uitzonderingen, geen regel "zelfde domein en finaliteit".** Alle aso-richtingen
   hebben het domein Domeinoverschrijdend: "Latijn" kreeg dan tien richtingen in de derde graad als
   mogelijk vervolg. Dat is ruis, en het blijft een afleiding.
