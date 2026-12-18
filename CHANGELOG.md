@@ -24,6 +24,11 @@ wat er op dit adres te volgen is, niet waar je kind de jaren ervoor of erna zou 
   in jaar 5 en 6 niets in hetzelfde studiedomein, dan staat dat eronder, en ook waar dezelfde
   school dat domein wel heeft, als we dat vinden. In de kop van de tweede graad zie je hoeveel
   richtingen dat zijn.
+- **Nieuw stuk uitleg: "Eén school, soms twee nummers".** Op
+  [Aanmelden en inschrijven](https://zoekjeschool.be/uitleg/inschrijven/) staat nu, met een
+  tekening, dat een middenschool en een bovenbouw voor de overheid twee scholen kunnen zijn. Wat
+  dat betekent bij de overstap na het tweede jaar: opnieuw inschrijven, tenzij het schoolbestuur
+  de inschrijving laat doorlopen en dat in het schoolreglement zet.
 
 Wat dit niet kan: een middenschool en haar bovenbouw staan vaak als twee scholen met elk een eigen
 nummer, en niets in de officiële gegevens koppelt ze aan elkaar. Bij zo'n school zegt de fiche dus
