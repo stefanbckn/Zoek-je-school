@@ -11,22 +11,27 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ## 2.21.0 — 18 december 2026
 
-**De fiche zegt nu waar je na de tweede graad terechtkomt, als dat niet op hetzelfde adres is.**
-Een richting kiezen in het derde jaar is vaak al half kiezen wat het vijfde en zesde jaar worden.
-Tot nu zag je niet of dat vervolg op dit adres zit.
+**De fiche zegt nu waar de andere jaren van een school zitten, als die niet op hetzelfde adres
+zijn.** Veel scholen spreiden hun graden over meerdere adressen. Tot nu zag je in de fiche enkel
+wat er op dit adres te volgen is, niet waar je kind de jaren ervoor of erna zou volgen.
 
-- **Adressen zonder derde graad.** Heeft een adres een tweede graad maar geen derde, dan staat er
-  onder het studieaanbod waar dezelfde school de derde graad wel inricht, met het aantal
-  richtingen en het dichtste adres eerst. Een klik opent die fiche.
+- **Jaren op een ander adres.** Ontbreken er op een adres jaren die dezelfde school elders wel
+  inricht, dan staat er onder het studieaanbod waar, met het aantal richtingen en het dichtste
+  adres eerst. Een klik opent die fiche. Dat werkt in beide richtingen: bij een middenschool zie je
+  waar jaar 3 tot 6 zitten, bij een bovenbouw waar jaar 1 tot 4 zitten. Het gaat om 293 adressen.
+  Staan er meerdere scholen op het adres, dan zie je ook welke school het andere adres heeft.
+- **Hier stopt het.** Heeft de school het volgende jaar op geen enkel adres, dan staat dat er ook,
+  want dan verandert je kind echt van school.
 - **Richtingen zonder vervolg op dit adres.** Heeft een richting van de tweede graad op dit adres
-  in de derde graad niets in hetzelfde studiedomein, dan staat dat eronder. Er staat ook bij op
-  welk ander adres dezelfde school dat domein wel heeft, of dat ze het nergens heeft. In de kop
-  van de tweede graad zie je hoeveel richtingen dat zijn.
+  in jaar 5 en 6 niets in hetzelfde studiedomein, dan staat dat eronder, met het adres
+  waar dezelfde school dat domein wel heeft, of dat ze het nergens heeft. In de kop van de tweede
+  graad zie je hoeveel richtingen dat zijn.
 
 Het gaat om dezelfde school, niet om de scholengemeenschap: dat is een andere school met een
-eigen inschrijving. Een zevende jaar telt niet als derde graad, want dat volgt pas op het zesde. De site zegt ook niet welke richting de logische vervolgrichting is. Dat staat
-nergens als open data, en een verkeerde raad is hier erger dan geen. In de meeste gevallen
-betekent "geen vervolg hier" trouwens dat je kind van gebouw verandert, niet van school.
+eigen inschrijving. Daardoor mist de site de scholen waar de eerste graad als aparte school
+geregistreerd staat, met een eigen nummer. Een zevende jaar telt niet mee, want dat volgt pas op
+het zesde. De site zegt ook niet welke richting de logische vervolgrichting is. Dat staat nergens
+als open data, en een verkeerde raad is hier erger dan geen.
 
 ## 2.20.2 — 15 december 2026
 

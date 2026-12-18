@@ -71,7 +71,7 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](./CHANGELOG.md) — niet
 | **2.15.0** | Van jullie keuze | Op elk kaartje een regel met de gekozen richtingen die dat adres heeft (vanaf twee keuzes) · gekozen richtingen gemarkeerd in het studieaanbod van de fiche · de filter blijft bewust een OF, een EN-filter is niet gebouwd (beslist door de gebruiker op 05/11/2026) |
 | **2.17.0** | Matrix: eerste graad | Derde keuze "Eerste graad" in "Alle richtingen", geen raster maar een lijst per leerjaar: 1A en 1B, basisopties 2A, basisopties 2B (met de combinaties) · aantal adressen per leerjaar, een klik zoekt op de optie in 2A en 2B samen · het leerjaar komt uit de officiële naam van elke aangeboden rij · de Franstalige BuSO-jaren en opleidingsvorm 4 staan er niet in |
 | **2.18.0** | Vindbaarheid | Overzicht van alle gemeentepagina's op `/gemeente/`, met één link in de footer · buurgemeenten linken naar hun eigen pagina · nieuwe titels en beschrijvingen voor de zoeker, de uitleg en de gemeentepagina's · aso, tso, kso en bso naast de finaliteit op `/uitleg/` |
-| **2.21.0** | Wat volgt er na de tweede graad | In de fiche: een blok bij een adres met een tweede graad maar geen derde, met de adressen waar dezelfde school de derde graad wel inricht · een regel onder elke richting van de tweede graad zonder derde graad in haar studiedomein op dit adres, met het andere adres of "nergens bij deze school" · enkel dezelfde school, niet de scholengemeenschap · geen "logische vervolgrichting" |
+| **2.21.0** | Waar zitten de andere jaren | In de fiche: een blok met de jaren die op dit adres ontbreken en de adressen waar dezelfde school ze wel inricht, in beide richtingen (middenschool en bovenbouw), op 293 adressen · "hier stopt het" als de school het volgende jaar nergens heeft · een regel onder elke richting van de tweede graad zonder jaar 5 en 6 in haar studiedomein op dit adres · met de schoolnaam erbij als er meerdere scholen op het adres staan · enkel dezelfde school, niet de scholengemeenschap · geen "logische vervolgrichting" |
 
 ## Nog te doen
 
@@ -148,6 +148,15 @@ Er zitten twee dingen in, met een heel verschillende zekerheid. Niet door elkaar
 Wat er gebouwd is, staat in `src/lib/vervolg.ts`. Twee bijsturingen tegenover het plan
 hieronder, allebei na het tellen op de dataset van 24/11/2026:
 
+- **Ook in de andere richting.** Op voorstel van de gebruiker (18/12/2026) toont het blok elke
+  graad die op een adres ontbreekt, niet enkel de derde: een bovenbouw ziet waar de eerste en
+  tweede graad zitten, een middenschool waar de hogere graden zitten. Geteld: 293 adressen krijgen
+  een blok. Zonder ander adres melden we enkel de graad die meteen volgt op wat er is (63 keer,
+  bijna allemaal middenscholen). Een ontbrekende eerste graad zonder ander adres zegt niets.
+  Beperking: van de 158 adressen met een tweede en derde graad zonder eerste, vinden we bij 83
+  geen eerste graad van dezelfde school. Daar staat de eerste graad vaak als aparte school met
+  een eigen nummer ("... 1e graad"); koppelen op naam of bestuur is een afleiding en is bewust
+  niet gedaan.
 - **"Doodlopen" betekent meestal van gebouw veranderen, niet van school.** Van de 44 adressen
   met een tweede graad zonder derde graad, richt dezelfde school de derde graad bij 40 op een
   ander adres in. Van de 64 richtingen zonder vervolg in hun domein op hun adres, heeft dezelfde

@@ -23,7 +23,14 @@ import { Driehoek } from './Driehoek'
 import { richtingInKeuzes, type RichtingKeuze } from '../lib/richtingkeuze'
 import { useDialoogFocus } from '../lib/useDialoogFocus'
 import { domeinLabel } from '../lib/domein'
-import { vervolgVoorCampus, type VervolgAdres, type VervolgIndex } from '../lib/vervolg'
+import {
+  GRADEN,
+  vervolgVoorCampus,
+  type Graad,
+  type OntbrekendeGraden,
+  type VervolgAdres,
+  type VervolgIndex,
+} from '../lib/vervolg'
 
 interface DetailPanelProps {
   campus: CampusMetAfstand | null
@@ -511,6 +518,7 @@ export function DetailPanel({
                               richting={richting}
                               gekozen={richtingInKeuzes(richting, richtingKeuzes)}
                               geenVervolg={zonderVervolg.get(aanbodSleutel(richting))}
+                              meerdereScholen={vervolg?.meerdereScholen ?? false}
                               onOpenAdres={onOpenAdres}
                             />
                           ))}
@@ -520,11 +528,12 @@ export function DetailPanel({
                   })}
                 </div>
               )}
-              {/* Enkel als de fiche zelf een tweede graad toont. Het blok rekent op het hele adres,
-                  de lijst erboven enkel op de scholen die door de filters komen: zonder deze
-                  voorwaarde stond er "na de tweede graad" onder een fiche zonder tweede graad. */}
-              {vervolg?.geenDerdeGraad && perGraad.some((g) => g.graad === 'Tweede graad') && (
-                <GeenDerdeGraad elders={vervolg.geenDerdeGraad.elders} onOpenAdres={onOpenAdres} />
+              {vervolg && vervolg.ontbrekend.length > 0 && (
+                <Ontbrekend
+                  groepen={vervolg.ontbrekend}
+                  meerdereScholen={vervolg.meerdereScholen}
+                  onOpenAdres={onOpenAdres}
+                />
               )}
               <p className="mt-3 text-xs text-zacht">
                 Richtingen zijn per graad samengevat: de brondata vermeldt elk leerjaar apart,
@@ -709,68 +718,132 @@ function aanbodSleutel(r: Richting): string {
 }
 
 /**
- * Een adres met een tweede graad maar zonder derde. In jaren gezegd, niet in graden: een zevende
- * jaar staat in de bron onder de derde graad, dus "geen derde graad" stond soms vlak onder een
- * groep "Derde graad" met enkel zevende jaren.
+ * De graden die op dit adres ontbreken, en waar dezelfde school ze wel inricht. In jaren gezegd,
+ * niet in graden: een zevende jaar staat in de bron onder de derde graad, dus "geen derde graad"
+ * stond soms vlak onder een groep "Derde graad" met enkel zevende jaren. En "jaar 1 tot 4"
+ * zegt een ouder meer dan "eerste en tweede graad".
  *
- * Meestal heeft dezelfde school de derde graad
- * op een ander adres; dat zeggen we, met een knop naar die fiche. Enkel dezelfde school, niet de
- * scholengemeenschap: dat is een andere inschrijving.
+ * Enkel dezelfde school, niet de scholengemeenschap: dat is een andere inschrijving. Welke
+ * graden er staan en waarom, staat in `lib/vervolg.ts`.
  */
-function GeenDerdeGraad({
-  elders,
+function Ontbrekend({
+  groepen,
+  meerdereScholen,
   onOpenAdres,
 }: {
-  elders: VervolgAdres[]
+  groepen: OntbrekendeGraden[]
+  meerdereScholen: boolean
   onOpenAdres: (campusId: string, schoolnummer: string) => void
 }) {
   return (
-    <div className="mt-3 rounded-lg border border-rand px-3 py-2.5 text-sm">
-      <p className="font-semibold text-inkt">
-        {elders.length > 0 ? '5de en 6de jaar op een ander adres' : 'Geen 5de en 6de jaar'}
-      </p>
-      {elders.length > 0 ? (
-        <>
-          <p className="mt-0.5 text-zacht">
-            Het 5de en 6de jaar zijn niet op dit adres. Dezelfde school richt ze in op:
-          </p>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {elders.map((a) => (
-              <li key={a.campusId} className="flex items-baseline justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenAdres(a.campusId, a.schoolnummer)}
-                  className="min-h-12 text-left text-inkt underline lg:min-h-0"
-                >
-                  {a.straat} {huisnummerLabel(a.huisnummer)}, {a.gemeente}
-                </button>
-                <span className="shrink-0 text-zacht">
-                  {a.aantalDerdeGraad} {a.aantalDerdeGraad === 1 ? 'richting' : 'richtingen'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p className="mt-0.5 text-zacht">
-          Het 5de en 6de jaar zijn niet op dit adres, en deze school richt ze op geen ander adres
-          in.
-        </p>
-      )}
+    <div className="mt-3 flex flex-col gap-3 rounded-lg border border-rand px-3 py-2.5 text-sm">
+      {groepen.map(({ graden, elders }) => {
+        const jaren = jarenLabel(graden)
+        return (
+          <section key={graden.join('|')}>
+            <h4 className="font-semibold text-inkt">
+              {elders.length > 0
+                ? `${hoofdletter(jaren)} op een ander adres`
+                : `Geen ${jaren} op dit adres`}
+            </h4>
+            {elders.length > 0 ? (
+              <AdressenPerSchool
+                elders={elders}
+                meerdereScholen={meerdereScholen}
+                zin="richt ze in op:"
+                onOpenAdres={onOpenAdres}
+                metAantal
+              />
+            ) : (
+              <p className="mt-0.5 text-zacht">
+                {meerdereScholen
+                  ? 'Geen van de scholen op dit adres richt ze op een ander adres in.'
+                  : 'Deze school richt ze op geen ander adres in.'}
+              </p>
+            )}
+          </section>
+        )
+      })}
     </div>
   )
+}
+
+/**
+ * De andere adressen, per school. Staat er maar één school op dit adres, dan is het "dezelfde
+ * school". Staan er meer, dan noemen we de school: de bovenbouw en de middenschool op één adres
+ * hebben vaak elk een eigen schoolnummer, en wie de fiche via de middenschool opende, mocht het
+ * adres van de bovenbouw niet als "dezelfde school" lezen.
+ */
+function AdressenPerSchool({
+  elders,
+  meerdereScholen,
+  zin,
+  onOpenAdres,
+  metAantal = false,
+}: {
+  elders: VervolgAdres[]
+  meerdereScholen: boolean
+  /** Wat de school doet, na haar naam: "richt ze in op:", "heeft die wel op:". */
+  zin: string
+  onOpenAdres: (campusId: string, schoolnummer: string) => void
+  metAantal?: boolean
+}) {
+  const perSchool = new Map<string, VervolgAdres[]>()
+  for (const a of elders) {
+    const sleutel = meerdereScholen ? a.schoolnummer : ''
+    perSchool.set(sleutel, [...(perSchool.get(sleutel) ?? []), a])
+  }
+  return [...perSchool.values()].map((adressen) => (
+    <div key={adressen[0].schoolnummer} className="mt-0.5">
+      <p className={metAantal ? 'text-zacht' : ''}>
+        {meerdereScholen ? adressen[0].schoolNaam : 'Dezelfde school'} {zin}
+      </p>
+      <ul className={`flex flex-col ${metAantal ? 'mt-1 gap-1' : ''}`}>
+        {adressen.map((a) => (
+          <li key={a.campusId} className="flex items-baseline justify-between gap-3">
+            {/* Tikdoel van 48 px op een telefoon, zoals de andere knoppen in de fiche. */}
+            <button
+              type="button"
+              onClick={() => onOpenAdres(a.campusId, a.schoolnummer)}
+              className="min-h-12 text-left text-inkt underline lg:min-h-0"
+            >
+              {a.straat} {huisnummerLabel(a.huisnummer)}, {a.gemeente}
+            </button>
+            {metAantal && (
+              <span className="shrink-0 text-zacht">
+                {a.aantalRichtingen} {a.aantalRichtingen === 1 ? 'richting' : 'richtingen'}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))
+}
+
+/** "jaar 5 en 6" voor één graad, "jaar 1 tot 4" voor twee opeenvolgende. */
+function jarenLabel(graden: Graad[]): string {
+  const eerste = GRADEN.indexOf(graden[0]) * 2 + 1
+  const laatste = GRADEN.indexOf(graden[graden.length - 1]) * 2 + 2
+  return `jaar ${eerste} ${graden.length === 1 ? 'en' : 'tot'} ${laatste}`
+}
+
+function hoofdletter(tekst: string): string {
+  return tekst.charAt(0).toUpperCase() + tekst.slice(1)
 }
 
 function RichtingRij({
   richting,
   gekozen,
   geenVervolg,
+  meerdereScholen,
   onOpenAdres,
 }: {
   richting: Richting
   gekozen: boolean
   /** Gezet als deze richting op dit adres geen derde graad in haar domein heeft. */
   geenVervolg: VervolgAdres[] | undefined
+  meerdereScholen: boolean
   onOpenAdres: (campusId: string, schoolnummer: string) => void
 }) {
   return (
@@ -811,24 +884,18 @@ function RichtingRij({
             <p>
               {geenVervolgZin(richting)}
               {geenVervolg.length > 0
-                ? '. Dezelfde school heeft die wel op:'
-                : ', en ook niet op een ander adres van deze school.'}
+                ? '.'
+                : meerdereScholen
+                  ? ', en ook niet op een ander adres van de school met deze richting.'
+                  : ', en ook niet op een ander adres van deze school.'}
             </p>
             {geenVervolg.length > 0 && (
-              <ul className="flex flex-col">
-                {geenVervolg.map((a) => (
-                  <li key={a.campusId}>
-                    {/* Tikdoel van 48 px op een telefoon, zoals de andere knoppen in de fiche. */}
-                    <button
-                      type="button"
-                      onClick={() => onOpenAdres(a.campusId, a.schoolnummer)}
-                      className="min-h-12 text-left text-inkt underline lg:min-h-0"
-                    >
-                      {a.straat} {huisnummerLabel(a.huisnummer)}, {a.gemeente}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <AdressenPerSchool
+                elders={geenVervolg}
+                meerdereScholen={meerdereScholen}
+                zin="heeft die wel op:"
+                onOpenAdres={onOpenAdres}
+              />
             )}
           </div>
         </div>
@@ -841,11 +908,11 @@ function RichtingRij({
  * Het begin van de waarschuwing. In de tweede graad is het domein Domeinoverschrijdend (code 9)
  * volledig aso: geteld op 18/12/2026, 12 van de 12 richtingen. "Dit studiedomein
  * (Domeinoverschrijdend)" zegt een ouder niets, "aso" wel. In jaren en niet "derde graad", om
- * dezelfde reden als bij `GeenDerdeGraad`: een zevende jaar staat in de bron onder de derde graad.
+ * dezelfde reden als bij `Ontbrekend`: een zevende jaar staat in de bron onder de derde graad.
  */
 function geenVervolgZin(richting: Richting): string {
-  if (richting.domeinCode === '9') return 'Geen aso in het 5de en 6de jaar op dit adres'
-  return `Geen 5de en 6de jaar in dit studiedomein (${domeinLabel(richting.domeinCode)}) op dit adres`
+  if (richting.domeinCode === '9') return 'Geen aso in jaar 5 en 6 op dit adres'
+  return `Geen jaar 5 en 6 in dit studiedomein (${domeinLabel(richting.domeinCode)}) op dit adres`
 }
 
 /**
