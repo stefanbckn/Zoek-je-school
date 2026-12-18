@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { CampusMetAfstand, DatasetMeta, Richting, SchoolOpCampus } from '../types'
 import {
   campusAanbod,
@@ -22,6 +22,8 @@ import { FietsrouteVenster } from './FietsrouteVenster'
 import { Driehoek } from './Driehoek'
 import { richtingInKeuzes, type RichtingKeuze } from '../lib/richtingkeuze'
 import { useDialoogFocus } from '../lib/useDialoogFocus'
+import { domeinLabel } from '../lib/domein'
+import { vervolgVoorCampus, type VervolgAdres, type VervolgIndex } from '../lib/vervolg'
 
 interface DetailPanelProps {
   campus: CampusMetAfstand | null
@@ -37,6 +39,10 @@ interface DetailPanelProps {
   zevendeCodes: Set<string>
   /** De gekozen studierichtingen uit de filter, om ze in het aanbod te markeren. */
   richtingKeuzes: RichtingKeuze[]
+  /** Waar elke school een derde graad heeft, over de volledige dataset. Zie `lib/vervolg.ts`. */
+  vervolgIndex: VervolgIndex
+  /** Opent de fiche van een ander adres, met de school met dit schoolnummer erop. */
+  onOpenAdres: (campusId: string, schoolnummer: string) => void
   onClose: () => void
 }
 
@@ -49,6 +55,8 @@ export function DetailPanel({
   kenmerkenMeta,
   zevendeCodes,
   richtingKeuzes,
+  vervolgIndex,
+  onOpenAdres,
   onClose,
 }: DetailPanelProps) {
   const [fietsroute, setFietsroute] = useState<FietsrouteResultaat | 'laden' | null>(null)
@@ -67,6 +75,18 @@ export function DetailPanel({
   const campusId = campus?.id
   const aankomstmoment = useMemo(() => (campusId ? volgendeSchooldagOchtend() : null), [campusId])
   const vensterRef = useDialoogFocus<HTMLDivElement>(Boolean(campus && school))
+
+  // Een ander adres openen vanuit de fiche zelf (zie lib/vervolg.ts): het venster blijft open,
+  // dus useDialoogFocus doet niets. Zonder dit bleef de nieuwe fiche halverwege gescrold staan,
+  // en viel de focus op de pagina erachter, want de aangeklikte knop bestaat niet meer.
+  const vorigeCampusId = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    const vorige = vorigeCampusId.current
+    vorigeCampusId.current = campusId
+    if (!vorige || !campusId || vorige === campusId) return
+    vensterRef.current?.parentElement?.scrollTo({ top: 0 })
+    vensterRef.current?.focus()
+  }, [campusId, vensterRef])
 
   // De schermbreedte bij het openen van dit adres, voor de beginstand van de graden. Eén keer
   // per adres en niet bij elke render: anders klapt een graad die de bezoeker zelf dicht- of
@@ -134,6 +154,12 @@ export function DetailPanel({
   // delen vullen elkaars aanbod aan. Zo afgesproken, zie .claude/rules/datamodel.md.
   const aanbod = campusAanbod(campus)
   const perGraad = groepeerPerGraad(aanbod, zevendeCodes)
+  // Enkel de uitzonderingen: een adres zonder derde graad, en richtingen van de tweede graad
+  // zonder vervolg in hun domein op dit adres. Gesleuteld zoals campusAanbod ontdubbelt.
+  const vervolg = vervolgVoorCampus(campus, vervolgIndex)
+  const zonderVervolg = new Map(
+    vervolg.zonderVervolg.map((z) => [aanbodSleutel(z.richting), z.elders]),
+  )
 
   // Dieplink naar de webplanner van Transitous, met van/naar en de aankomsttijd al ingevuld.
   // Alleen zinvol als we allebei de punten kennen — zonder eigen adres is er niets te plannen.
@@ -451,6 +477,9 @@ export function DetailPanel({
                     const gekozen = groep.richtingen.filter((r) =>
                       richtingInKeuzes(r, richtingKeuzes),
                     ).length
+                    const zonderVervolgHier = groep.richtingen.filter((r) =>
+                      zonderVervolg.has(aanbodSleutel(r)),
+                    ).length
                     return (
                       <details
                         key={groep.graad}
@@ -466,6 +495,8 @@ export function DetailPanel({
                             {groep.richtingen.length}{' '}
                             {groep.richtingen.length === 1 ? 'richting' : 'richtingen'}
                             {gekozen > 0 && `, ${gekozen} gekozen`}
+                            {zonderVervolgHier > 0 &&
+                              `, ${zonderVervolgHier} zonder vervolg hier`}
                           </span>
                         </summary>
                         <ul className="flex flex-col gap-1.5 pb-3.5 pl-6">
@@ -474,6 +505,8 @@ export function DetailPanel({
                               key={`${richting.code}-${richting.naam}`}
                               richting={richting}
                               gekozen={richtingInKeuzes(richting, richtingKeuzes)}
+                              geenVervolg={zonderVervolg.get(aanbodSleutel(richting))}
+                              onOpenAdres={onOpenAdres}
                             />
                           ))}
                         </ul>
@@ -481,6 +514,9 @@ export function DetailPanel({
                     )
                   })}
                 </div>
+              )}
+              {vervolg.geenDerdeGraad && (
+                <GeenDerdeGraad elders={vervolg.geenDerdeGraad.elders} onOpenAdres={onOpenAdres} />
               )}
               <p className="mt-3 text-xs text-zacht">
                 Richtingen zijn per graad samengevat: de brondata vermeldt elk leerjaar apart,
@@ -659,8 +695,96 @@ function ContactRij({
   )
 }
 
-function RichtingRij({ richting, gekozen }: { richting: Richting; gekozen: boolean }) {
+/** Dezelfde sleutel waarop `campusAanbod` ontdubbelt: korte naam, graad, finaliteit. */
+function aanbodSleutel(r: Richting): string {
+  return `${r.naam}|${r.graad}|${r.finaliteit}`
+}
+
+/** Andere adressen als knoppen in een zin: "A", "A of B", "A, B of C". */
+function AdresLinks({
+  adressen,
+  onOpenAdres,
+}: {
+  adressen: VervolgAdres[]
+  onOpenAdres: (campusId: string, schoolnummer: string) => void
+}) {
+  return adressen.map((a, i) => (
+    <span key={a.campusId}>
+      {i > 0 && (i === adressen.length - 1 ? ' of ' : ', ')}
+      <button
+        type="button"
+        onClick={() => onOpenAdres(a.campusId, a.schoolnummer)}
+        className="text-left text-inkt underline"
+      >
+        {a.straat} {huisnummerLabel(a.huisnummer)}, {a.gemeente}
+      </button>
+    </span>
+  ))
+}
+
+/**
+ * Een adres met een tweede graad maar zonder derde. Meestal heeft dezelfde school de derde graad
+ * op een ander adres; dat zeggen we, met een knop naar die fiche. Enkel dezelfde school, niet de
+ * scholengemeenschap: dat is een andere inschrijving.
+ */
+function GeenDerdeGraad({
+  elders,
+  onOpenAdres,
+}: {
+  elders: VervolgAdres[]
+  onOpenAdres: (campusId: string, schoolnummer: string) => void
+}) {
   return (
+    <div className="mt-3 rounded-lg border border-rand px-3 py-2.5 text-sm">
+      <p className="font-semibold text-inkt">
+        {elders.length > 0 ? 'Derde graad op een ander adres' : 'Geen derde graad'}
+      </p>
+      {elders.length > 0 ? (
+        <>
+          <p className="mt-0.5 text-zacht">
+            Op dit adres stopt het na de tweede graad. Dezelfde school richt de derde graad in op:
+          </p>
+          <ul className="mt-1.5 flex flex-col gap-1">
+            {elders.map((a) => (
+              <li key={a.campusId} className="flex items-baseline justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenAdres(a.campusId, a.schoolnummer)}
+                  className="min-h-12 text-left text-inkt underline lg:min-h-0"
+                >
+                  {a.straat} {huisnummerLabel(a.huisnummer)}, {a.gemeente}
+                </button>
+                <span className="shrink-0 text-zacht">
+                  {a.aantalDerdeGraad} {a.aantalDerdeGraad === 1 ? 'richting' : 'richtingen'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-0.5 text-zacht">
+          Op dit adres stopt het na de tweede graad, en deze school heeft op geen ander adres een
+          derde graad.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function RichtingRij({
+  richting,
+  gekozen,
+  geenVervolg,
+  onOpenAdres,
+}: {
+  richting: Richting
+  gekozen: boolean
+  /** Gezet als deze richting op dit adres geen derde graad in haar domein heeft. */
+  geenVervolg: VervolgAdres[] | undefined
+  onOpenAdres: (campusId: string, schoolnummer: string) => void
+}) {
+  return (
+    <>
     <li
       className={`flex items-start justify-between gap-2 text-sm ${
         gekozen ? '-mx-1.5 rounded-md bg-hover px-1.5 py-0.5' : ''
@@ -687,6 +811,24 @@ function RichtingRij({ richting, gekozen }: { richting: Richting; gekozen: boole
         </span>
       )}
     </li>
+    {geenVervolg && (
+      // Geen kleur alleen: een icoon en een volledige zin dragen de melding (WCAG 1.4.1).
+      <li className="-mt-1 flex gap-1.5 pl-4 text-xs text-waarschuwing">
+        <span aria-hidden="true">⚠</span>
+        <span>
+          Geen derde graad in dit studiedomein ({domeinLabel(richting.domeinCode)}) op dit adres
+          {geenVervolg.length > 0 ? (
+            <>
+              . Dezelfde school heeft die wel op{' '}
+              <AdresLinks adressen={geenVervolg} onOpenAdres={onOpenAdres} />.
+            </>
+          ) : (
+            ', en ook niet op een ander adres van deze school.'
+          )}
+        </span>
+      </li>
+    )}
+    </>
   )
 }
 
