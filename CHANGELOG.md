@@ -9,6 +9,19 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.21.1 — 19 december 2026
+
+De uitleg [Scholen en nummers](https://zoekjeschool.be/uitleg/scholen/) leest vlotter en klopt
+beter.
+
+- **De startdatum voor een nieuwe inschrijving staat er nu juist.** Er stond dat je kan
+  inschrijven vanaf de eerste schooldag na de paasvakantie. Dat is de vroegste dag: de school
+  kiest zelf wanneer ze begint.
+- **De tekening toont wat de tekst zegt.** De middenschool en de bovenbouw met elk een eigen
+  nummer dragen in het voorbeeld nu dezelfde naam, zoals de tekst uitlegt.
+- **De tekst na de tekening sluit beter aan.** Er staat meteen dat het nummer bepaalt of je
+  opnieuw inschrijft.
+
 ## 2.21.0 — 18 december 2026
 
 **De fiche zegt nu waar de andere jaren van een school zitten, als die niet op hetzelfde adres
