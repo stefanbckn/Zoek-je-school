@@ -72,6 +72,7 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](./CHANGELOG.md) — niet
 | **2.17.0** | Matrix: eerste graad | Derde keuze "Eerste graad" in "Alle richtingen", geen raster maar een lijst per leerjaar: 1A en 1B, basisopties 2A, basisopties 2B (met de combinaties) · aantal adressen per leerjaar, een klik zoekt op de optie in 2A en 2B samen · het leerjaar komt uit de officiële naam van elke aangeboden rij · de Franstalige BuSO-jaren en opleidingsvorm 4 staan er niet in |
 | **2.18.0** | Vindbaarheid | Overzicht van alle gemeentepagina's op `/gemeente/`, met één link in de footer · buurgemeenten linken naar hun eigen pagina · nieuwe titels en beschrijvingen voor de zoeker, de uitleg en de gemeentepagina's · aso, tso, kso en bso naast de finaliteit op `/uitleg/` |
 | **2.21.0** | Waar zitten de andere jaren | In de fiche: een blok met de jaren die op dit adres ontbreken en de adressen waar dezelfde school ze wel inricht, in beide richtingen (middenschool en bovenbouw), op 230 adressen · een regel onder elke richting van de tweede graad zonder jaar 5 en 6 in haar studiedomein op dit adres · met de schoolnaam erbij als er meerdere scholen op het adres staan · enkel dezelfde school, nooit "nergens", geen "logische vervolgrichting" |
+| **2.22.0** | Eigen 404-pagina | Nederlandse pagina met kopbalk, footer en één knop naar de startpagina op elk adres dat niet bestaat · bewust geen link naar `/gemeente/` in de tekst: ouders zoeken liefst vanaf hun adres |
 
 ## Nog te doen
 
@@ -134,10 +135,6 @@ anders begraven bleven in secties over versies die al uit zijn.
 - **Naamgenoten in de naamfilter.** Sinds 0.12.0 zoekt de naamfilter in heel Vlaanderen, dus
   dezelfde schoolnaam komt vaker meerdere keren terug. Als dat in de praktijk stoort, is de
   oplossing de gemeente in het resultaat prominenter maken, niet de filter aanpassen.
-- **Eigen 404-pagina.** Wie een foute of verouderde link volgt, krijgt nu de Engelstalige
-  standaardpagina van Netlify ("Page not found"). Voorstel: een Nederlandse pagina in de stijl van
-  de site, met een link naar de zoeker en naar `/gemeente/`. De pagina moet status 404 blijven
-  geven en hoort niet in de sitemap. Gevonden bij de technische SEO-controle van 22/12/2026.
 
 ## Wat volgt er na deze richting? (deel 1 uitgebracht in 2.21.0)
 

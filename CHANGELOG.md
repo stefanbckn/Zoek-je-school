@@ -9,6 +9,16 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.22.0 — 22 december 2026
+
+**Kom je op een adres dat niet bestaat, dan krijg je nu een Nederlandse pagina in de stijl van de
+site.** Voordien zag je een Engelstalige standaardpagina, zonder weg terug naar de zoeker.
+
+- **Eén knop brengt je naar de startpagina.** Ook de gewone kopbalk en footer staan erop, en de
+  pagina volgt je keuze voor licht of donker.
+
+De pagina raadt niet welke pagina je zocht en stuurt je niet vanzelf door.
+
 ## 2.21.1 — 19 december 2026
 
 De uitleg [Scholen en nummers](https://zoekjeschool.be/uitleg/scholen/) leest vlotter en klopt
