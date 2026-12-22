@@ -97,6 +97,7 @@ in de tabel geen punt meer dat "echt" bij de site hoort: alles wat overblijft is
 | 3 | Infodagen | Infomomenten en opendeurdagen per school | *Nice to have.* **Geen bron.** In 0.2.0 al geschrapt en sindsdien niets veranderd: de volledige catalogus van het onderwijsportaal is nagekeken en geen enkel product bevat ze. onderwijskiezer.be heeft ze wel maar valt juridisch af, en hun API (OKAPI) bevat ze niet (bevestigd door de beheerder, oktober 2026). **Volgende stap: maart/april 2027** opnieuw contact opnemen over de nieuwe Onderwijskiezer-API, die tegen september 2027 komt. Dan ook de CLB per school meevragen. Zie [docs/onderzoek/databronnen.md](./docs/onderzoek/databronnen.md). Tot dan valt er niets te bouwen |
 | 4 | Praktisch | Fietsvriendelijkheid route, fietsenstalling, fietsbus, afstand tot halte, warme maaltijden, opvang | Afstand tot halte: **bron gevonden** (`/haltes/indebuurt/{lat,lng}` bij De Lijn, zie [docs/onderzoek/openbaar-vervoer.md](./docs/onderzoek/openbaar-vervoer.md)). Rest nog te onderzoeken |
 | 5 | Code in het Engels | Namen, comments, bestandsnamen en de sleutels in de JSON-data in het Engels; wat een bezoeker ziet blijft Nederlands | *Voorkeur van de gebruiker, geen functionaliteit.* **Klaar om te bouwen.** Een bezoeker merkt er niets van. Plan en afbakening: zie [Code in het Engels](#code-in-het-engels-besproken-15122026) hieronder |
+| 6 | Richtingen in en rond je gemeente | Op elke gemeentepagina per studiedomein welke richtingen er zijn, met het aantal adressen in de gemeente en het aantal in de gemeente of binnen 10 km | *Nice to have.* **Klaar om te bouwen**, de data is er. Eerst Mechelen en één kleine gemeente als voorbeeld. Zie [Richtingen in en rond je gemeente](#richtingen-in-en-rond-je-gemeente-besproken-22122026) hieronder |
 
 **Geparkeerd: aanmelden** (18/12/2026, beslist door de gebruiker). Tonen of en waar je per
 school moet aanmelden. De reden: dat is informatie voor ná de keuze, terwijl de site over de
@@ -272,6 +273,43 @@ sessies.
 
 **Wat het kost buiten het werk:** `git blame` wordt voor bijna elke regel onbruikbaar. Zet de
 grote hernoemcommits daarom in een `.git-blame-ignore-revs`, dan slaat GitHub ze over.
+
+## Richtingen in en rond je gemeente (besproken 22/12/2026)
+
+Een gemeentepagina zegt hoeveel richtingen er zijn (Mechelen: 151), maar noemt er geen enkele.
+Een ouder ziet dus niet of een richting er bestaat, en op "Latijn Mechelen" valt er niets te
+vinden.
+
+**Uitgangspunt van de gebruiker:** ouders zoeken vanaf hun adres en kijken over de
+gemeentegrenzen. Daarom staat `/gemeente/` ook bewust niet in het kruimelpad. Een lijst die aan
+de gemeentegrens stopt, past daar niet bij.
+
+**Het voorstel.** Een blok "Welke richtingen vind je in en rond Mechelen?" vervangt de huidige
+domeinlijst, want die links filteren op de gemeente.
+
+- Per studiedomein een dichtgeklapte `<details>`, met de tweede en de derde graad apart. Werkt
+  zonder JavaScript.
+- Per richting twee aantallen: adressen in de gemeente, en adressen in de gemeente of binnen
+  10 km van het midden, in vogelvlucht. Voorbeeld: Latijn in de tweede graad, 5 en 12.
+- Op alfabet en zonder schoolnamen, dus geen rangorde.
+- De link draagt `rcode` en `rgraad`, en bewust geen `gemeenten` en geen `straal`. De zoeker
+  opent dan met de richting gekozen, en na het invullen van een adres geldt de standaardstraal
+  van 10 km. Zo leest het in `useSearchState.ts`; in de browser nog na te kijken.
+- Zevende jaren en duale richtingen blijven weg: het gaat om de schoolkeuze.
+
+**Mee aan te passen:** onder "Wat vind je hier niet?" staat bij een gemeente met elk domein dat
+je "voor een domein niet verder hoeft te kijken". Dat spreekt het uitgangspunt tegen.
+
+**Geteld op de dataset van 24/11/2026**, per richting en graad, zevende jaren en duaal
+inbegrepen: Mechelen heeft er 149. Daarvan zijn er 55 op meer adressen te volgen als je 10 km ver
+kijkt, en 8 andere bestaan enkel buiten de stad. Over alle 172 pagina's telt de lijst met 10 km
+erbij 10 tot 277 richtingen, met 125 als mediaan.
+
+**Wat het niet oplost:** de gemeentepagina's gaan er niet minder door op elkaar lijken.
+Buurgemeenten delen dezelfde omgeving, dus ook hun lijsten lijken op elkaar.
+
+**Waaraan je merkt of het werkt:** in Search Console duiken zoektermen op met een richting en een
+gemeente.
 
 ## Kwaliteitsbewaking: CI, tests en schemavalidatie (besproken 01/09/2026)
 
