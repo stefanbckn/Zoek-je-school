@@ -6,6 +6,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { haalFietsroute, parsePunt } from './shared/ors.js'
 import { alleSteden } from './scripts/gemeenten-afgeleid.ts'
+import { voet } from './scripts/gemeentepagina-html.ts'
 import { gemeenteRef, paginakop, type KopIngang } from './scripts/paginakop.ts'
 import { UITVOERMAP } from './scripts/steden.ts'
 import { statischeHomepage } from './scripts/statische-homepage.ts'
@@ -131,6 +132,21 @@ function gedeeldeKop(): Plugin {
 }
 
 /**
+ * Zet de footer in 404.html, op de plaats van `<!--voet-->`. De gemeentepagina's roepen `voet()`
+ * zelf aan bij het genereren; een met de hand geschreven pagina kan dat niet.
+ */
+function gedeeldeVoet(): Plugin {
+  const MARKERING = '<!--voet-->'
+  return {
+    name: 'gedeelde-voet',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => (html.includes(MARKERING) ? html.replace(MARKERING, voet()) : html),
+    },
+  }
+}
+
+/**
  * Zet de statische inhoud van de startpagina binnen `#root`, op de plaats van `<!--statisch-->`.
  * React vervangt ze zodra de app laadt; ze is er voor wie (of wat) geen JavaScript draait. Zie
  * scripts/statische-homepage.ts.
@@ -159,6 +175,7 @@ export default defineConfig(({ mode }) => {
       fietsrouteDevProxy(env.ORS_API_KEY),
       gedeeldeScripts(),
       gedeeldeKop(),
+      gedeeldeVoet(),
       statischeInhoud(),
     ],
     define: {
@@ -177,6 +194,8 @@ export default defineConfig(({ mode }) => {
           uitleg: resolve(__dirname, 'uitleg/index.html'),
           inschrijven: resolve(__dirname, 'uitleg/inschrijven/index.html'),
           scholen: resolve(__dirname, 'uitleg/scholen/index.html'),
+          // Netlify toont dist/404.html vanzelf, met status 404, op elk adres dat niet bestaat.
+          nietGevonden: resolve(__dirname, '404.html'),
           gemeenten: resolve(__dirname, UITVOERMAP, 'index.html'),
           // De stadspagina's staan niet in git: `npm run prebuild` schrijft ze net vóór deze
           // build weg in gemeente/<slug>/index.html. Ontbreken ze, dan faalt de build hier
