@@ -14,8 +14,8 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 **Kom je op een adres dat niet bestaat, dan krijg je nu een Nederlandse pagina in de stijl van de
 site.** Voordien zag je een Engelstalige standaardpagina, zonder weg terug naar de zoeker.
 
-- **Eén knop brengt je naar de startpagina.** Ook de gewone kopbalk en footer staan erop, en de
-  pagina volgt je keuze voor licht of donker.
+- **Eén knop brengt je naar de startpagina.** Ook het gewone menu staat erop, en de pagina
+  volgt je keuze voor licht of donker.
 
 De pagina raadt niet welke pagina je zocht en stuurt je niet vanzelf door.
 
