@@ -133,6 +133,10 @@ anders begraven bleven in secties over versies die al uit zijn.
 - **Naamgenoten in de naamfilter.** Sinds 0.12.0 zoekt de naamfilter in heel Vlaanderen, dus
   dezelfde schoolnaam komt vaker meerdere keren terug. Als dat in de praktijk stoort, is de
   oplossing de gemeente in het resultaat prominenter maken, niet de filter aanpassen.
+- **Eigen 404-pagina.** Wie een foute of verouderde link volgt, krijgt nu de Engelstalige
+  standaardpagina van Netlify ("Page not found"). Voorstel: een Nederlandse pagina in de stijl van
+  de site, met een link naar de zoeker en naar `/gemeente/`. De pagina moet status 404 blijven
+  geven en hoort niet in de sitemap. Gevonden bij de technische SEO-controle van 22/12/2026.
 
 ## Wat volgt er na deze richting? (deel 1 uitgebracht in 2.21.0)
 
