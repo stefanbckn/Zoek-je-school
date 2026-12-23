@@ -134,12 +134,22 @@ Na `npm run build`, `npm run lint` en `npm test`, en vóór je om akkoord voor d
 1. **`/code-review`** op de diff tegenover `main`. Altijd.
 2. **`/security-review`** als de wijziging aan `netlify.toml`, `netlify/`, `src/lib/net.ts` of
    `index.html` komt: daar zitten de CSP, de function en de live calls.
-3. Raakt een versie-PR diezelfde bestanden, start dan na de push de rooktest met de URL van de
+3. **De agent `regelwachter`.** Altijd.
+4. **De agent `ouder`** als een bezoeker de wijziging ziet of leest: tekst, schermen, de
+   gemeentepagina's.
+5. Raakt een versie-PR de bestanden uit punt 2, start dan na de push de rooktest met de URL van de
    deploy preview (Actions → "Rooktest live site" → Run workflow → `url`). Een mislukking daar
    opent bewust geen issue; ze hoort in de PR.
 
+De agents lezen `.bouw/spec.md` en `.bouw/diff.patch`. Schrijf die eerst, ook buiten `/bouw`, en
+overschrijf wat er van een vorige keer staat: de spec in maximaal één scherm, en de diff met
+`git diff origin/main...HEAD` nadat alles gecommit is. Start ze tegelijk. Loopt het werk via
+`/bouw`, dan zitten de punten 1 tot 4 daar al in en hoeven ze niet nog eens.
+
 De bevindingen gaan naar de gebruiker. Niets automatisch "fixen": de gebruiker beslist wat ermee
-gebeurt.
+gebeurt. **Is een controle niet gedraaid, zeg dat dan vóór je akkoord voor de push vraagt.** Bij
+2.23.0 bleven de agents en `/security-review` zo liggen tot de gebruiker ernaar vroeg, en daarna
+vonden de agents nog zes punten.
 
 ### Dependabot-PR's uitbrengen
 
