@@ -202,6 +202,9 @@ de kaart, "In de buurt van ...", de studiedomeinen, "Goed om te weten".
 - **Buurgemeenten per jaar.** De afstand is die tot het dichtstbijzijnde adres met dat jaar, en
   ligt dat verder dan 10 km, dan valt de gemeente weg. Het aantal geldt voor de hele buurgemeente.
   Met één vaste afstand klopten 329 van de 2107 combinaties niet.
+- **De studiedomeinen dragen hun officiële naam**, ook "Domeinoverschrijdend". De mockup maakte daar
+  "Algemeen (aso)" van; de gebruiker koos op 23/12/2026 voor de officiële term, ook al zegt die een
+  ouder misschien minder.
 - **De studiedomeinen tellen enkel jaar 3 tot 6.** Van de 536 adressen met het domein
   domeinoverschrijdend hebben er 55 daar enkel een 7de jaar in, dus geen aso. De link naar de
   zoeker draagt de finaliteiten van het domein mee, zodat ook daar de zevende jaren wegvallen.

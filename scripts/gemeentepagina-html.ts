@@ -10,7 +10,6 @@
  * vite.config.ts geïnjecteerd, net als bij de andere pagina's. Niet hier bijzetten.
  */
 import { huisnummerLabel } from '../src/lib/adres.ts'
-import { DOMEIN_OVERSCHRIJDEND } from '../src/lib/domein.ts'
 import {
   JAARKEUZES,
   adressenTekst,
@@ -400,25 +399,17 @@ ${p.buurgemeenten
         </section>`
 }
 
-/**
- * Domeinoverschrijdend zegt een ouder niets. In de dataset van 24/11/2026 zijn alle rijen met dat
- * domein aso, op de zevende jaren na; die tellen hier niet mee.
- */
-function domeinNaam(d: { code: string; label: string }): string {
-  return d.code === DOMEIN_OVERSCHRIJDEND ? 'Algemeen (aso)' : d.label
-}
-
 function domeinen(stad: Stad, p: Profiel): string {
   const rij = 'flex min-h-11 break-inside-avoid items-center justify-between gap-4 border-b border-rand'
   const hier = p.domeinen.map(
     (d) => `            <li class="${rij}">
-              <a href="${zoeker(stad, p.gemeenteNamen, { domein: d.code, finaliteiten: d.finaliteiten })}" class="py-2.5 font-semibold ${LINK}">${esc(domeinNaam(d))}</a>
+              <a href="${zoeker(stad, p.gemeenteNamen, { domein: d.code, finaliteiten: d.finaliteiten })}" class="py-2.5 font-semibold ${LINK}">${esc(d.label)}</a>
               <span class="text-right text-sm text-zacht">${adressenTekst(d.adressen)}</span>
             </li>`,
   )
   const elders = p.ontbrekend.map(
     (o) => `            <li class="${rij} py-1.5">
-              <span>${esc(domeinNaam(o))}</span>
+              <span>${esc(o.label)}</span>
               <span class="text-right text-sm text-zacht">niet hier${
                 o.dichtstbij === null
                   ? ''

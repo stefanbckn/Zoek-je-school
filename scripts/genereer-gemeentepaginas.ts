@@ -230,7 +230,7 @@ function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
  * Het studiedomein van een richting die je vanaf het 3de jaar kan kiezen, of null.
  *
  * Zevende jaren tellen niet mee: de lijst heet "Wat kan je kiezen vanaf het 3de jaar?", en van
- * de 536 adressen met het domein 9 ("Algemeen (aso)") hebben er 55 daar enkel een 7de jaar in.
+ * de 536 adressen met het domein domeinoverschrijdend hebben er 55 daar enkel een 7de jaar in.
  * Die hebben dus geen aso.
  */
 function keuzedomein(r: Richting): string | null {

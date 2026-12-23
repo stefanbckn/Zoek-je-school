@@ -23,8 +23,8 @@ zonder dat je het zag.
   anderstalige nieuwkomers wordt vermeld.
 - **"In de buurt van ..." staat meteen na de scholen.** De afstand is die tot de dichtstbijzijnde
   school met het gekozen jaar, en het aantal adressen geldt voor de hele gemeente.
-- **De studiedomeinen staan in één lijst**, ook die je in de gemeente niet vindt.
-  "Domeinoverschrijdend" heet hier "Algemeen (aso)".
+- **De studiedomeinen staan in één lijst**, ook die je in de gemeente niet vindt, met de
+  afstand tot de dichtstbijzijnde gemeente. Zevende jaren tellen niet mee.
 - **De netten krijgen een korte uitleg** onder "Goed om te weten".
 
 De keuze per jaar vraagt JavaScript. Zonder zie je gewoon alle scholen. Bij onafhankelijke scholen
