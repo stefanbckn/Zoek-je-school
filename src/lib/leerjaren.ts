@@ -114,7 +114,8 @@ export function adressenTekst(n: number): string {
 }
 
 export function kmTekst(km: number): string {
-  return `${km.toFixed(1).replace('.', ',')} km`
+  // Harde spatie: op een smal scherm viel "km" anders alleen op de volgende regel.
+  return `${km.toFixed(1).replace('.', ',')}\u00a0km`
 }
 
 /** Past in "Gemeenten waar je op minder dan 10 km ...". */

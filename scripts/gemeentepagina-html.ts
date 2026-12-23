@@ -417,7 +417,7 @@ function domeinen(stad: Stad, p: Profiel): string {
             </li>`,
   )
   const elders = p.ontbrekend.map(
-    (o) => `            <li class="${rij}">
+    (o) => `            <li class="${rij} py-1.5">
               <span>${esc(domeinNaam(o))}</span>
               <span class="text-right text-sm text-zacht">niet hier${
                 o.dichtstbij === null
