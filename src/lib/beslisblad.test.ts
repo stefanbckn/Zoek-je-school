@@ -315,6 +315,43 @@ describe('voorwaarde 4: de uitkomst vloeit nooit terug naar de lijst, de kaart o
     expect(paneel.enkelTypes).toBe(true)
   })
 
+  // App en het vergelijkingsvenster hebben het ingevulde blad in handen, en zetten zelf ook links.
+  // Een verbod op links werkt daar dus niet; wel dat ze met het blad niets anders doen dan dit.
+  // Bewust streng: elk nieuw gebruik laat dit falen. Kijk dan eerst na dat er niets van het blad
+  // in de lijst, de kaart of een link komt, en zet het gebruik er dan pas bij.
+  it.each([
+    [
+      '../App.tsx',
+      [
+        'const [blad, setBlad] = useState<Beslisblad>(LEEG_BLAD)',
+        'const bladIngevuld = heeftInvoer(blad)',
+        'heeftInvoer(blad, id)',
+        'setBlad((b) => zonderCampus(b, id))',
+        'setBlad(LEEG_BLAD)',
+        'blad={blad}',
+        'onBladChange={setBlad}',
+      ],
+    ],
+    [
+      '../components/VergelijkPanel.tsx',
+      [
+        'blad: BeslisbladStand',
+        'onBladChange: Dispatch<SetStateAction<BeslisbladStand>>',
+        'blad, onBladChange,',
+        'schoolLabel(campus, blad.schoolnaam[campus.id])',
+        '<Beslisblad campussen={campussen} blad={blad} onChange={onBladChange} />',
+      ],
+    ],
+  ])('%s doet met het blad enkel wat hier staat', (pad, toegelaten) => {
+    let code = zonderCommentaar(bron(pad)).replace(/\s+/g, ' ')
+    for (const gebruik of toegelaten) {
+      // Elk gebruik één keer weghalen: een tweede, identiek gebruik valt dan ook op.
+      expect(code).toContain(gebruik)
+      code = code.replace(gebruik, '')
+    }
+    expect(code.match(/.{0,40}\b(?:blad|setBlad|onBladChange)\b.{0,40}/g) ?? []).toEqual([])
+  })
+
   // Bewust strenger dan de regel: ook een link zonder uitslag laat dit falen. Wie er een
   // toevoegt, kijkt eerst na dat er niets van de uitslag in komt, en past dan pas de test aan.
   it('het beslisblad zet niets in de URL, de geschiedenis of een link', () => {
