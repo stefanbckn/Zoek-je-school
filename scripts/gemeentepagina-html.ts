@@ -389,7 +389,7 @@ ${p.buurgemeenten
 
 /**
  * Domeinoverschrijdend zegt een ouder niets. In de dataset van 24/11/2026 zijn alle rijen met dat
- * domein aso, op de zevende jaren na.
+ * domein aso, op de zevende jaren na; die tellen hier niet mee.
  */
 function domeinNaam(d: { code: string; label: string }): string {
   return d.code === DOMEIN_OVERSCHRIJDEND ? 'Algemeen (aso)' : d.label
@@ -399,7 +399,7 @@ function domeinen(stad: Stad, p: Profiel): string {
   const rij = 'flex min-h-11 break-inside-avoid items-center justify-between gap-4 border-b border-rand'
   const hier = p.domeinen.map(
     (d) => `            <li class="${rij}">
-              <a href="${zoeker(stad, p.gemeenteNamen, { domein: d.code })}" class="py-2.5 font-semibold ${LINK}">${esc(domeinNaam(d))}</a>
+              <a href="${zoeker(stad, p.gemeenteNamen, { domein: d.code, finaliteiten: d.finaliteiten })}" class="py-2.5 font-semibold ${LINK}">${esc(domeinNaam(d))}</a>
               <span class="text-right text-sm text-zacht">${adressenTekst(d.adressen)}</span>
             </li>`,
   )
@@ -409,7 +409,7 @@ function domeinen(stad: Stad, p: Profiel): string {
               <span class="text-right text-sm text-zacht">niet hier${
                 o.dichtstbij === null
                   ? ''
-                  : `, het dichtst in <a href="${zoeker(stad, [o.dichtstbij.gemeente], { domein: o.code })}" class="${LINK}">${esc(o.dichtstbij.gemeente)}</a>`
+                  : `, het dichtst in <a href="${zoeker(stad, [o.dichtstbij.gemeente], { domein: o.code, finaliteiten: o.finaliteiten })}" class="${LINK}">${esc(o.dichtstbij.gemeente)}</a>`
               }</span>
             </li>`,
   )
@@ -463,13 +463,18 @@ ${[
 }
 
 /** Dieplink naar de zoeker. `straal=alles` want zonder vertrekpunt heeft een straal geen zin. */
-function zoeker(stad: Stad, namen: string[], extra: { domein?: string; q?: string } = {}): string {
+function zoeker(
+  stad: Stad,
+  namen: string[],
+  extra: { domein?: string; finaliteiten?: string[]; q?: string } = {},
+): string {
   const params = new URLSearchParams()
   // De zoeker filtert op de plaatsnaam uit `gemeente`, niet op niscode. Voor een stad met
   // deelgemeenten zijn dat er dus meerdere.
   params.set('gemeenten', namen.join(','))
   params.set('straal', 'alles')
   if (extra.domein) params.set('domein', extra.domein)
+  if (extra.finaliteiten) params.set('finaliteit', extra.finaliteiten.join(','))
   if (extra.q) params.set('q', extra.q)
   params.set('ref', ref(stad))
   return `../../?${params.toString()}`

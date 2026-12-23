@@ -17,12 +17,23 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { heeftAanbod, scholenMetAanbod } from '../src/lib/aanbod.ts'
+import {
+  FINALITEIT_OPTIONS,
+  heeftAanbod,
+  scholenMetAanbod,
+  type FinaliteitKeuze,
+} from '../src/lib/aanbod.ts'
 import { DOMEIN_RIJEN, domeinLabel } from '../src/lib/domein.ts'
 import { haversineKm } from '../src/lib/haversine.ts'
-import { JAARKEUZES, heeftJaar, leerjarenAanbod, type LeerjarenAanbod } from '../src/lib/leerjaren.ts'
+import {
+  JAARKEUZES,
+  heeftJaar,
+  jaarUitNaam,
+  leerjarenAanbod,
+  type LeerjarenAanbod,
+} from '../src/lib/leerjaren.ts'
 import { NET_OPTIONS } from '../src/lib/net.ts'
-import type { Campus, DatasetMeta, Net, Provincie, SchoolOpCampus } from '../src/types.ts'
+import type { Campus, DatasetMeta, Net, Provincie, Richting, SchoolOpCampus } from '../src/types.ts'
 import { alleSteden } from './gemeenten-afgeleid.ts'
 import { overzicht, type OverzichtGemeente } from './gemeenteoverzicht-html.ts'
 import { pagina } from './gemeentepagina-html.ts'
@@ -49,8 +60,13 @@ export interface Profiel {
   /** Schoolrijen: één school op twee adressen telt hier twee keer, net als in de lijst. */
   aantalSchoolrijen: number
   aantalRichtingen: number
-  domeinen: { code: string; label: string; adressen: number }[]
-  ontbrekend: { code: string; label: string; dichtstbij: { gemeente: string; km: number } | null }[]
+  domeinen: { code: string; label: string; adressen: number; finaliteiten: FinaliteitKeuze[] }[]
+  ontbrekend: {
+    code: string
+    label: string
+    finaliteiten: FinaliteitKeuze[]
+    dichtstbij: { gemeente: string; km: number } | null
+  }[]
   /** De netten die hier voorkomen, in de vaste volgorde van NET_OPTIONS. */
   netten: Net[]
   okanAdressen: number
@@ -170,9 +186,8 @@ function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
         // DOMEIN_RIJEN en niet DOMEIN_VOLGORDE: domeinoverschrijdend ('9') is de rij met de
         // meeste doorstroomrichtingen en hoort er dus bij, net als in de matrix. Code '10'
         // (Eerste graad) valt er bewust buiten, ook daar.
-        if (r.domeinCode !== null && DOMEIN_RIJEN.includes(r.domeinCode)) {
-          domeinenHier.add(r.domeinCode)
-        }
+        const domein = keuzedomein(r)
+        if (domein !== null) domeinenHier.add(domein)
       }
     }
     if (okanHier) okanAdressen++
@@ -184,6 +199,7 @@ function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
   const ontbrekend = DOMEIN_RIJEN.filter((d) => !adressenPerDomein.has(d)).map((code) => ({
     code,
     label: domeinLabel(code),
+    finaliteiten: finaliteitenVanDomein(code, alle),
     dichtstbij: dichtstbijMetDomein(code, midden, alle.filter((c) => !hoortErbij(c))),
   }))
 
@@ -197,6 +213,7 @@ function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
       code,
       label: domeinLabel(code),
       adressen: adressenPerDomein.get(code) ?? 0,
+      finaliteiten: finaliteitenVanDomein(code, alle),
     })),
     ontbrekend,
     netten: NET_OPTIONS.filter((n) => netten.has(n)),
@@ -207,6 +224,39 @@ function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
     groepen: groepen(stad, adressen),
     delenZonderSchool: [],
   }
+}
+
+/**
+ * Het studiedomein van een richting die je vanaf het 3de jaar kan kiezen, of null.
+ *
+ * Zevende jaren tellen niet mee: de lijst heet "Wat kan je kiezen vanaf het 3de jaar?", en van
+ * de 536 adressen met het domein 9 ("Algemeen (aso)") hebben er 55 daar enkel een 7de jaar in.
+ * Die hebben dus geen aso.
+ */
+function keuzedomein(r: Richting): string | null {
+  if (r.domeinCode === null || !DOMEIN_RIJEN.includes(r.domeinCode)) return null
+  return jaarUitNaam(r.naam) === null ? null : r.domeinCode
+}
+
+const finaliteitenCache = new Map<string, FinaliteitKeuze[]>()
+
+/**
+ * De finaliteiten die in een domein bestaan, voor de link naar de zoeker. Een zevende jaar heeft
+ * er geen, dus met deze filter erbij toont de zoeker even veel adressen als de pagina belooft.
+ */
+function finaliteitenVanDomein(code: string, alle: Campus[]): FinaliteitKeuze[] {
+  const bekend = finaliteitenCache.get(code)
+  if (bekend) return bekend
+  const gevonden = new Set(
+    alle
+      .flatMap((c) => c.scholen)
+      .flatMap((s) => s.richtingen)
+      .filter((r) => keuzedomein(r) === code)
+      .map((r) => r.finaliteit),
+  )
+  const lijst = FINALITEIT_OPTIONS.filter((f) => gevonden.has(f))
+  finaliteitenCache.set(code, lijst)
+  return lijst
 }
 
 /**
@@ -289,7 +339,7 @@ function dichtstbijMetDomein(
   let beste: { gemeente: string; km: number } | null = null
   for (const c of elders) {
     if (c.lat === null || c.lon === null) continue
-    const heeft = c.scholen.some((s) => s.richtingen.some((r) => r.domeinCode === code))
+    const heeft = c.scholen.some((s) => s.richtingen.some((r) => keuzedomein(r) === code))
     if (!heeft) continue
     const km = haversineKm(midden.lat, midden.lon, c.lat, c.lon)
     if (beste === null || km < beste.km) beste = { gemeente: c.gemeente, km }
