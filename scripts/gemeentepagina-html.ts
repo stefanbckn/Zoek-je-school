@@ -274,7 +274,7 @@ ${adressen
   .map((c) => {
     const regels = p.regelsPerAdres.get(c.id) ?? []
     const jaren = [...new Set(regels.flatMap((s) => s.leerjaren.jaren))].sort()
-    return `                <li data-adres data-jaren="${jaren.join(' ')}" class="border-t border-rand py-4">
+    return `                <li data-adres data-jaren="${jaren.join(' ')}" class="border-t border-rand py-4${p.groepen.length > 0 ? ' first:border-t-0' : ''}">
                   <${kop} class="text-sm font-medium text-zacht">${esc(adresRegel(c))}<span class="ml-2 font-normal">${esc(c.postcode)} ${esc(c.gemeente)}</span></${kop}>
                   <ul>
 ${regels.map((s) => schoolregel(stad, p, s)).join('\n')}
@@ -361,6 +361,8 @@ function buurt(stad: Stad, p: Profiel): string {
           </p>
         </section>`
   }
+  // data-km draagt de afstand onafgerond: het browserscript rondt zelf af, en twee keer afronden
+  // maakte van 7,6 km bij het terugklikken 7,7 km.
   return `
         <section class="mt-12">
           <h2 class="${H2}">In de buurt van ${esc(stad.naam)}</h2>
@@ -373,7 +375,7 @@ function buurt(stad: Stad, p: Profiel): string {
 ${p.buurgemeenten
   .map(
     (b) => `            <li data-aantallen="${b.perKeuze.map((k) => k.adressen).join(',')}" data-km="${b.perKeuze
-      .map((k) => (k.km === null ? '' : k.km.toFixed(2)))
+      .map((k) => (k.km === null ? '' : String(k.km)))
       .join(',')}" class="grid min-h-11 break-inside-avoid grid-cols-[1fr_auto_6.5rem] items-center gap-3 border-b border-rand">
               <a href="../${b.slug}/" class="py-2.5 font-semibold ${LINK}">${esc(b.naam)}</a>
               <span data-afstand class="text-right text-sm text-zacht tabular-nums">${kmTekst(b.perKeuze[0].km as number)}</span>

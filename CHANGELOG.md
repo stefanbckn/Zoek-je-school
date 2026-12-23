@@ -9,6 +9,27 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.23.0 — 23 december 2026
+
+**De pagina's per gemeente beginnen nu met de vraag voor welk jaar je zoekt.** Je ziet bij elke
+school welke jaren je er kan volgen. Voordien stonden scholen zonder eerste jaar tussen de andere,
+zonder dat je het zag.
+
+- **Kies alle jaren, het 1ste, het 3de of het 5de jaar.** De scholen, de kaart en de gemeenten in
+  de buurt passen zich aan. In Antwerpen en Brussel volgen ook de aantallen per district of
+  gemeente.
+- **Bij elke school staat een balkje van 1 tot 6**, met de jaren in woorden ernaast. Heeft een
+  school enkel 1A of enkel 1B, dan staat dat erbij. Ook een 7de jaar of een onthaaljaar voor
+  anderstalige nieuwkomers wordt vermeld.
+- **"In de buurt van ..." staat meteen na de scholen.** De afstand is die tot de dichtstbijzijnde
+  school met het gekozen jaar, en het aantal adressen geldt voor de hele gemeente.
+- **De studiedomeinen staan in één lijst**, ook die je in de gemeente niet vindt.
+  "Domeinoverschrijdend" heet hier "Algemeen (aso)".
+- **De netten krijgen een korte uitleg** onder "Goed om te weten".
+
+De keuze per jaar vraagt JavaScript. Zonder zie je gewoon alle scholen. Bij onafhankelijke scholen
+staat nog geen uitleg over het net.
+
 ## 2.22.0 — 22 december 2026
 
 **Kom je op een adres dat niet bestaat, dan krijg je nu een Nederlandse pagina in de stijl van de

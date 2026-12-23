@@ -168,3 +168,42 @@ naar deze pagina's.
 
 In de titel staat het aantal scholen, behalve onder de 5. Schoolnamen staan bewust niet in de
 beschrijving: "de twee scholen met de meeste richtingen" uitlichten zou een rangorde zijn.
+
+### Herwerkt rond het jaar (besproken 23/12/2026, uitgebracht in 2.23.0)
+
+De pagina begon met de studiedomeinen, terwijl je die pas vanaf het 3de jaar kiest, en zei niet
+welke jaren je op een school kan volgen. In Kapelle-op-den-Bos staan KOBOS Secundair I, II en III
+onder elkaar, en II heeft geen eerste graad. De ouder-agent noemde dat op 23/12/2026 als het ene
+ding om te veranderen; dat is een gesimuleerde lezer, geen echte ouder. De goedgekeurde mockup
+staat in [mockup-gemeentepagina.html](./mockup-gemeentepagina.html).
+
+**Volgorde:** titel met "Zoek vanaf je eigen adres" als enige knop, de jaarkeuze met de scholen en
+de kaart, "In de buurt van ...", de studiedomeinen, "Goed om te weten".
+
+**Beslist door de gebruiker:**
+
+- "In de buurt van ..." staat meteen na de scholen, omdat het de jaarkeuze volgt. Geen gekleurde
+  band of lijn tussen die blokken: drie versies geprobeerd en afgewezen.
+- Weg: de link naar de gemeente in de zoeker (ook die per district), het blok "Wat vind je hier
+  niet?", de telling per net en de zin over duaal.
+- Onder de 5 scholen heet de pagina niet meer "in de buurt van", en ze heeft dezelfde opbouw als de
+  andere. Dat vervangt de aparte opbouw van 2.12.0. Het effect op de vindbaarheid is niet bekend.
+- De tekst naast het balkje zegt "Enkel 1A, geen 1B" of omgekeerd. Van de 893 vermeldingen met een
+  1ste jaar hebben er 407 enkel 1A en 37 enkel 1B.
+
+**Hoe het werkt:**
+
+- **Losse jaren, geen graden**, uit de officiële naam van elke rij (`src/lib/leerjaren.ts`). Van de
+  1471 vermeldingen hebben er 73 maar één van de twee jaren van de eerste graad, 27 van de tweede
+  en 16 van de derde. `scripts/leerjaren.test.ts` faalt als een graadrij geen herkenbaar jaar meer
+  heeft.
+- **Per school én adres.** Scholen met dezelfde naam en hetzelfde net op één adres worden één
+  regel, met hun jaren samen.
+- **Buurgemeenten per jaar.** De afstand is die tot het dichtstbijzijnde adres met dat jaar, en
+  ligt dat verder dan 10 km, dan valt de gemeente weg. Het aantal geldt voor de hele buurgemeente.
+  Met één vaste afstand klopten 329 van de 2107 combinaties niet.
+- **Zonder JavaScript** staat alles er, en verdwijnen de knoppen en de kaart via de mediaquery
+  `scripting: none`. `src/gemeentejaar.ts` verbergt enkel; de kaart luistert naar zijn event
+  `jaarkeuze` en verspringt bewust niet.
+- **Op 24 combinaties van gemeente en jaar bestaat het jaar er niet** (bv. het 3de jaar in De
+  Haan). De zin onder de knoppen zegt dat en verwijst naar de buurt.
