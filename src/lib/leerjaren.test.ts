@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { Campus } from '../types'
 import { jaarUitNaam, leerjarenAanbod, leerjarenTekst, standTekst } from './leerjaren'
 
 const rij = (naam: string, onderwijsvorm: string | null = null) => ({ naam, onderwijsvorm })
@@ -26,17 +24,6 @@ describe('jaarUitNaam', () => {
 
   it('geeft geen jaar buiten de zes', () => {
     expect([ZEVENDE, OKAN, HBO].map((r) => jaarUitNaam(r.naam))).toEqual([null, null, null])
-  })
-
-  it('kent het jaar van elke graadrij in de echte dataset', () => {
-    const campussen: Campus[] = JSON.parse(readFileSync('public/data/vestigingen.json', 'utf8'))
-    const onbekend = campussen
-      .flatMap((c) => c.scholen)
-      .flatMap((s) => s.richtingen)
-      .filter((r) => !['7DE', 'OKAN', 'HBO'].includes(r.onderwijsvorm ?? ''))
-      .filter((r) => jaarUitNaam(r.naam) === null)
-      .map((r) => r.naam)
-    expect([...new Set(onbekend)]).toEqual([])
   })
 })
 

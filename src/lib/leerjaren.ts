@@ -11,8 +11,8 @@
  * jaar. Een test op de echte dataset bewaakt dat dat bij geen enkele graadrij voorkomt: anders
  * zou een andere schrijfwijze bij een dataverversing stil "geen 3de jaar" op de pagina zetten.
  */
-import type { Richting } from '../types'
-import { leerjaarUitNaam } from './matrix'
+import type { Richting } from '../types.ts'
+import { leerjaarUitNaam } from './matrix.ts'
 
 /** De keuzes op de pagina: het begin van elke graad. 0 is "alle jaren". */
 export const JAARKEUZES = [0, 1, 3, 5] as const

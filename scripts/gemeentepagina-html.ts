@@ -10,24 +10,24 @@
  * vite.config.ts geïnjecteerd, net als bij de andere pagina's. Niet hier bijzetten.
  */
 import { huisnummerLabel } from '../src/lib/adres.ts'
+import { DOMEIN_OVERSCHRIJDEND } from '../src/lib/domein.ts'
+import { JAARKEUZES, adressenTekst, kmTekst, leerjarenTekst, rang } from '../src/lib/leerjaren.ts'
+import { NET_CHIP, NET_STYLES, NET_UITLEG } from '../src/lib/net.ts'
 import { broodkruimel, gemeenteRef } from './paginakop.ts'
-import type { Campus, DatasetMeta } from '../src/types.ts'
-import type { Groep, Profiel } from './genereer-gemeentepaginas.ts'
+import type { Campus, DatasetMeta, Net } from '../src/types.ts'
+import type { Groep, Profiel, Schoolregel } from './genereer-gemeentepaginas.ts'
 import type { Stad } from './steden.ts'
 
 const SITE = 'https://zoekjeschool.be'
+const LINK = 'text-accent underline underline-offset-2'
+const H2 = 'text-[1.375rem] font-bold leading-tight tracking-tight'
 
 export function pagina(stad: Stad, p: Profiel, meta: DatasetMeta): string {
   const url = `${SITE}/gemeente/${stad.slug}/`
-  // Onder de 5 scholen is de eigen lijst te dun om als hoofdlijst te dienen: de buurtlijst wordt
-  // dan de hoofdlijst, met de titel die dat ook zegt. Zie buurtHoofdlijst() hieronder en
-  // ROADMAP.md, "Van centrumsteden naar alle gemeenten".
-  const onder5 = p.aantalScholen < 5
-  const titel =
-    stad.titel ?? (onder5 ? `Middelbare scholen in de buurt van ${stad.naam}` : `Middelbare scholen in ${stad.naam}`)
+  const titel = stad.titel ?? `Middelbare scholen in ${stad.naam}`
   // Het aantal staat enkel in de titel voor zoekmachines, niet in de kop op de pagina. Onder de 5
-  // blijft het weg: "(1)" achter "in de buurt van" klopt niet, want daar telt de buurt mee.
-  const zoektitel = onder5 ? titel : `${titel} (${p.aantalScholen})`
+  // blijft het weg: "(1)" nodigt niet uit, en de pagina toont dan vooral ook de buurt.
+  const zoektitel = p.aantalScholen < 5 ? titel : `${titel} (${p.aantalScholen})`
   const omschrijving = beschrijving(stad, p)
 
   return `<!doctype html>
@@ -69,65 +69,27 @@ ${json({
   </head>
   <body>
     <!--kop-->
-    <div class="mx-auto max-w-3xl px-4 py-8">
+    <div class="mx-auto max-w-[1080px] px-4 pt-6 pb-16">
 ${broodkruimel(esc(titel), ref(stad))}
 
-      <article class="mt-4">
-        <h1 class="text-2xl font-semibold">${esc(titel)}</h1>
-        <p class="mt-3">
-          In ${esc(stad.gewest ?? stad.naam)} ${p.aantalScholen === 1 ? 'is er' : 'zijn er'}
-          <strong>${p.aantalScholen} ${stad.gewest ? 'Nederlandstalige ' : ''}${woord(p.aantalScholen, 'school', 'scholen')}</strong>
-          voor voltijds gewoon secundair onderwijs, verdeeld over
-          <strong>${p.adressen.length} ${woord(p.adressen.length, 'adres', 'adressen')}</strong>.
-          ${p.aantalScholen === 1 ? 'Ze richt' : 'Samen richten ze'} ${p.aantalRichtingen} verschillende studierichtingen in.
-        </p>
-        ${taal(stad)}
-        ${deelgemeenten(stad, p)}
-        ${inhoud(stad, p)}
-        <p class="mt-3">
-          Deze pagina stopt aan de ${stad.gewest ? 'gewestgrens' : 'gemeentegrens'}, een schoolkeuze niet. In de zoeker vertrek je
-          vanaf je eigen adres en bepaal je zelf hoe ver je wil kijken, ook over de grens van
-          ${esc(stad.naam)} heen. Je ziet er per school hoe lang de rit duurt met de fiets en
-          met het openbaar vervoer.
-        </p>
-        <!-- Bewust zónder text-sm, in tegenstelling tot de terugweg bovenaan en de doorverwijzing
-             onderaan: dit zijn de twee belangrijkste acties van de pagina, en in text-sm stonden
-             ze kleiner dan de domeinlinks eronder. Klein is hier voor navigatie, niet voor een
-             call to action. -->
-        <p class="mt-3">
-          <a href="../../?ref=${ref(stad)}" class="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
-            Zoek vanaf je eigen adres &rarr;
-          </a>
-        </p>
-        <p>
-          <a href="${zoeker(stad, p.gemeenteNamen)}" class="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
-            Of open ${esc(stad.naam)} in de zoeker en filter verder &rarr;
-          </a>
-        </p>
-
-        ${domeinen(stad, p)}
-        ${ontbrekend(stad, p)}
-        ${kaart(stad, p)}
-        ${onder5 ? buurtHoofdlijst(stad, p, titel) : adressen(stad, p)}
-        ${netten(p)}
-        ${bijzonderheden(stad, p)}
-        ${onder5 ? '' : buurt(stad, p)}
-
-        <h2 class="mt-8 text-lg font-semibold">Waar deze cijfers vandaan komen</h2>
-        <p class="mt-2 text-sm text-zacht">
-          Alle gegevens op deze pagina komen uit de open data van Onderwijs en Vorming, opgehaald
-          op ${esc(datum(meta.opgehaaldOp))}${schooljaar(meta.schooljaarAanbod)}.
-        </p>
+      <article>
+        <header class="mt-4 grid gap-6 md:grid-cols-[1fr_auto] md:items-end md:gap-12">
+          <div class="max-w-[34rem]">
+            <h1 class="text-2xl font-extrabold tracking-tight">${esc(titel)}</h1>
+            <p class="mt-2.5">${intro(stad, p)}</p>${taal(stad)}${deelgemeenten(stad, p)}
+          </div>
+          <div>
+            <a href="../../?ref=${ref(stad)}" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-accent px-5 font-bold text-accent-inkt">Zoek vanaf je eigen adres</a>
+            <p class="mt-1.5 max-w-80 text-sm text-zacht">
+              Je ziet dan ook scholen buiten ${esc(stad.naam)}, met de afstand en de reistijd.
+            </p>
+          </div>
+        </header>
+${scholen(stad, p)}
+${buurt(stad, p)}
+${domeinen(stad, p)}
+${weten(stad, p, meta)}
       </article>
-
-      <!-- Zonder text-sm, net als de twee links bovenaan: dit is een volgende stap voor de
-           lezer, geen navigatie. Alleen de terugweg helemaal bovenaan blijft klein. -->
-      <p class="mt-6">
-        <a href="../../uitleg/" class="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
-          Wat betekenen 1A, 1B, doorstroom en arbeidsmarkt? &rarr;
-        </a>
-      </p>
-
     </div>
 
 ${voet()}
@@ -182,6 +144,19 @@ function beschrijving(stad: Stad, p: Profiel): string {
   )
 }
 
+/** De ene zin onder de titel. Het aantal adressen valt weg waar het niets toevoegt. */
+function intro(stad: Stad, p: Profiel): string {
+  const soort = `${stad.gewest ? 'Nederlandstalige ' : ''}${woord(p.aantalScholen, 'school', 'scholen')}`
+  const kern = `${esc(stad.naam)} telt ${p.aantalScholen} ${soort}`
+  if (p.aantalScholen < 5) {
+    const jaren = `${p.aantalScholen === 1 ? 'Je ziet' : 'Bij elke school zie je'} welke jaren je er kan volgen`
+    return p.buurgemeenten.length > 0
+      ? `${kern}. ${jaren}, en daaronder waar je in de buurt nog terechtkan.`
+      : `${kern}. ${jaren}.`
+  }
+  return `${kern} op ${adressenTekst(p.adressen.length)}. Bij elke school zie je welke jaren je er kan volgen.`
+}
+
 /**
  * De dataset noemt elke postcode apart, dus "Brugge" bevat ook Sint-Andries en Zeebrugge. Wie
  * die namen in de adreslijst ziet staan zonder uitleg, denkt dat de pagina te ver kijkt.
@@ -192,9 +167,7 @@ function deelgemeenten(stad: Stad, p: Profiel): string {
   const andere = p.gemeenteNamen.filter((n) => n !== stad.naam)
   if (andere.length === 0) return ''
   return `
-        <p class="mt-3">
-          De hele gemeente telt mee, dus ook ${lijst(andere)}.
-        </p>`
+            <p class="mt-2.5">De hele gemeente telt mee, dus ook ${lijst(andere)}.</p>`
 }
 
 /**
@@ -205,120 +178,73 @@ function deelgemeenten(stad: Stad, p: Profiel): string {
 function taal(stad: Stad): string {
   if (!stad.gewest) return ''
   return `
-        <p class="mt-3">
-          Deze site toont het onderwijs van de Vlaamse Gemeenschap, dus enkel de
-          Nederlandstalige scholen. De Franstalige scholen in ${esc(stad.naam)} staan er niet op.
-        </p>`
+            <p class="mt-2.5">
+              Deze site toont het onderwijs van de Vlaamse Gemeenschap. De Franstalige scholen in
+              ${esc(stad.naam)} staan er dus niet op.
+            </p>`
 }
 
-/** De inhoudsopgave boven de pagina: per district of gemeente een ankerlink naar de adressen. */
-function inhoud(stad: Stad, p: Profiel): string {
+/**
+ * De jaarkeuze, de scholen per adres en de kaart.
+ *
+ * Zonder JavaScript staat de volledige lijst er gewoon, en verdwijnt de keuze: `noscript:` van
+ * Tailwind is de mediaquery `scripting: none`. src/gemeentejaar.ts verbergt wat niet past, aan
+ * de hand van de data-attributen hieronder.
+ */
+function scholen(stad: Stad, p: Profiel): string {
   const g = stad.groepen
-  if (!g || p.groepen.length === 0) return ''
+  const volgorde = g ? `per ${g.woord} en dan op alfabet van de straat` : 'op alfabet van de straat'
+  const n = p.adressen.length
+  const stand = n === 1 ? '1 adres.' : `Alle ${adressenTekst(n)}, ${volgorde}.`
+  const kaartje = kaart(stad, p)
+  return `
+        <section class="mt-12">
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-3 noscript:hidden">
+            <h2 id="jaarkeuze-kop" class="${H2}">Voor welk jaar zoek je?</h2>
+            <div data-jaarkeuze role="group" aria-labelledby="jaarkeuze-kop" class="flex w-full overflow-hidden rounded-lg border border-accent sm:w-auto">
+${JAARKEUZES.map(
+  (k) =>
+    `              <button type="button" data-kies="${k}" aria-pressed="${k === 0}" class="min-h-11 flex-1 cursor-pointer border-l border-accent bg-kaart px-1 text-sm font-semibold whitespace-nowrap text-accent first:border-l-0 focus-visible:-outline-offset-4 aria-pressed:bg-accent aria-pressed:text-accent-inkt sm:px-3.5">${k === 0 ? 'Alle jaren' : `${rang(k)} jaar`}</button>`,
+).join('\n')}
+            </div>
+          </div>
+          <h2 class="hidden noscript:block ${H2}">De scholen in ${esc(stad.naam)}, per adres</h2>
+          <p data-stand data-naam="${esc(stad.naam)}" aria-live="polite" class="mt-3 text-zacht">${stand}</p>
+${inhoud(stad, p)}
+          <div class="mt-4 grid gap-6${kaartje ? ' lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10' : ''}">
+            <div class="min-w-0">
+${p.groepen.length > 0 ? p.groepen.map((gr) => groep(stad, p, gr)).join('\n') : adreslijst(stad, p, p.adressen)}
+            </div>${kaartje}
+          </div>
+          <script type="module" src="../../src/gemeentejaar.ts"></script>
+        </section>`
+}
+
+/** De inhoudsopgave: per district of gemeente een ankerlink naar de adressen. */
+function inhoud(stad: Stad, p: Profiel): string {
+  if (p.groepen.length === 0) return ''
   const zonder =
     p.delenZonderSchool.length === 0
       ? ''
       : `
-        <p class="mt-3">
-          In ${lijst(p.delenZonderSchool)} staat geen${stad.gewest ? ' Nederlandstalige' : ''}
-          middelbare school.
-        </p>`
-  return `
-        <p class="mt-3">
-          De scholen liggen in ${p.groepen.length} ${woord(p.groepen.length, g.woord, g.meervoud)}.
-          Kies er een om meteen naar de adressen daar te gaan:
-        </p>
-        <ul class="mt-2 flex flex-wrap gap-x-4">
+          <p class="mt-2 text-sm text-zacht">
+            In ${lijst(p.delenZonderSchool)} staat geen${stad.gewest ? ' Nederlandstalige' : ''}
+            middelbare school.
+          </p>`
+  return `          <ul class="mt-2 flex flex-wrap gap-x-4">
 ${p.groepen
   .map(
-    (gr) => `          <li>
-            <a href="#${gr.anker}" class="inline-flex min-h-11 items-center text-accent underline underline-offset-2"
-              >${esc(gr.naam)}</a
-            >
-            <span class="text-zacht">· ${gr.adressen.length}</span>
-          </li>`,
+    (gr) => `            <li data-groeplink="${gr.anker}">
+              <a href="#${gr.anker}" class="inline-flex min-h-11 items-center ${LINK}">${esc(gr.naam)}</a>
+              <span class="text-zacht">· <span data-aantal>${gr.adressen.length}</span></span>
+            </li>`,
   )
   .join('\n')}
-        </ul>${zonder}`
-}
-
-function domeinen(stad: Stad, p: Profiel): string {
-  return `
-        <h2 class="mt-8 text-lg font-semibold">Welke studiedomeinen vind je in ${esc(stad.naam)}?</h2>
-        <p class="mt-2 text-sm text-zacht">
-          Hier zie je de studiedomeinen en op hoeveel adressen je ze kan volgen. Klik een domein
-          aan om die adressen in de zoeker te openen.
-        </p>
-        <ul class="mt-3 space-y-1">
-${p.domeinen
-  .map(
-    (d) => `          <li>
-            <a href="${zoeker(stad, p.gemeenteNamen, { domein: d.code })}" class="text-accent underline underline-offset-2"
-              >${esc(d.label)}</a
-            >
-            <span class="text-zacht">· ${d.adressen} ${woord(d.adressen, 'adres', 'adressen')}</span>
-          </li>`,
-  )
-  .join('\n')}
-        </ul>`
-}
-
-function ontbrekend(stad: Stad, p: Profiel): string {
-  if (p.ontbrekend.length === 0) {
-    return `
-        <h2 class="mt-8 text-lg font-semibold">Wat vind je hier niet?</h2>
-        <p class="mt-2">
-          Niets: elk studiedomein is in ${esc(stad.naam)} te vinden. Dat is niet in elke stad zo,
-          dus wie hier zoekt hoeft voor een domein niet verder te kijken.
-        </p>`
-  }
-  return `
-        <h2 class="mt-8 text-lg font-semibold">Wat vind je hier niet?</h2>
-        <p class="mt-2">
-          ${esc(stad.naam)} heeft geen aanbod in
-          ${lijst(p.ontbrekend.map((o) => o.label))}. Waar dat wel kan, dichtst bij het midden van
-          ${stad.gewest ? 'het gewest' : 'de stad'} gerekend in vogelvlucht:
-        </p>
-        <ul class="mt-3 space-y-1">
-${p.ontbrekend
-  .map((o) => {
-    if (o.dichtstbij === null) {
-      return `          <li>${esc(o.label)}: <span class="text-zacht">nergens anders in de dataset gevonden</span></li>`
-    }
-    return `          <li>
-            ${esc(o.label)}:
-            <a href="${zoeker(stad, [o.dichtstbij.gemeente], { domein: o.code })}" class="text-accent underline underline-offset-2"
-              >${esc(o.dichtstbij.gemeente)}</a
-            >
-            <span class="text-zacht">· ${km(o.dichtstbij.km)} in vogelvlucht</span>
-          </li>`
-  })
-  .join('\n')}
-        </ul>`
-}
-
-function adressen(stad: Stad, p: Profiel): string {
-  const binnen = stad.gewest ? 'in het gewest' : 'in de stad'
-  const g = stad.groepen
-  const uitleg = `
-        <p class="mt-2 text-sm text-zacht">
-          ${g ? `Per ${esc(g.woord)}, en daarbinnen op` : 'Op'} alfabetische volgorde van de
-          straatnaam. Meerdere scholen op één adres komt vaak voor: ze delen dan een campus. Een
-          school met meer dan één adres ${binnen} staat er ook meer dan één keer.
-        </p>`
-  if (!g || p.groepen.length === 0) {
-    return `
-        <h2 class="mt-8 text-lg font-semibold">De scholen in ${esc(stad.naam)}, per adres</h2>${uitleg}
-${adreslijst(stad, p, p.adressen)}`
-  }
-  return `
-        <h2 class="mt-8 text-lg font-semibold">De scholen in ${esc(stad.naam)}, per ${esc(g.woord)}</h2>${uitleg}
-${p.groepen.map((gr) => groep(stad, p, gr)).join('\n')}`
+          </ul>${zonder}`
 }
 
 /**
- * Eén district of gemeente. De link naar de zoeker filtert enkel op de plaatsnamen van die
- * groep, niet op de hele stad: wie in Deurne woont, wil Deurne zien.
+ * Eén district of gemeente.
  *
  * De kop is een balk die bovenaan blijft plakken zolang je in die groep scrolt. Een gewone
  * tussenkop viel weg tussen de straatnamen: wie snel scrolde, zag niet waar de ene gemeente
@@ -327,50 +253,54 @@ ${p.groepen.map((gr) => groep(stad, p, gr)).join('\n')}`
  */
 function groep(stad: Stad, p: Profiel, gr: Groep): string {
   return `
-        <section id="${gr.anker}" class="mt-8 scroll-mt-2" aria-labelledby="${gr.anker}-kop">
-          <!-- De naam als pil in het groen van de kopbalk: tussen de straatnamen moet hij ook
-               bij snel scrollen opvallen. Keuze van de gebruiker, 22/09/2026.
-               Bewust bg-accent en niet bg-kop: in het lichte thema zijn die gelijk, maar in het
-               donkere is de kopbalk bijna zwart en viel de pil weg tegen de achtergrond. -->
-          <div class="sticky top-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-rand bg-grond px-4 py-2">
-            <h3 id="${gr.anker}-kop" class="flex flex-wrap items-center gap-x-2">
-              <span class="rounded-full bg-accent px-3 py-1 text-base font-semibold text-accent-inkt">${esc(gr.naam)}</span>
-              <span class="text-sm font-normal text-zacht">${gr.adressen.length} ${woord(gr.adressen.length, 'adres', 'adressen')}</span>
-            </h3>
-            <a href="${zoeker(stad, gr.gemeenteNamen)}" class="text-sm text-accent underline underline-offset-2"
-              >open ${esc(gr.naam)} in de zoeker</a
-            >
-          </div>
+              <section id="${gr.anker}" data-groep class="mb-8 scroll-mt-2" aria-labelledby="${gr.anker}-kop">
+                <!-- De naam als pil in het groen van de kopbalk: tussen de straatnamen moet hij
+                     ook bij snel scrollen opvallen. Keuze van de gebruiker, 22/09/2026.
+                     Bewust bg-accent en niet bg-kop: in het donkere thema is de kopbalk bijna
+                     zwart en viel de pil weg tegen de achtergrond. -->
+                <h3 id="${gr.anker}-kop" class="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-2 border-b border-rand bg-grond px-4 py-2">
+                  <span class="rounded-full bg-accent px-3 py-1 text-base font-semibold text-accent-inkt">${esc(gr.naam)}</span>
+                  <span data-adressen class="text-sm font-normal text-zacht">${adressenTekst(gr.adressen.length)}</span>
+                </h3>
 ${adreslijst(stad, p, gr.adressen)}
-        </section>`
+              </section>`
 }
 
-function adreslijst(stad: Stad, p: Profiel, lijst: Campus[]): string {
-  return `        <ul class="mt-3 space-y-4">
-${lijst
-  .map(
-    (c) => `          <li>
-            <p class="font-medium">${esc(adresRegel(c))}</p>
-            <p class="text-sm text-zacht">${esc(c.postcode)} ${esc(c.gemeente)}</p>
-            <!-- Bewust text-sm, ook al staan de domein- en buurgemeentelinks op de gewone
-                 maat. Dit zijn er tientallen onder elkaar; op volle grootte roepen ze te hard
-                 en verdwijnt de straatnaam als kop. Keuze van de gebruiker, 21/09/2026. -->
-            <ul class="mt-1 space-y-1 text-sm">
-${(p.regelsPerAdres.get(c.id) ?? [])
-  .map(
-    (s) => `              <li>
-                <a href="${zoeker(stad, p.gemeenteNamen, { q: s.naam })}" class="text-accent underline underline-offset-2"
-                  >${esc(s.naam)}</a
-                >
-                <span class="text-zacht">· ${esc(s.net)}</span>
-              </li>`,
-  )
+function adreslijst(stad: Stad, p: Profiel, adressen: Campus[]): string {
+  // Onder een groepskop (h3) is de straat een niveau dieper.
+  const kop = p.groepen.length > 0 ? 'h4' : 'h3'
+  return `              <ul>
+${adressen
+  .map((c) => {
+    const regels = p.regelsPerAdres.get(c.id) ?? []
+    const jaren = [...new Set(regels.flatMap((s) => s.leerjaren.jaren))].sort()
+    return `                <li data-adres data-jaren="${jaren.join(' ')}" class="border-t border-rand py-4">
+                  <${kop} class="text-sm font-medium text-zacht">${esc(adresRegel(c))}<span class="ml-2 font-normal">${esc(c.postcode)} ${esc(c.gemeente)}</span></${kop}>
+                  <ul>
+${regels.map((s) => schoolregel(stad, p, s)).join('\n')}
+                  </ul>
+                </li>`
+  })
   .join('\n')}
-            </ul>
-          </li>`,
-  )
-  .join('\n')}
-        </ul>`
+              </ul>`
+}
+
+/** Het balkje is versiering voor wie kijkt; de tekst ernaast zegt hetzelfde aan iedereen. */
+function schoolregel(stad: Stad, p: Profiel, s: Schoolregel): string {
+  const { hoofd, extra } = leerjarenTekst(s.leerjaren)
+  const vakjes = [1, 2, 3, 4, 5, 6]
+    .map((j) => (s.leerjaren.jaren.includes(j) ? `<b>${j}</b>` : `<i>${j}</i>`))
+    .join('')
+  return `                    <li data-jaren="${s.leerjaren.jaren.join(' ')}" class="grid gap-2 py-2 md:grid-cols-[minmax(0,1fr)_20.5rem] md:items-center">
+                      <div><a href="${zoeker(stad, p.gemeenteNamen, { q: s.naam })}" class="mr-1.5 font-bold ${LINK}">${esc(s.naam)}</a> ${netChip(s.net)}</div>
+                      <div class="flex items-center gap-3"><span class="jaarbalk" aria-hidden="true">${vakjes}</span><span class="text-sm leading-snug">${hoofd}${extra
+                        .map((e) => `<small class="block text-xs text-zacht">${e}</small>`)
+                        .join('')}</span></div>
+                    </li>`
+}
+
+function netChip(net: Net): string {
+  return `<span class="${NET_CHIP} ${NET_STYLES[net]}">${esc(net)}</span>`
 }
 
 /**
@@ -389,134 +319,145 @@ function kaart(stad: Stad, p: Profiel): string {
       scholen: (p.regelsPerAdres.get(c.id) ?? []).map((s) => ({
         naam: s.naam,
         net: s.net,
+        jaren: s.leerjaren.jaren,
+        tekst: leerjarenTekst(s.leerjaren).hoofd,
         href: zoeker(stad, p.gemeenteNamen, { q: s.naam }),
       })),
     }))
   if (punten.length === 0) return ''
 
-  const zonderLocatie = p.adressen.length - punten.length
+  const zonder = p.adressen.length - punten.length
   return `
-        <h2 class="mt-8 text-lg font-semibold">${esc(stad.naam)} op de kaart</h2>
-        <p class="mt-2 text-sm text-zacht">
-          Elke speld is één adres; klik erop voor de scholen die er staan. Liggen er meerdere
-          dicht bij elkaar, dan zie je eerst een bol met hun aantal. Klik die aan om in te
-          zoomen.${
-            zonderLocatie > 0
-              ? ` ${zonderLocatie} ${woord(zonderLocatie, 'adres staat', 'adressen staan')} er niet op: de bron geeft er geen coördinaten voor.`
-              : ''
-          }
-          De volledige lijst staat eronder.
-        </p>
-        <div id="kaart" class="mt-3 h-96 w-full rounded-lg border border-rand" role="application" aria-label="Kaart met de adressen in ${esc(stad.naam)}"></div>
-        <script type="application/json" id="kaartdata">${JSON.stringify(punten).replace(/</g, '\\u003c')}</script>
-        <script type="module" src="../../src/gemeentekaart.ts"></script>`
+            <aside class="lg:sticky lg:top-4 lg:self-start noscript:hidden">
+              <!-- z-0: de lagen van Leaflet gaan tot z-index 1000 en schoven anders over de
+                   plakkende groepskoppen. -->
+              <div id="kaart" class="relative z-0 h-72 w-full rounded-xl border border-rand lg:h-96" role="application" aria-label="Kaart met de adressen in ${esc(stad.naam)}"></div>
+              <p class="mt-2 text-xs text-zacht">
+                Klik op een speld voor de scholen op dat adres.${
+                  zonder > 0
+                    ? ` ${adressenTekst(zonder)} ${woord(zonder, 'staat', 'staan')} er niet op: de bron geeft geen coördinaten.`
+                    : ''
+                }
+              </p>
+              <script type="application/json" id="kaartdata">${JSON.stringify(punten).replace(/</g, '\\u003c')}</script>
+              <script type="module" src="../../src/gemeentekaart.ts"></script>
+            </aside>`
 }
 
 /** Straat plus huisnummer zoals het hoort: de bron schrijft `46_A`, een mens leest `46A`. */
 function adresRegel(c: Campus): string {
-  return `${c.straat} ${huisnummerLabel(c.huisnummer)}`
+  return `${c.straat} ${huisnummerLabel(c.huisnummer)}`.trim()
 }
 
-function netten(p: Profiel): string {
-  return `
-        <h2 class="mt-8 text-lg font-semibold">Welke netten zijn er?</h2>
-        <ul class="mt-3 space-y-1">
-${p.netten
-  .map(
-    (n) =>
-      `          <li>${esc(n.net)} <span class="text-zacht">· ${n.scholen} ${woord(n.scholen, 'school', 'scholen')}</span></li>`,
-  )
-  .join('\n')}
-        </ul>`
-}
-
-function bijzonderheden(stad: Stad, p: Profiel): string {
-  const regels: string[] = []
-  if (p.okanAdressen > 0) {
-    regels.push(
-      `Er is een onthaaljaar voor anderstalige nieuwkomers (OKAN) op ${p.okanAdressen} ${woord(p.okanAdressen, 'adres', 'adressen')}.`,
-    )
-  } else {
-    regels.push('Er is geen onthaaljaar voor anderstalige nieuwkomers (OKAN).')
-  }
-  if (p.duaalRichtingen > 0) {
-    regels.push(
-      `${p.duaalRichtingen} ${woord(p.duaalRichtingen, 'studierichting', 'studierichtingen')} ${woord(p.duaalRichtingen, 'wordt', 'worden')} duaal aangeboden: leren op school en op de werkvloer.`,
-    )
-  } else {
-    regels.push('Er is geen duaal aanbod: leren op de werkvloer kan hier niet.')
-  }
-  return `
-        <h2 class="mt-8 text-lg font-semibold">Verder in ${esc(stad.naam)}</h2>
-        <ul class="mt-3 list-disc space-y-1 pl-5">
-${regels.map((r) => `          <li>${r}</li>`).join('\n')}
-        </ul>`
-}
-
+/** Meteen na de scholen, omdat dit blok de jaarkeuze volgt. Keuze van de gebruiker, 23/12/2026. */
 function buurt(stad: Stad, p: Profiel): string {
+  const midden = `het midden van ${stad.gewest ? 'het gewest' : esc(stad.naam)}`
   if (p.buurgemeenten.length === 0) {
     return `
-        <h2 class="mt-8 text-lg font-semibold">In de buurt</h2>
-        <p class="mt-2">
-          Binnen tien kilometer van ${esc(stad.naam)} ligt geen andere gemeente met een middelbare
-          school in de dataset.
-        </p>`
+        <section class="mt-12">
+          <h2 class="${H2}">In de buurt van ${esc(stad.naam)}</h2>
+          <p class="mt-1.5 max-w-2xl text-zacht">
+            Binnen 10 km van ${midden} ligt geen andere gemeente met een middelbare school.
+          </p>
+        </section>`
   }
   return `
-        <h2 class="mt-8 text-lg font-semibold">In de buurt van ${esc(stad.naam)}</h2>
-        <p class="mt-2 text-sm text-zacht">
-          Gemeenten met middelbare scholen binnen tien kilometer, in vogelvlucht gerekend vanaf
-          het midden van ${stad.gewest ? 'het gewest' : 'de stad'}. Een gemeentegrens zegt weinig over hoe ver fietsen het is.
-        </p>${buurgemeentenLijst(p)}`
+        <section class="mt-12">
+          <h2 class="${H2}">In de buurt van ${esc(stad.naam)}</h2>
+          <p class="mt-1.5 max-w-2xl text-zacht">
+            Gemeenten met een <span data-wat>school</span> op minder dan 10 km, in vogelvlucht vanaf
+            ${midden}. Het aantal adressen geldt voor de hele gemeente.
+          </p>
+          <p data-geen-buren hidden class="mt-4">Geen enkele gemeente in de buurt heeft dat jaar.</p>
+          <ul data-buren class="mt-4 gap-x-10 md:columns-2">
+${p.buurgemeenten
+  .map(
+    (b) => `            <li data-aantallen="${b.perKeuze.map((k) => k.adressen).join(',')}" data-km="${b.perKeuze
+      .map((k) => (k.km === null ? '' : k.km.toFixed(2)))
+      .join(',')}" class="grid min-h-11 break-inside-avoid grid-cols-[1fr_auto_6.5rem] items-center gap-3 border-b border-rand">
+              <a href="../${b.slug}/" class="py-2.5 font-semibold ${LINK}">${esc(b.naam)}</a>
+              <span data-afstand class="text-right text-sm text-zacht tabular-nums">${kmTekst(b.perKeuze[0].km as number)}</span>
+              <span data-adressen class="text-right text-sm text-zacht tabular-nums">${adressenTekst(b.perKeuze[0].adressen)}</span>
+            </li>`,
+  )
+  .join('\n')}
+          </ul>
+        </section>`
 }
 
 /**
- * Onder de 5 scholen (ROADMAP.md, "Van centrumsteden naar alle gemeenten"): de buurtlijst wordt
- * de hoofdlijst, met de eigen school(en) er gewoon tussen. Verschijnt op de plek waar
- * `adressen()` anders zou staan; de losse "In de buurt"-sectie onderaan (`buurt()`) vervalt dan
- * in `pagina()`, want die stond hier al.
- *
- * Geen regel-per-regel sortering op afstand: de eigen adressen staan in hun eigen blokje, direct
- * gevolgd door dezelfde buurtlijst-opmaak als `buurt()`. Dat volstaat om "ertussen" te lezen
- * zonder dat `buurgemeenten()` per buurgemeente echte adresrijen zou moeten teruggeven in plaats
- * van enkel aantallen — gekozen met de gebruiker op 23/09/2026.
+ * Domeinoverschrijdend zegt een ouder niets. In de dataset van 24/11/2026 zijn alle rijen met dat
+ * domein aso, op de zevende jaren na.
  */
-function buurtHoofdlijst(stad: Stad, p: Profiel, titel: string): string {
-  const eigen = `
-        <h3 class="mt-4 font-semibold">In ${esc(stad.naam)} zelf</h3>
-${adreslijst(stad, p, p.adressen)}`
-  if (p.buurgemeenten.length === 0) {
-    return `
-        <h2 class="mt-8 text-lg font-semibold">${esc(titel)}</h2>
-        <p class="mt-2 text-sm text-zacht">
-          Binnen tien kilometer van ${esc(stad.naam)} ligt geen andere gemeente met een middelbare
-          school in de dataset. Op alfabetische volgorde van de straatnaam.
-        </p>${eigen}`
-  }
-  return `
-        <h2 class="mt-8 text-lg font-semibold">${esc(titel)}</h2>
-        <p class="mt-2 text-sm text-zacht">
-          Eerst de scholen in ${esc(stad.naam)} zelf, op alfabetische volgorde van de straatnaam.
-          Daaronder gemeenten met middelbare scholen binnen tien kilometer, in vogelvlucht
-          gerekend vanaf het midden van ${esc(stad.naam)}.
-        </p>${eigen}
-        <h3 class="mt-4 font-semibold">In de buurt</h3>${buurgemeentenLijst(p)}`
+function domeinNaam(d: { code: string; label: string }): string {
+  return d.code === DOMEIN_OVERSCHRIJDEND ? 'Algemeen (aso)' : d.label
 }
 
-function buurgemeentenLijst(p: Profiel): string {
-  return `
-        <ul class="mt-3 space-y-1">
-${p.buurgemeenten
-  .map(
-    (b) => `          <li>
-            <a href="../${b.slug}/" class="text-accent underline underline-offset-2"
-              >${esc(b.naam)}</a
-            >
-            <span class="text-zacht">· ${b.adressen} ${woord(b.adressen, 'adres', 'adressen')} · ${km(b.km)}</span>
-          </li>`,
+function domeinen(stad: Stad, p: Profiel): string {
+  const rij = 'flex min-h-11 break-inside-avoid items-center justify-between gap-4 border-b border-rand'
+  const hier = p.domeinen.map(
+    (d) => `            <li class="${rij}">
+              <a href="${zoeker(stad, p.gemeenteNamen, { domein: d.code })}" class="py-2.5 font-semibold ${LINK}">${esc(domeinNaam(d))}</a>
+              <span class="text-right text-sm text-zacht">${adressenTekst(d.adressen)}</span>
+            </li>`,
   )
-  .join('\n')}
-        </ul>`
+  const elders = p.ontbrekend.map(
+    (o) => `            <li class="${rij}">
+              <span>${esc(domeinNaam(o))}</span>
+              <span class="text-right text-sm text-zacht">niet hier${
+                o.dichtstbij === null
+                  ? ''
+                  : `, het dichtst in <a href="${zoeker(stad, [o.dichtstbij.gemeente], { domein: o.code })}" class="${LINK}">${esc(o.dichtstbij.gemeente)}</a>`
+              }</span>
+            </li>`,
+  )
+  return `
+        <section class="mt-12">
+          <h2 class="${H2}">Wat kan je kiezen vanaf het 3de jaar?</h2>
+          <p class="mt-1.5 max-w-2xl text-zacht">
+            In het 3de jaar kiest je kind een studierichting. Die zijn verdeeld over studiedomeinen.
+            Het aantal zegt op hoeveel adressen in ${esc(stad.naam)} je een domein vindt.
+          </p>
+          <ul class="my-4 gap-x-10 md:columns-2">
+${[...hier, ...elders].join('\n')}
+          </ul>
+          <p>
+            <a href="../../uitleg/" class="inline-flex min-h-11 items-center ${LINK}">Wat betekenen doorstroom, dubbele finaliteit en arbeidsmarkt?</a>
+          </p>
+        </section>`
+}
+
+function weten(stad: Stad, p: Profiel, meta: DatasetMeta): string {
+  const rij = (dt: string, dd: string) => `            <div class="grid gap-x-4 gap-y-0.5 border-b border-rand py-2.5 md:grid-cols-[12rem_1fr]">
+              <dt class="font-semibold">${dt}</dt>
+              <dd>${dd}</dd>
+            </div>`
+  const netten = p.netten.flatMap((net) => {
+    const uitleg = NET_UITLEG[net]
+    return uitleg ? [rij(netChip(net), `${esc(uitleg[0].toUpperCase() + uitleg.slice(1))}.`)] : []
+  })
+  const okan =
+    p.okanAdressen > 0
+      ? `Een onthaaljaar voor anderstalige nieuwkomers (OKAN) kan op ${adressenTekst(p.okanAdressen)} in ${esc(stad.naam)}.`
+      : `In ${esc(stad.naam)} is er geen onthaaljaar voor anderstalige nieuwkomers (OKAN).`
+  return `
+        <section class="mt-12">
+          <h2 class="${H2}">Goed om te weten</h2>
+          <dl class="mt-4 mb-6">
+${[
+  rij(
+    'Het 1ste jaar',
+    `Je kind start in 1A of 1B. <a href="../../uitleg/" class="${LINK}">Lees wat het verschil is</a> en <a href="../../uitleg/inschrijven/" class="${LINK}">hoe je inschrijft</a>.`,
+  ),
+  ...netten,
+  rij('Nieuw in België?', okan),
+].join('\n')}
+          </dl>
+          <p class="max-w-2xl text-xs text-zacht">
+            De gegevens komen van Onderwijs en Vorming${schooljaar(meta.schooljaarAanbod)}, opgehaald op
+            ${esc(datum(meta.opgehaaldOp))}. De officiële fiche van een school gaat altijd voor.
+          </p>
+        </section>`
 }
 
 /** Dieplink naar de zoeker. `straal=alles` want zonder vertrekpunt heeft een straal geen zin. */
@@ -545,7 +486,7 @@ function ref(stad: Stad): string {
 
 /** Leeg als de bron geen schooljaar meegaf: liever niets dan een verzonnen jaartal. */
 function schooljaar(jaar: number | null): string {
-  return jaar === null ? '' : ` voor het schooljaar ${jaar}-${jaar + 1}`
+  return jaar === null ? '' : `, voor het schooljaar ${jaar}-${jaar + 1}`
 }
 
 export function woord(n: number, enkelvoud: string, meervoud: string): string {
@@ -556,10 +497,6 @@ function lijst(items: string[]): string {
   const veilig = items.map(esc)
   if (veilig.length === 1) return veilig[0]
   return `${veilig.slice(0, -1).join(', ')} en ${veilig[veilig.length - 1]}`
-}
-
-function km(n: number): string {
-  return `${n.toFixed(1).replace('.', ',')} km`
 }
 
 function datum(iso: string): string {
