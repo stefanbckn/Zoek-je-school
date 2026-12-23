@@ -414,6 +414,41 @@ body {
   color: var(--c-zacht);
 }
 
+/* Het balkje van 1 tot 6 op de gemeentepagina's: <b> is een jaar dat je er kan volgen, <i> een
+   jaar dat er niet is. Hier en niet als utilities, want op de pagina van Antwerpen staan er
+   zo'n achthonderd vakjes. Vulling en omlijning dragen het verschil, niet enkel de kleur. */
+.jaarbalk {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(6, 26px);
+  gap: 2px;
+}
+
+.jaarbalk > * {
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 26px;
+  text-align: center;
+  color: var(--c-zacht);
+  box-shadow: inset 0 0 0 1px var(--c-rand);
+}
+
+.jaarbalk > b {
+  font-weight: 700;
+  color: var(--c-accent-inkt);
+  background-color: var(--c-accent);
+  box-shadow: none;
+}
+
+.jaarbalk > :first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.jaarbalk > :last-child {
+  border-radius: 0 8px 8px 0;
+}
+
 /* Koppen breken in even lange regels in plaats van een korte staart. */
 h1,
 h2,

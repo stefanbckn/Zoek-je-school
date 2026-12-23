@@ -1,6 +1,6 @@
-import { DOMEIN_RIJEN } from './domein'
-import { FINALITEIT_OPTIONS, type FinaliteitKeuze } from './aanbod'
-import type { Campus, Studierichting } from '../types'
+import { DOMEIN_RIJEN } from './domein.ts'
+import { FINALITEIT_OPTIONS, type FinaliteitKeuze } from './aanbod.ts'
+import type { Campus, Studierichting } from '../types.ts'
 
 /**
  * De matrix secundair onderwijs: studiedomein (rij) × finaliteit (kolom), per graad.

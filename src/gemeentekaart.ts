@@ -26,10 +26,14 @@ import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import { LOS_VANAF_ZOOM, clusterIcon } from './lib/clusterbol'
+import { heeftJaar, rang, type Jaarkeuze } from './lib/leerjaren'
 
 interface KaartSchool {
   naam: string
   net: string
+  jaren: number[]
+  /** De jaren in woorden, bv. "1ste en 2de jaar. Enkel 1A, geen 1B". */
+  tekst: string
   href: string
 }
 
@@ -89,24 +93,41 @@ function start(): void {
     // klikken al inzoomt. Zelfde keuze als in MapView.tsx.
     showCoverageOnHover: false,
   })
-  const punten: L.LatLngExpression[] = []
-  for (const a of adressen) {
-    punten.push([a.lat, a.lon])
-    groep.addLayer(
-      L.marker([a.lat, a.lon], { icon: icoon, title: `${a.adres}, ${a.plaats}` }).bindPopup(popup(a)),
-    )
+  // De spelden volgen de jaarkeuze (gemeentejaar.ts). Het beeld blijft staan: een kaart die bij
+  // elke klik verspringt, laat je niet zien wat er wegvalt.
+  const speldtekst = document.querySelector('[data-speldtekst]')
+  const uitleg = speldtekst?.textContent ?? ''
+  const toon = (keuze: Jaarkeuze) => {
+    groep.clearLayers()
+    for (const a of adressen) {
+      const scholen = a.scholen.filter((s) => heeftJaar(s.jaren, keuze))
+      if (scholen.length === 0) continue
+      groep.addLayer(
+        L.marker([a.lat, a.lon], { icon: icoon, title: `${a.adres}, ${a.plaats}` }).bindPopup(
+          popup({ ...a, scholen }),
+        ),
+      )
+    }
+    if (speldtekst) {
+      speldtekst.textContent =
+        groep.getLayers().length > 0
+          ? uitleg
+          : `Geen spelden op de kaart voor een ${rang(keuze)} jaar.`
+    }
   }
+  toon(0)
+  document.addEventListener('jaarkeuze', (e) => toon((e as CustomEvent<Jaarkeuze>).detail))
   kaart.addLayer(groep)
   // Géén maxZoom hier: bij een stad die in één straat past, mag hij gerust ver inzoomen. De
   // spreiding van een stad als Brugge vangt het cluster op, niet een zoomgrens.
-  kaart.fitBounds(L.latLngBounds(punten), { padding: [30, 30] })
+  kaart.fitBounds(L.latLngBounds(adressen.map((a) => [a.lat, a.lon])), { padding: [30, 30] })
 }
 
 function popup(a: KaartAdres): string {
   const regels = a.scholen
     .map(
       (s) =>
-        `<li><a href="${esc(s.href)}">${esc(s.naam)}</a> <span class="text-zacht">· ${esc(s.net)}</span></li>`,
+        `<li><a href="${esc(s.href)}">${esc(s.naam)}</a> <span class="text-zacht">· ${esc(s.net)}<br />${esc(s.tekst)}</span></li>`,
     )
     .join('')
   return `<p class="font-medium">${esc(a.adres)}</p><p class="text-zacht">${esc(a.plaats)}</p><ul class="mt-1 space-y-1">${regels}</ul>`

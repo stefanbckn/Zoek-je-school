@@ -73,6 +73,7 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](./CHANGELOG.md) — niet
 | **2.18.0** | Vindbaarheid | Overzicht van alle gemeentepagina's op `/gemeente/`, met één link in de footer · buurgemeenten linken naar hun eigen pagina · nieuwe titels en beschrijvingen voor de zoeker, de uitleg en de gemeentepagina's · aso, tso, kso en bso naast de finaliteit op `/uitleg/` |
 | **2.21.0** | Waar zitten de andere jaren | In de fiche: een blok met de jaren die op dit adres ontbreken en de adressen waar dezelfde school ze wel inricht, in beide richtingen (middenschool en bovenbouw), op 230 adressen · een regel onder elke richting van de tweede graad zonder jaar 5 en 6 in haar studiedomein op dit adres · met de schoolnaam erbij als er meerdere scholen op het adres staan · enkel dezelfde school, nooit "nergens", geen "logische vervolgrichting" |
 | **2.22.0** | Eigen 404-pagina | Nederlandse pagina met kopbalk, footer en één knop naar de startpagina op elk adres dat niet bestaat · bewust geen link naar `/gemeente/` in de tekst: ouders zoeken liefst vanaf hun adres |
+| **2.23.0** | Gemeentepagina herwerkt | De pagina vertrekt van "Voor welk jaar zoek je?" · bij elke school een balkje van 1 tot 6 met de jaren in woorden, en of het 1ste jaar enkel 1A of 1B is · scholen, kaart, districten en buurgemeenten volgen de keuze · de studiedomeinen en wat ontbreekt in één lijst |
 
 ## Nog te doen
 
@@ -98,8 +99,7 @@ in de tabel geen punt meer dat "echt" bij de site hoort: alles wat overblijft is
 | 3 | Infodagen | Infomomenten en opendeurdagen per school | *Nice to have.* **Geen bron.** In 0.2.0 al geschrapt en sindsdien niets veranderd: de volledige catalogus van het onderwijsportaal is nagekeken en geen enkel product bevat ze. onderwijskiezer.be heeft ze wel maar valt juridisch af, en hun API (OKAPI) bevat ze niet (bevestigd door de beheerder, oktober 2026). **Volgende stap: maart/april 2027** opnieuw contact opnemen over de nieuwe Onderwijskiezer-API, die tegen september 2027 komt. Dan ook de CLB per school meevragen. Zie [docs/onderzoek/databronnen.md](./docs/onderzoek/databronnen.md). Tot dan valt er niets te bouwen |
 | 4 | Praktisch | Fietsvriendelijkheid route, fietsenstalling, fietsbus, afstand tot halte, warme maaltijden, opvang | Afstand tot halte: **bron gevonden** (`/haltes/indebuurt/{lat,lng}` bij De Lijn, zie [docs/onderzoek/openbaar-vervoer.md](./docs/onderzoek/openbaar-vervoer.md)). Rest nog te onderzoeken |
 | 5 | Code in het Engels | Namen, comments, bestandsnamen en de sleutels in de JSON-data in het Engels; wat een bezoeker ziet blijft Nederlands | *Voorkeur van de gebruiker, geen functionaliteit.* **Klaar om te bouwen.** Een bezoeker merkt er niets van. Plan en afbakening: zie [Code in het Engels](#code-in-het-engels-besproken-15122026) hieronder |
-| 6 | Gemeentepagina herwerken | De pagina vertrekt van de vraag voor welk jaar je zoekt: bij elke school de jaren die je er kan volgen, en een nieuwe volgorde van de blokken | *Nice to have.* **Ontwerp goedgekeurd als mockup**, de data is er. Enkele punten zijn nog uit te werken. Zie [Gemeentepagina herwerken](#gemeentepagina-herwerken-besproken-23122026) hieronder |
-| 7 | Richtingen in en rond je gemeente | Op elke gemeentepagina per studiedomein welke richtingen er zijn, met het aantal adressen in de gemeente en het aantal in de gemeente of binnen 10 km | *Nice to have.* **Klaar om te bouwen**, de data is er. Eerst Mechelen en één kleine gemeente als voorbeeld. Zie [Richtingen in en rond je gemeente](#richtingen-in-en-rond-je-gemeente-besproken-22122026) hieronder |
+| 6 | Richtingen in en rond je gemeente | Op elke gemeentepagina per studiedomein welke richtingen er zijn, met het aantal adressen in de gemeente en het aantal in de gemeente of binnen 10 km | *Nice to have.* **Klaar om te bouwen**, de data is er. Eerst Mechelen en één kleine gemeente als voorbeeld. Zie [Richtingen in en rond je gemeente](#richtingen-in-en-rond-je-gemeente-besproken-22122026) hieronder |
 
 **Geparkeerd: aanmelden** (18/12/2026, beslist door de gebruiker). Tonen of en waar je per
 school moet aanmelden. De reden: dat is informatie voor ná de keuze, terwijl de site over de
@@ -272,69 +272,9 @@ sessies.
 **Wat het kost buiten het werk:** `git blame` wordt voor bijna elke regel onbruikbaar. Zet de
 grote hernoemcommits daarom in een `.git-blame-ignore-revs`, dan slaat GitHub ze over.
 
-## Gemeentepagina herwerken (besproken 23/12/2026)
-
-Een gemeentepagina begint nu met de studiedomeinen, terwijl je die pas vanaf het 3de jaar kiest. Ze
-zegt ook niet welke jaren je op een school kan volgen. Wie een school zoekt voor het eerste jaar,
-kan dus denken dat elke school in de lijst in aanmerking komt. In Kapelle-op-den-Bos staan KOBOS
-Secundair I, II en III onder elkaar, en II heeft geen eerste graad.
-
-**Aanleiding.** De ouder-agent las op 23/12/2026 de pagina's van Mechelen en Kapelle-op-den-Bos en
-noemde de ontbrekende jaren als het ene ding om te veranderen. Dat is een gesimuleerde lezer, geen
-echte ouder.
-
-**De mockup** staat in
-[docs/onderzoek/mockup-gemeentepagina.html](./docs/onderzoek/mockup-gemeentepagina.html). Open hem
-in een browser. Hij toont Mechelen en Kapelle-op-den-Bos met de dataset van 24/11/2026; de links
-werken niet en de kaart is een schets.
-
-**De volgorde:**
-
-1. Titel en één zin, met "Zoek vanaf je eigen adres" als enige knop.
-2. "Voor welk jaar zoek je?": alle jaren, 1ste, 3de of 5de jaar. Daaronder de scholen per adres,
-   met bij elke school een balkje van 1 tot 6 en de jaren in woorden. De kaart staat ernaast, op
-   mobiel eronder, en de spelden volgen de keuze.
-3. "In de buurt van ...". De aantallen en het zinnetje eronder volgen de keuze, en een gemeente
-   zonder het gekozen jaar valt weg. De aantallen gelden voor de hele buurgemeente. Nu tellen ze
-   enkel de adressen binnen 10 km, waardoor Mechelen op de ene pagina 16 adressen heeft en op de
-   andere 15.
-4. "Wat kan je kiezen vanaf het 3de jaar?": de studiedomeinen, met wat hier ontbreekt in dezelfde
-   lijst. "Domeinoverschrijdend" heet hier "Algemeen (aso)".
-5. "Goed om te weten": 1A en 1B, inschrijven, de netten met uitleg, en OKAN.
-
-**Wat verdwijnt:** de link naar de gemeente in de zoeker, het blok "Wat vind je hier niet?", de
-telling per net en de zin over duaal.
-
-**Beslist door de gebruiker:** "In de buurt van ..." staat meteen na de scholen, omdat het de
-jaarkeuze volgt. Geen gekleurde band of lijn tussen die blokken: drie versies geprobeerd en
-afgewezen.
-
-**Losse jaren, geen graden.** Een school richt niet altijd een volledige graad in. Van de 1471
-vermeldingen (school per adres, met studieaanbod) hebben er 73 maar één van de twee jaren van de
-eerste graad, 27 van de tweede en 16 van de derde. Het jaar staat in de officiële naam van elke
-rij. 529 vermeldingen hebben geen eerste graad, in Mechelen 10 van de 25.
-
-**Aandachtspunten:**
-
-- **Per school én adres, niet per school.** Sint-Romboutscollege heeft in de Veemarkt de eerste en
-  tweede graad, en in de Frederik de Merodestraat enkel de derde.
-- **Dubbele regels.** `regelsPerAdres` voegt scholen met dezelfde naam en hetzelfde net op één
-  adres samen. Hun jaren moeten dan ook samengevoegd worden.
-- **Buiten de zes jaren.** Sommige vermeldingen hebben enkel een 7de jaar, OKAN of hoger
-  beroepsonderwijs. Het balkje blijft daar leeg, de tekst ernaast zegt wat er wel is.
-- **Zonder JavaScript** toont de pagina gewoon alle scholen. De keuze per jaar vraagt een klein
-  script, in een eigen bestand wegens de CSP.
-
-**Nog uit te werken:**
-
-- Antwerpen en Brussel, waar de adressen per district of gemeente staan.
-- De afstand tot een buurgemeente moet de keuze volgen. In de mockup is het altijd die tot de
-  dichtstbijzijnde school, ook als die het gekozen jaar niet heeft.
-- Het balkje zegt niet of het 1ste jaar 1A, 1B of allebei is.
-
 ## Richtingen in en rond je gemeente (besproken 22/12/2026)
 
-Een gemeentepagina zegt hoeveel richtingen er zijn (Mechelen: 151), maar noemt er geen enkele.
+Een gemeentepagina toont de studiedomeinen, maar noemt geen enkele richting.
 Een ouder ziet dus niet of een richting er bestaat, en op "Latijn Mechelen" valt er niets te
 vinden.
 
@@ -342,8 +282,8 @@ vinden.
 gemeentegrenzen. Daarom staat `/gemeente/` ook bewust niet in het kruimelpad. Een lijst die aan
 de gemeentegrens stopt, past daar niet bij.
 
-**Het voorstel.** Een blok "Welke richtingen vind je in en rond Mechelen?" vervangt de huidige
-domeinlijst, want die links filteren op de gemeente.
+**Het voorstel.** Een blok "Welke richtingen vind je in en rond Mechelen?" vervangt de
+domeinlijst onder "Wat kan je kiezen vanaf het 3de jaar?", want die links filteren op de gemeente.
 
 - Per studiedomein een dichtgeklapte `<details>`, met de tweede en de derde graad apart. Werkt
   zonder JavaScript.
@@ -354,9 +294,6 @@ domeinlijst, want die links filteren op de gemeente.
   opent dan met de richting gekozen, en na het invullen van een adres geldt de standaardstraal
   van 10 km. Zo leest het in `useSearchState.ts`; in de browser nog na te kijken.
 - Zevende jaren en duale richtingen blijven weg: het gaat om de schoolkeuze.
-
-**Mee aan te passen:** onder "Wat vind je hier niet?" staat bij een gemeente met elk domein dat
-je "voor een domein niet verder hoeft te kijken". Dat spreekt het uitgangspunt tegen.
 
 **Geteld op de dataset van 24/11/2026**, per richting en graad, zevende jaren en duaal
 inbegrepen: Mechelen heeft er 149. Daarvan zijn er 55 op meer adressen te volgen als je 10 km ver

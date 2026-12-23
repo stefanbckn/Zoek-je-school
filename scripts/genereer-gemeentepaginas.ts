@@ -17,10 +17,23 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { heeftAanbod, scholenMetAanbod } from '../src/lib/aanbod.ts'
+import {
+  FINALITEIT_OPTIONS,
+  heeftAanbod,
+  scholenMetAanbod,
+  type FinaliteitKeuze,
+} from '../src/lib/aanbod.ts'
 import { DOMEIN_RIJEN, domeinLabel } from '../src/lib/domein.ts'
 import { haversineKm } from '../src/lib/haversine.ts'
-import type { Campus, DatasetMeta, Provincie } from '../src/types.ts'
+import {
+  JAARKEUZES,
+  heeftJaar,
+  jaarUitNaam,
+  leerjarenAanbod,
+  type LeerjarenAanbod,
+} from '../src/lib/leerjaren.ts'
+import { NET_OPTIONS } from '../src/lib/net.ts'
+import type { Campus, DatasetMeta, Net, Provincie, Richting, SchoolOpCampus } from '../src/types.ts'
 import { alleSteden } from './gemeenten-afgeleid.ts'
 import { overzicht, type OverzichtGemeente } from './gemeenteoverzicht-html.ts'
 import { pagina } from './gemeentepagina-html.ts'
@@ -31,20 +44,32 @@ const SITE = 'https://zoekjeschool.be'
 /** Hoe ver "in de buurt" reikt bij de lijst met buurgemeenten. */
 const BUURT_KM = 10
 
+/** Eén school op één adres, zoals ze op de pagina staat. */
+export interface Schoolregel {
+  naam: string
+  net: Net
+  leerjaren: LeerjarenAanbod
+}
+
 export interface Profiel {
   adressen: Campus[]
   /** Per adres de regels zoals ze op de pagina komen: naam + net, zonder dubbels. */
-  regelsPerAdres: Map<string, { naam: string; net: string }[]>
+  regelsPerAdres: Map<string, Schoolregel[]>
   /** Unieke scholen, op schoolnummer. Eén school kan meerdere adressen in dezelfde stad hebben. */
   aantalScholen: number
   /** Schoolrijen: één school op twee adressen telt hier twee keer, net als in de lijst. */
   aantalSchoolrijen: number
   aantalRichtingen: number
-  domeinen: { code: string; label: string; adressen: number }[]
-  ontbrekend: { code: string; label: string; dichtstbij: { gemeente: string; km: number } | null }[]
-  netten: { net: string; scholen: number }[]
+  domeinen: { code: string; label: string; adressen: number; finaliteiten: FinaliteitKeuze[] }[]
+  ontbrekend: {
+    code: string
+    label: string
+    finaliteiten: FinaliteitKeuze[]
+    dichtstbij: { gemeente: string; km: number } | null
+  }[]
+  /** De netten die hier voorkomen, in de vaste volgorde van NET_OPTIONS. */
+  netten: Net[]
   okanAdressen: number
-  duaalRichtingen: number
   buurgemeenten: Buurgemeente[]
   midden: { lat: number; lon: number }
   /** De plaatsnamen die samen deze stad vormen, voor de dieplinks naar de zoeker. */
@@ -59,8 +84,12 @@ export interface Profiel {
 export interface Buurgemeente {
   naam: string
   slug: string
-  adressen: number
-  km: number
+  /**
+   * Per keuze uit JAARKEUZES, in die volgorde: het aantal adressen in de hele gemeente, en de
+   * afstand tot het dichtstbijzijnde. Ligt dat verder dan BUURT_KM of bestaat het jaar er niet,
+   * dan is `km` null en valt de gemeente bij die keuze weg.
+   */
+  perKeuze: { adressen: number; km: number | null }[]
 }
 
 export interface Groep {
@@ -137,53 +166,28 @@ function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
     .sort((a, b) => a.straat.localeCompare(b.straat, 'nl') || a.huisnummer.localeCompare(b.huisnummer, 'nl'))
 
   const schoolnummers = new Set(adressen.flatMap((c) => c.scholen.map((s) => s.schoolnummer)))
-  // Twee scholen met een eigen schoolnummer kunnen dezelfde naam én hetzelfde net hebben op
-  // hetzelfde adres (GO! Stamina op Daverlostraat 132 in Brugge). In de lijst wordt dat twee
-  // keer exact dezelfde regel, met dezelfde link. Eén regel dus, het aantal scholen hierboven
-  // blijft wel op het schoolnummer gebaseerd.
-  const regelsPerAdres = new Map<string, { naam: string; net: string }[]>()
-  for (const c of adressen) {
-    const gezien = new Set<string>()
-    const regels: { naam: string; net: string }[] = []
-    for (const s of c.scholen) {
-      const sleutel = `${s.naam}|${s.net}`
-      if (gezien.has(sleutel)) continue
-      gezien.add(sleutel)
-      regels.push({ naam: s.naam, net: s.net })
-    }
-    regelsPerAdres.set(c.id, regels)
-  }
+  const regelsPerAdres = new Map(adressen.map((c) => [c.id, schoolregels(c.scholen)]))
   const aantalSchoolrijen = adressen.reduce((t, c) => t + c.scholen.length, 0)
   const richtingen = new Set<string>()
-  const duaal = new Set<string>()
   const adressenPerDomein = new Map<string, number>()
-  // Op schoolnummer, niet op schoolrij: een school met meerdere adressen in dezelfde stad
-  // (33 in Antwerpen) telde hier anders meermaals mee, terwijl `aantalScholen` hieronder wél
-  // ontdubbelt. Dat gaf een nettentelling die niet optelde tot het aantal scholen op de pagina.
-  const schoolnummersPerNet = new Map<string, Set<string>>()
+  const netten = new Set<Net>()
   let okanAdressen = 0
 
   for (const c of adressen) {
     const domeinenHier = new Set<string>()
     let okanHier = false
     for (const s of c.scholen) {
-      const netSet = schoolnummersPerNet.get(s.net) ?? new Set<string>()
-      netSet.add(s.schoolnummer)
-      schoolnummersPerNet.set(s.net, netSet)
+      netten.add(s.net)
       for (const r of s.richtingen) {
         // `studierichtingCode` mag null zijn in het model; zonder code valt er niets te
         // ontdubbelen, dus telt zo'n rij niet mee in het aantal verschillende richtingen.
-        if (r.studierichtingCode !== null) {
-          richtingen.add(r.studierichtingCode)
-          if (r.duaal) duaal.add(r.studierichtingCode)
-        }
+        if (r.studierichtingCode !== null) richtingen.add(r.studierichtingCode)
         if (r.onderwijsvorm === 'OKAN') okanHier = true
         // DOMEIN_RIJEN en niet DOMEIN_VOLGORDE: domeinoverschrijdend ('9') is de rij met de
         // meeste doorstroomrichtingen en hoort er dus bij, net als in de matrix. Code '10'
         // (Eerste graad) valt er bewust buiten, ook daar.
-        if (r.domeinCode !== null && DOMEIN_RIJEN.includes(r.domeinCode)) {
-          domeinenHier.add(r.domeinCode)
-        }
+        const domein = keuzedomein(r)
+        if (domein !== null) domeinenHier.add(domein)
       }
     }
     if (okanHier) okanAdressen++
@@ -195,6 +199,7 @@ function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
   const ontbrekend = DOMEIN_RIJEN.filter((d) => !adressenPerDomein.has(d)).map((code) => ({
     code,
     label: domeinLabel(code),
+    finaliteiten: finaliteitenVanDomein(code, alle),
     dichtstbij: dichtstbijMetDomein(code, midden, alle.filter((c) => !hoortErbij(c))),
   }))
 
@@ -208,19 +213,71 @@ function maakProfiel(stad: Stad, alle: Campus[], stedenAlles: Stad[]): Profiel {
       code,
       label: domeinLabel(code),
       adressen: adressenPerDomein.get(code) ?? 0,
+      finaliteiten: finaliteitenVanDomein(code, alle),
     })),
     ontbrekend,
-    netten: [...schoolnummersPerNet.entries()]
-      .map(([net, s]) => ({ net, scholen: s.size }))
-      .sort((a, b) => a.net.localeCompare(b.net, 'nl')),
+    netten: NET_OPTIONS.filter((n) => netten.has(n)),
     okanAdressen,
-    duaalRichtingen: duaal.size,
     buurgemeenten: buurgemeenten(stad, midden, alle, stedenAlles),
     midden,
     gemeenteNamen: plaatsnamen(adressen),
     groepen: groepen(stad, adressen),
     delenZonderSchool: [],
   }
+}
+
+/**
+ * Het studiedomein van een richting die je vanaf het 3de jaar kan kiezen, of null.
+ *
+ * Zevende jaren tellen niet mee: de lijst heet "Wat kan je kiezen vanaf het 3de jaar?", en van
+ * de 536 adressen met het domein domeinoverschrijdend hebben er 55 daar enkel een 7de jaar in.
+ * Die hebben dus geen aso.
+ */
+function keuzedomein(r: Richting): string | null {
+  if (r.domeinCode === null || !DOMEIN_RIJEN.includes(r.domeinCode)) return null
+  return jaarUitNaam(r.naam) === null ? null : r.domeinCode
+}
+
+const finaliteitenCache = new Map<string, FinaliteitKeuze[]>()
+
+/**
+ * De finaliteiten die in een domein bestaan, voor de link naar de zoeker. Een zevende jaar heeft
+ * er geen, dus met deze filter erbij toont de zoeker even veel adressen als de pagina belooft.
+ */
+function finaliteitenVanDomein(code: string, alle: Campus[]): FinaliteitKeuze[] {
+  const bekend = finaliteitenCache.get(code)
+  if (bekend) return bekend
+  const gevonden = new Set(
+    alle
+      .flatMap((c) => c.scholen)
+      .flatMap((s) => s.richtingen)
+      .filter((r) => keuzedomein(r) === code)
+      .map((r) => r.finaliteit),
+  )
+  const lijst = FINALITEIT_OPTIONS.filter((f) => gevonden.has(f))
+  finaliteitenCache.set(code, lijst)
+  return lijst
+}
+
+/**
+ * De scholen op één adres, als regels voor de lijst.
+ *
+ * Twee scholen met een eigen schoolnummer kunnen dezelfde naam én hetzelfde net hebben op
+ * hetzelfde adres (GO! Stamina op Daverlostraat 132 in Brugge). In de lijst zou dat twee keer
+ * dezelfde regel geven, met dezelfde link. Eén regel dus, met de jaren van allebei samen; het
+ * aantal scholen bovenaan de pagina blijft op het schoolnummer gebaseerd.
+ */
+function schoolregels(scholen: SchoolOpCampus[]): Schoolregel[] {
+  const per = new Map<string, SchoolOpCampus[]>()
+  for (const s of scholen) {
+    const sleutel = `${s.naam}|${s.net}`
+    per.set(sleutel, [...(per.get(sleutel) ?? []), s])
+  }
+  return [...per.values()].map((zelfde) => ({
+    naam: zelfde[0].naam,
+    net: zelfde[0].net,
+    leerjaren: leerjarenAanbod(zelfde.flatMap((s) => s.richtingen)),
+  }))
 }
 
 /** De provincie met de meeste adressen: na een fusie kan de bron er voor één gemeente twee geven. */
@@ -282,7 +339,7 @@ function dichtstbijMetDomein(
   let beste: { gemeente: string; km: number } | null = null
   for (const c of elders) {
     if (c.lat === null || c.lon === null) continue
-    const heeft = c.scholen.some((s) => s.richtingen.some((r) => r.domeinCode === code))
+    const heeft = c.scholen.some((s) => s.richtingen.some((r) => keuzedomein(r) === code))
     if (!heeft) continue
     const km = haversineKm(midden.lat, midden.lon, c.lat, c.lon)
     if (beste === null || km < beste.km) beste = { gemeente: c.gemeente, km }
@@ -290,33 +347,57 @@ function dichtstbijMetDomein(
   return beste
 }
 
+/**
+ * De andere gemeenten met een school binnen BUURT_KM, per keuze van het jaar.
+ *
+ * De aantallen gelden voor de hele buurgemeente, ook voor adressen verder dan BUURT_KM: anders
+ * had Mechelen op de ene pagina 16 adressen en op de andere 15. De afstand is die tot het
+ * dichtstbijzijnde adres dat het gekozen jaar ook heeft.
+ *
+ * Per pagina en niet per plaatsnaam: Assebroek en Brugge wijzen naar dezelfde pagina en horen
+ * dus één regel te zijn. Uitsluiten gebeurt om dezelfde reden op niscode: anders staat
+ * Sint-Andries als buurgemeente van Brugge terwijl het Brugge zelf is.
+ */
 function buurgemeenten(
   stad: Stad,
   midden: { lat: number; lon: number },
   alle: Campus[],
   stedenAlles: Stad[],
 ): Buurgemeente[] {
-  const per = new Map<string, Buurgemeente>()
+  const perStad = new Map<Stad, { jaren: number[]; km: number | null }[]>()
   for (const c of alle) {
-    // Op niscode uitsluiten, niet op naam: anders staat Sint-Andries als buurgemeente van
-    // Brugge terwijl het Brugge zelf is.
     if (hoortBij(stad, c.niscode)) continue
-    if (c.lat === null || c.lon === null) continue
-    const km = haversineKm(midden.lat, midden.lon, c.lat, c.lon)
-    if (km > BUURT_KM) continue
-    // Per pagina en niet per plaatsnaam: Assebroek en Brugge wijzen naar dezelfde pagina en
-    // horen dus één regel te zijn.
     const buur = stedenAlles.find((s) => hoortBij(s, c.niscode))
     if (!buur) continue
-    const vorig = per.get(buur.slug)
-    per.set(buur.slug, {
+    const km =
+      c.lat === null || c.lon === null ? null : haversineKm(midden.lat, midden.lon, c.lat, c.lon)
+    const lijst = perStad.get(buur) ?? []
+    lijst.push({ jaren: jarenOpAdres(c), km })
+    perStad.set(buur, lijst)
+  }
+  return [...perStad.entries()]
+    .map(([buur, adressen]) => ({
       naam: buur.naam,
       slug: buur.slug,
-      adressen: (vorig?.adressen ?? 0) + 1,
-      km: Math.min(vorig?.km ?? Infinity, km),
-    })
-  }
-  return [...per.values()].sort((a, b) => a.km - b.km)
+      perKeuze: JAARKEUZES.map((keuze) => {
+        const met = adressen.filter((a) => heeftJaar(a.jaren, keuze))
+        const km = Math.min(...met.map((a) => a.km ?? Infinity))
+        return { adressen: met.length, km: km <= BUURT_KM ? km : null }
+      }),
+    }))
+    .filter((b) => b.perKeuze[0].km !== null)
+    .sort((a, b) => (a.perKeuze[0].km as number) - (b.perKeuze[0].km as number))
+}
+
+const jarenCache = new Map<string, number[]>()
+
+/** Onthouden per adres: elke pagina loopt de hele dataset af om haar buren te vinden. */
+function jarenOpAdres(c: Campus): number[] {
+  const bekend = jarenCache.get(c.id)
+  if (bekend) return bekend
+  const { jaren } = leerjarenAanbod(c.scholen.flatMap((s) => s.richtingen))
+  jarenCache.set(c.id, jaren)
+  return jaren
 }
 
 /**

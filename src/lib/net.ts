@@ -1,4 +1,4 @@
-import type { Net } from '../types'
+import type { Net } from '../types.ts'
 
 /**
  * Alle mogelijke netten. Dient óók als validatielijst voor de URL-state, dus deze lijst is
