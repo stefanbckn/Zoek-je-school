@@ -9,6 +9,16 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.23.1 — 23 december 2026
+
+Een onderhoudsversie. Op de site zelf verandert niets.
+
+**Achter de schermen**
+
+- **De tests van "Jullie keuze" letten nu ook op de rest van het vergelijkingsvenster.** Ze
+  keken enkel in het blad zelf na of er niets van in een link belandt. Nu falen ze ook als een
+  ander deel van de site dat het ingevulde blad kent, er iets nieuws mee doet.
+
 ## 2.23.0 — 23 december 2026
 
 **De pagina's per gemeente beginnen nu met de vraag voor welk jaar je zoekt.** Je ziet bij elke
