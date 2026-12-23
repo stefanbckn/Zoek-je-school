@@ -25,7 +25,7 @@ export interface LeerjarenAanbod {
   eersteB: boolean
   zevende: boolean
   okan: boolean
-  /** Hoger beroepsonderwijs: in deze dataset enkel verpleegkunde. */
+  /** Hoger beroepsonderwijs (HBO5). */
   hbo: boolean
 }
 
@@ -77,7 +77,7 @@ export function rang(jaar: number): string {
 export function leerjarenTekst(a: LeerjarenAanbod): { hoofd: string; extra: string[] } {
   const buiten = [
     a.zevende ? 'een 7de jaar' : null,
-    a.hbo ? 'verpleegkunde na het middelbaar' : null,
+    a.hbo ? 'hoger beroepsonderwijs na het middelbaar' : null,
     a.okan ? 'een onthaaljaar voor anderstalige nieuwkomers' : null,
   ].filter((t) => t !== null)
   if (a.jaren.length === 0) {
@@ -87,6 +87,12 @@ export function leerjarenTekst(a: LeerjarenAanbod): { hoofd: string; extra: stri
   if (a.eersteA !== a.eersteB) extra.push(a.eersteA ? 'Enkel 1A, geen 1B' : 'Enkel 1B, geen 1A')
   if (buiten.length > 0) extra.push(`Ook ${opsomming(buiten)}`)
   return { hoofd: jarenreeks(a.jaren), extra }
+}
+
+/** Alles in één regel, voor de popup op de kaart. */
+export function volledigeTekst(a: LeerjarenAanbod): string {
+  const { hoofd, extra } = leerjarenTekst(a)
+  return [hoofd, ...extra].join('. ')
 }
 
 function jarenreeks(jaren: number[]): string {
@@ -109,6 +115,11 @@ export function adressenTekst(n: number): string {
 
 export function kmTekst(km: number): string {
   return `${km.toFixed(1).replace('.', ',')} km`
+}
+
+/** Past in "Gemeenten waar je op minder dan 10 km ...". */
+export function watTekst(keuze: Jaarkeuze): string {
+  return keuze === 0 ? 'een school vindt' : `een ${rang(keuze)} jaar kan volgen`
 }
 
 /** De zin onder de jaarkeuze, bij een gekozen jaar. `buren`: of er een buurgemeente overblijft. */

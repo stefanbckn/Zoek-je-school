@@ -11,7 +11,15 @@
  */
 import { huisnummerLabel } from '../src/lib/adres.ts'
 import { DOMEIN_OVERSCHRIJDEND } from '../src/lib/domein.ts'
-import { JAARKEUZES, adressenTekst, kmTekst, leerjarenTekst, rang } from '../src/lib/leerjaren.ts'
+import {
+  JAARKEUZES,
+  adressenTekst,
+  kmTekst,
+  leerjarenTekst,
+  rang,
+  volledigeTekst,
+  watTekst,
+} from '../src/lib/leerjaren.ts'
 import { NET_CHIP, NET_STYLES, NET_UITLEG } from '../src/lib/net.ts'
 import { broodkruimel, gemeenteRef } from './paginakop.ts'
 import type { Campus, DatasetMeta, Net } from '../src/types.ts'
@@ -320,7 +328,7 @@ function kaart(stad: Stad, p: Profiel): string {
         naam: s.naam,
         net: s.net,
         jaren: s.leerjaren.jaren,
-        tekst: leerjarenTekst(s.leerjaren).hoofd,
+        tekst: volledigeTekst(s.leerjaren),
         href: zoeker(stad, p.gemeenteNamen, { q: s.naam }),
       })),
     }))
@@ -333,7 +341,7 @@ function kaart(stad: Stad, p: Profiel): string {
                    plakkende groepskoppen. -->
               <div id="kaart" class="relative z-0 h-72 w-full rounded-xl border border-rand lg:h-96" role="application" aria-label="Kaart met de adressen in ${esc(stad.naam)}"></div>
               <p class="mt-2 text-xs text-zacht">
-                Klik op een speld voor de scholen op dat adres.${
+                <span data-speldtekst>Klik op een speld voor de scholen op dat adres.</span>${
                   zonder > 0
                     ? ` ${adressenTekst(zonder)} ${woord(zonder, 'staat', 'staan')} er niet op: de bron geeft geen coördinaten.`
                     : ''
@@ -349,6 +357,11 @@ function adresRegel(c: Campus): string {
   return `${c.straat} ${huisnummerLabel(c.huisnummer)}`.trim()
 }
 
+/** Wie hier niets vindt, moet verder kunnen dan de grens van 10 km. */
+function verder(stad: Stad): string {
+  return `<a href="../../?ref=${ref(stad)}" class="${LINK}">Zoek vanaf je eigen adres</a> om verder te kijken.`
+}
+
 /** Meteen na de scholen, omdat dit blok de jaarkeuze volgt. Keuze van de gebruiker, 23/12/2026. */
 function buurt(stad: Stad, p: Profiel): string {
   const midden = `het midden van ${stad.gewest ? 'het gewest' : esc(stad.naam)}`
@@ -357,7 +370,7 @@ function buurt(stad: Stad, p: Profiel): string {
         <section class="mt-12">
           <h2 class="${H2}">In de buurt van ${esc(stad.naam)}</h2>
           <p class="mt-1.5 max-w-2xl text-zacht">
-            Binnen 10 km van ${midden} ligt geen andere gemeente met een middelbare school.
+            Binnen 10 km van ${midden} ligt geen andere gemeente met een middelbare school. ${verder(stad)}
           </p>
         </section>`
   }
@@ -367,10 +380,10 @@ function buurt(stad: Stad, p: Profiel): string {
         <section class="mt-12">
           <h2 class="${H2}">In de buurt van ${esc(stad.naam)}</h2>
           <p class="mt-1.5 max-w-2xl text-zacht">
-            Gemeenten met een <span data-wat>school</span> op minder dan 10 km, in vogelvlucht vanaf
-            ${midden}. Het aantal adressen geldt voor de hele gemeente.
+            Gemeenten waar je op minder dan 10 km <span data-wat>${watTekst(0)}</span>, in vogelvlucht
+            vanaf ${midden}. Het aantal adressen geldt voor de hele gemeente.
           </p>
-          <p data-geen-buren hidden class="mt-4">Geen enkele gemeente in de buurt heeft dat jaar.</p>
+          <p data-geen-buren hidden class="mt-4">Er is geen andere gemeente waar je op minder dan 10 km dat jaar kan volgen. ${verder(stad)}</p>
           <ul data-buren class="mt-4 gap-x-10 md:columns-2">
 ${p.buurgemeenten
   .map(
@@ -409,7 +422,7 @@ function domeinen(stad: Stad, p: Profiel): string {
               <span class="text-right text-sm text-zacht">niet hier${
                 o.dichtstbij === null
                   ? ''
-                  : `, het dichtst in <a href="${zoeker(stad, [o.dichtstbij.gemeente], { domein: o.code, finaliteiten: o.finaliteiten })}" class="${LINK}">${esc(o.dichtstbij.gemeente)}</a>`
+                  : `, het dichtst in <a href="${zoeker(stad, [o.dichtstbij.gemeente], { domein: o.code, finaliteiten: o.finaliteiten })}" class="${LINK}">${esc(o.dichtstbij.gemeente)}</a>, op ${kmTekst(o.dichtstbij.km)}`
               }</span>
             </li>`,
   )
@@ -418,7 +431,7 @@ function domeinen(stad: Stad, p: Profiel): string {
           <h2 class="${H2}">Wat kan je kiezen vanaf het 3de jaar?</h2>
           <p class="mt-1.5 max-w-2xl text-zacht">
             In het 3de jaar kiest je kind een studierichting. Die zijn verdeeld over studiedomeinen.
-            Het aantal zegt op hoeveel adressen in ${esc(stad.naam)} je een domein vindt.
+            Het aantal zegt op hoeveel adressen in ${esc(stad.naam)} je een domein vindt. ${p.ontbrekend.some((o) => o.dichtstbij !== null) ? 'Afstanden zijn in vogelvlucht.' : ''}
           </p>
           <ul class="my-4 gap-x-10 md:columns-2">
 ${[...hier, ...elders].join('\n')}
@@ -449,7 +462,7 @@ function weten(stad: Stad, p: Profiel, meta: DatasetMeta): string {
 ${[
   rij(
     'Het 1ste jaar',
-    `Je kind start in 1A of 1B. <a href="../../uitleg/" class="${LINK}">Lees wat het verschil is</a> en <a href="../../uitleg/inschrijven/" class="${LINK}">hoe je inschrijft</a>.`,
+    `Met het getuigschrift basisonderwijs start je kind normaal in 1A. Zonder getuigschrift start het in 1B, waar meer tijd naar de basis gaat. <a href="../../uitleg/" class="${LINK}">Lees meer over 1A en 1B</a> en <a href="../../uitleg/inschrijven/" class="${LINK}">hoe je inschrijft</a>.`,
   ),
   ...netten,
   rij('Nieuw in België?', okan),

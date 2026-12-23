@@ -188,7 +188,7 @@ de kaart, "In de buurt van ...", de studiedomeinen, "Goed om te weten".
   niet?", de telling per net en de zin over duaal.
 - Onder de 5 scholen heet de pagina niet meer "in de buurt van", en ze heeft dezelfde opbouw als de
   andere. Dat vervangt de aparte opbouw van 2.12.0. Het effect op de vindbaarheid is niet bekend.
-- De tekst naast het balkje zegt "Enkel 1A, geen 1B" of omgekeerd. Van de 893 vermeldingen met een
+- De tekst naast het balkje en in de popup op de kaart zegt "Enkel 1A, geen 1B" of omgekeerd. Van de 893 vermeldingen met een
   1ste jaar hebben er 407 enkel 1A en 37 enkel 1B.
 
 **Hoe het werkt:**

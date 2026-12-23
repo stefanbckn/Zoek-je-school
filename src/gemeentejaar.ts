@@ -15,8 +15,8 @@ import {
   adressenTekst,
   heeftJaar,
   kmTekst,
-  rang,
   standTekst,
+  watTekst,
   type Jaarkeuze,
 } from './lib/leerjaren'
 
@@ -67,7 +67,7 @@ function toonBuren(keuze: Jaarkeuze): number {
   const over = rijen.filter((r) => !r.li.hidden).length
   const geen = document.querySelector<HTMLElement>('[data-geen-buren]')
   if (geen) geen.hidden = over > 0
-  for (const wat of alle('[data-wat]')) wat.textContent = keuze === 0 ? 'school' : `${rang(keuze)} jaar`
+  for (const wat of alle('[data-wat]')) wat.textContent = watTekst(keuze)
   return over
 }
 

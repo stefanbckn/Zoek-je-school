@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { jaarUitNaam, leerjarenAanbod, leerjarenTekst, standTekst } from './leerjaren'
+import { jaarUitNaam, leerjarenAanbod, leerjarenTekst, standTekst, volledigeTekst } from './leerjaren'
 
 const rij = (naam: string, onderwijsvorm: string | null = null) => ({ naam, onderwijsvorm })
 const tekst = (...rijen: ReturnType<typeof rij>[]) => leerjarenTekst(leerjarenAanbod(rijen))
@@ -48,7 +48,13 @@ describe('leerjarenTekst', () => {
     expect(tekst(JAAR.j5, JAAR.j6, ZEVENDE, OKAN).extra).toEqual([
       'Ook een 7de jaar en een onthaaljaar voor anderstalige nieuwkomers',
     ])
-    expect(tekst(HBO).hoofd).toBe('Enkel verpleegkunde na het middelbaar')
+    expect(tekst(HBO).hoofd).toBe('Enkel hoger beroepsonderwijs na het middelbaar')
+  })
+})
+
+describe('volledigeTekst', () => {
+  it('verzwijgt niet dat er geen 1B is', () => {
+    expect(volledigeTekst(leerjarenAanbod([JAAR.a1, JAAR.a2]))).toBe('1ste en 2de jaar. Enkel 1A, geen 1B')
   })
 })
 

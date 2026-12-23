@@ -26,13 +26,13 @@ import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import { LOS_VANAF_ZOOM, clusterIcon } from './lib/clusterbol'
-import { heeftJaar, type Jaarkeuze } from './lib/leerjaren'
+import { heeftJaar, rang, type Jaarkeuze } from './lib/leerjaren'
 
 interface KaartSchool {
   naam: string
   net: string
   jaren: number[]
-  /** De jaren in woorden, bv. "1ste tot 6de jaar". */
+  /** De jaren in woorden, bv. "1ste en 2de jaar. Enkel 1A, geen 1B". */
   tekst: string
   href: string
 }
@@ -95,6 +95,8 @@ function start(): void {
   })
   // De spelden volgen de jaarkeuze (gemeentejaar.ts). Het beeld blijft staan: een kaart die bij
   // elke klik verspringt, laat je niet zien wat er wegvalt.
+  const speldtekst = document.querySelector('[data-speldtekst]')
+  const uitleg = speldtekst?.textContent ?? ''
   const toon = (keuze: Jaarkeuze) => {
     groep.clearLayers()
     for (const a of adressen) {
@@ -105,6 +107,12 @@ function start(): void {
           popup({ ...a, scholen }),
         ),
       )
+    }
+    if (speldtekst) {
+      speldtekst.textContent =
+        groep.getLayers().length > 0
+          ? uitleg
+          : `Geen spelden: op geen van deze adressen kan je een ${rang(keuze)} jaar volgen.`
     }
   }
   toon(0)
