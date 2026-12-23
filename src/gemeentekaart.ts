@@ -112,7 +112,7 @@ function start(): void {
       speldtekst.textContent =
         groep.getLayers().length > 0
           ? uitleg
-          : `Geen spelden: op geen van deze adressen kan je een ${rang(keuze)} jaar volgen.`
+          : `Geen spelden op de kaart voor een ${rang(keuze)} jaar.`
     }
   }
   toon(0)
