@@ -15,7 +15,7 @@ Volg deze stappen in volgorde. Jij bent de regisseur; de agents doen het werk.
 4. **Bouwen.** Start de agent `bouwer`. Onthoud zijn agent-ID.
 5. **Controles.** Draai zelf `npm run build`, `npx oxlint --deny-warnings` en `npm test`. Raakt de diff `src/index.css`, draai dan ook `node scripts/kleurcheck.mjs`. Neem het woord van de bouwer niet over. Is iets rood, hervat dan de bouwer met de foutmelding. Na 2 mislukte pogingen: STOP.
 6. **Diff.** Controleer dat alles gecommit is en schrijf `git diff origin/main...HEAD` naar `.bouw/diff.patch`.
-7. **Reviews.** Start `regelwachter` altijd en `ouder` enkel bij zichtbare wijzigingen, tegelijk. Draai `/code-review`, en `/security-review` in de gevallen die de skill `release` noemt. Wacht op alles.
+7. **Reviews.** Draai de punten 1 tot en met 4 van "Vóór de PR" in de skill `release`; daar staat ook wanneer welke agent of review nodig is. Wacht op alles.
 8. **STOP.** Toon één lijst, ernstigste eerst, dubbels samengevoegd. Vraag per punt: oplossen, issue maken of laten.
 9. **Herstel.** Hervat dezelfde `bouwer` met enkel de gekozen punten. Herhaal stap 5 en 6, en stap 7 enkel met de reviewers die iets vonden. Maximaal 2 rondes; daarna beslist de gebruiker.
 10. **STOP.** Vat samen wat er klaarstaat, wat niet nagekeken is en wat de gebruiker zelf op een telefoon moet bekijken. Vraag akkoord voor de push. Daarna neemt de skill `release` het over.

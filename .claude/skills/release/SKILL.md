@@ -141,10 +141,10 @@ Na `npm run build`, `npm run lint` en `npm test`, en vóór je om akkoord voor d
    deploy preview (Actions → "Rooktest live site" → Run workflow → `url`). Een mislukking daar
    opent bewust geen issue; ze hoort in de PR.
 
-De agents lezen `.bouw/spec.md` en `.bouw/diff.patch`. Schrijf die eerst, ook buiten `/bouw`, en
-overschrijf wat er van een vorige keer staat: de spec in maximaal één scherm, en de diff met
-`git diff origin/main...HEAD` nadat alles gecommit is. Start ze tegelijk. Loopt het werk via
-`/bouw`, dan zitten de punten 1 tot 4 daar al in en hoeven ze niet nog eens.
+De agents lezen `.bouw/spec.md` en `.bouw/diff.patch`. Start ze tegelijk. Via `/bouw` zijn de
+punten 1 tot en met 4 en die twee bestanden al geregeld. Buiten `/bouw` schrijf je de bestanden
+eerst zelf, over die van een vorige keer heen: de spec in maximaal één scherm, en de diff met
+`git diff origin/main...HEAD` nadat alles gecommit is.
 
 De bevindingen gaan naar de gebruiker. Niets automatisch "fixen": de gebruiker beslist wat ermee
 gebeurt. **Is een controle niet gedraaid, zeg dat dan vóór je akkoord voor de push vraagt.** Bij
