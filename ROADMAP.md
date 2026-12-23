@@ -98,7 +98,8 @@ in de tabel geen punt meer dat "echt" bij de site hoort: alles wat overblijft is
 | 3 | Infodagen | Infomomenten en opendeurdagen per school | *Nice to have.* **Geen bron.** In 0.2.0 al geschrapt en sindsdien niets veranderd: de volledige catalogus van het onderwijsportaal is nagekeken en geen enkel product bevat ze. onderwijskiezer.be heeft ze wel maar valt juridisch af, en hun API (OKAPI) bevat ze niet (bevestigd door de beheerder, oktober 2026). **Volgende stap: maart/april 2027** opnieuw contact opnemen over de nieuwe Onderwijskiezer-API, die tegen september 2027 komt. Dan ook de CLB per school meevragen. Zie [docs/onderzoek/databronnen.md](./docs/onderzoek/databronnen.md). Tot dan valt er niets te bouwen |
 | 4 | Praktisch | Fietsvriendelijkheid route, fietsenstalling, fietsbus, afstand tot halte, warme maaltijden, opvang | Afstand tot halte: **bron gevonden** (`/haltes/indebuurt/{lat,lng}` bij De Lijn, zie [docs/onderzoek/openbaar-vervoer.md](./docs/onderzoek/openbaar-vervoer.md)). Rest nog te onderzoeken |
 | 5 | Code in het Engels | Namen, comments, bestandsnamen en de sleutels in de JSON-data in het Engels; wat een bezoeker ziet blijft Nederlands | *Voorkeur van de gebruiker, geen functionaliteit.* **Klaar om te bouwen.** Een bezoeker merkt er niets van. Plan en afbakening: zie [Code in het Engels](#code-in-het-engels-besproken-15122026) hieronder |
-| 6 | Richtingen in en rond je gemeente | Op elke gemeentepagina per studiedomein welke richtingen er zijn, met het aantal adressen in de gemeente en het aantal in de gemeente of binnen 10 km | *Nice to have.* **Klaar om te bouwen**, de data is er. Eerst Mechelen en één kleine gemeente als voorbeeld. Zie [Richtingen in en rond je gemeente](#richtingen-in-en-rond-je-gemeente-besproken-22122026) hieronder |
+| 6 | Jaren per school op de gemeentepagina | Bij elke school in gewone woorden welke jaren ze op dat adres aanbiedt, zoals "1ste en 2de jaar" of "vanaf het 3de jaar" | *Nice to have.* **Klaar om te bouwen**, de data is er. Zie [Jaren per school op de gemeentepagina](#jaren-per-school-op-de-gemeentepagina-besproken-23122026) hieronder |
+| 7 | Richtingen in en rond je gemeente | Op elke gemeentepagina per studiedomein welke richtingen er zijn, met het aantal adressen in de gemeente en het aantal in de gemeente of binnen 10 km | *Nice to have.* **Klaar om te bouwen**, de data is er. Eerst Mechelen en één kleine gemeente als voorbeeld. Zie [Richtingen in en rond je gemeente](#richtingen-in-en-rond-je-gemeente-besproken-22122026) hieronder |
 
 **Geparkeerd: aanmelden** (18/12/2026, beslist door de gebruiker). Tonen of en waar je per
 school moet aanmelden. De reden: dat is informatie voor ná de keuze, terwijl de site over de
@@ -270,6 +271,30 @@ sessies.
 
 **Wat het kost buiten het werk:** `git blame` wordt voor bijna elke regel onbruikbaar. Zet de
 grote hernoemcommits daarom in een `.git-blame-ignore-revs`, dan slaat GitHub ze over.
+
+## Jaren per school op de gemeentepagina (besproken 23/12/2026)
+
+Een gemeentepagina somt de scholen per adres op, maar zegt niet welke jaren je er kan volgen. Wie
+een school zoekt voor het eerste jaar, kan dus denken dat elke school in de lijst in aanmerking
+komt. In Kapelle-op-den-Bos staan KOBOS Secundair I, II en III onder elkaar, en II heeft geen
+eerste graad.
+
+**Aanleiding.** De ouder-agent las op 23/12/2026 de pagina's van Mechelen en Kapelle-op-den-Bos en
+noemde dit als het ene ding om te veranderen. Dat is een gesimuleerde lezer, geen echte ouder.
+
+**Geteld op de dataset van 24/11/2026**, per school en adres, enkel met studieaanbod: 529 van de
+1471 vermeldingen hebben geen eerste graad. In Mechelen zijn dat er 10 van de 25.
+
+**Aandachtspunten:**
+
+- **Per school én adres, niet per school.** Sint-Romboutscollege heeft in de Veemarkt de eerste en
+  tweede graad, en in de Frederik de Merodestraat enkel de derde.
+- **Dubbele regels.** `regelsPerAdres` voegt scholen met dezelfde naam en hetzelfde net op één
+  adres samen. Hun jaren moeten dan ook samengevoegd worden.
+- **Buiten de drie graden.** Sommige vermeldingen hebben enkel hoger beroepsonderwijs, zoals één
+  van de twee van GO! Busleyden Atheneum Botaniek. Daar moet de tekst ook kloppen.
+- **Nog na te kijken:** of een school met een graad altijd alle leerjaren ervan inricht. Zo niet,
+  dan belooft "1ste en 2de jaar" te veel.
 
 ## Richtingen in en rond je gemeente (besproken 22/12/2026)
 
