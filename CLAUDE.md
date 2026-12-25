@@ -17,7 +17,8 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   geteld met Simple Analytics: zonder cookies, zonder IP-adressen, met respect voor Do Not Track.
   Dat is de enige meting op de site, en de voorwaarde blijft dat er niets bijkomt dat een
   bezoeker herkenbaar maakt. Verder bewaart de site niets, behalve de themakeuze in
-  `localStorage`. Het script staat in `index.html` en heeft bewust géén `data-collect-dnt`; de
+  `localStorage`. Het script komt uit `vite.config.ts`, op een **vaste versie met een
+  controlecode** (`scripts/meetscript.ts`), en heeft bewust géén `data-collect-dnt`; de
   bijbehorende CSP-regels staan in `netlify.toml`. **Ruim dit niet op** als een schending van een
   privacyregel: het is een genomen beslissing (commit `0849547`), en het Over-paneel vertelt ze
   aan de bezoeker.
@@ -63,7 +64,7 @@ te bestaan: **zeg dat expliciet en stel een alternatief voor.** Verzin geen verv
 npm run dev          # dev-server, poort via process.env.PORT, standaard 5173
 npm run build        # tsc -b && vite build — moet slagen na elke afgeronde stap
 npm run lint         # oxlint
-npm test             # vitest; draait ook in CI bij elke push en PR
+npm test             # vitest, daarna node --test voor schoolschrift/; ook in CI bij elke push en PR
 npm run rooktest     # Playwright tegen de LIVE site; Simple Analytics wordt in de test geblokkeerd
                      # ROOKTEST_URL=<deploy preview> om een preview te testen
 npm run fetch-data   # data verversen; vraagt een API-key, hoort NIET bij elke build

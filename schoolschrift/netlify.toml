@@ -1,0 +1,23 @@
+# De Netlify-site van Schoolschrift, apart van die van Zoek je school. In Netlify staat de package
+# directory op `schoolschrift` en blijft de base directory leeg. Netlify zoekt de configuratie eerst in
+# de package directory, en paden zijn vanaf de base directory: de hoofdmap van de repo (Netlify-docs,
+# "Monorepos", nagelezen 25/12/2026).
+[build]
+  # Een map met gewone bestanden: er is geen buildstap.
+  command = ""
+  publish = "schoolschrift"
+
+  # Enkel publiceren als er in deze map iets veranderde. Zelfde opbouw en zelfde valkuil met de cache als
+  # in de netlify.toml van de hoofdmap: exit 0 = niet bouwen, exit 1 = wel bouwen.
+  ignore = "if [ -z \"$CACHED_COMMIT_REF\" ] || [ \"$CACHED_COMMIT_REF\" = \"$COMMIT_REF\" ]; then exit 1; fi; git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- schoolschrift ':(exclude)*.md'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Wat de pagina mag laden, staat in index.html. Dit deel kan enkel in een header: niemand
+    # mag de pagina in een frame zetten en er zo een klik op uitlokken.
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "geolocation=(), camera=(), microphone=(), interest-cohort=()"

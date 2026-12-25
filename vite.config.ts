@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { haalFietsroute, parsePunt } from './shared/ors.js'
 import { alleSteden } from './scripts/gemeenten-afgeleid.ts'
 import { voet } from './scripts/gemeentepagina-html.ts'
+import { MEETSCRIPT_CODE, MEETSCRIPT_URL } from './scripts/meetscript.ts'
 import { gemeenteRef, paginakop, type KopIngang } from './scripts/paginakop.ts'
 import { UITVOERMAP } from './scripts/steden.ts'
 import { statischeHomepage } from './scripts/statische-homepage.ts'
@@ -73,7 +74,8 @@ function gedeeldeScripts(): Plugin {
         // met dat attribuut worden bezoekers die Do Not Track aan hebben staan alsnog geteld.
         // Standaard slaat Simple Analytics die over, en dat respecteert het signaal dat mensen
         // bewust aanzetten. Vereist de CSP-regels naar *.simpleanalyticscdn.com in netlify.toml;
-        // zonder die regels wordt het script stil geblokkeerd.
+        // zonder die regels wordt het script stil geblokkeerd. Vastgezet op één versie met een
+        // controlecode: zie scripts/meetscript.ts.
         // data-ignore-metrics="querykeys": sinds v12 stuurt het script standaard de namen van
         // de queryparameters mee (bij ons lat, q, richting, gemeenten ...). Dat dient om betaald
         // van organisch verkeer te onderscheiden; wij voeren geen advertenties en hebben er dus
@@ -83,7 +85,9 @@ function gedeeldeScripts(): Plugin {
           tag: 'script',
           attrs: {
             async: true,
-            src: 'https://scripts.simpleanalyticscdn.com/latest.js',
+            src: MEETSCRIPT_URL,
+            integrity: MEETSCRIPT_CODE,
+            crossorigin: 'anonymous',
             'data-ignore-metrics': 'querykeys',
           },
           injectTo: 'body',
