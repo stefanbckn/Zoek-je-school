@@ -26,6 +26,8 @@
  * Volgorde:    verplaats de regels. De volgorde hier is de volgorde op de pagina.
  */
 
+/* Ook een categorie kan een `hulp` hebben: korte uitleg bovenaan bij het invullen. */
+
 /* Kind en ouders kiezen elk apart. Het id 'valt-af' gebruikt js/model.js om een school te verbergen. */
 const KEUZES = [
   { id: 'blijft', label: 'Blijft over' },
@@ -37,6 +39,7 @@ export const CATEGORIEEN = [
   {
     id: 'keuze',
     naam: 'Blijft deze school over?',
+    hulp: 'Nog niet op bezoek geweest? Sla dit dan nog even over. Dit is enkel voor jullie zelf: je schrijft je kind hiermee niet in.',
     criteria: [
       { id: 'keuze-kind', label: 'Keuze van het kind', type: 'keuze', knoppen: true, opties: KEUZES },
       { id: 'reden-kind', label: 'Reden van het kind', type: 'tekst', lang: true },

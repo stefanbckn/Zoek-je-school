@@ -394,9 +394,14 @@ export function maakInvullen(houder, ctx) {
       meld(plaats >= 0 ? `${wie} is verwijderd` : `${wie} was al verwijderd`);
     };
 
-    const { adres, velden: overgenomen } = m.herkomstVan(school());
+    const bron = el('p', { class: 'hint' });
+    tellers.push(() => {
+      const { adres, velden: overgenomen } = m.herkomstVan(school());
+      bron.hidden = !adres;
+      bron.textContent = adres && `Overgenomen van Zoek je school. Het studieaanbod is dat van alle scholen op dit adres: ${adres}.${Object.hasOwn(overgenomen, 'leerlingen') ? ' Het aantal leerlingen telt alle adressen van de school samen.' : ''}`;
+    });
     return blok('gegevens', 'Gegevens van de school', null,
-      adres && el('p', { class: 'hint' }, `Overgenomen van Zoek je school. Het studieaanbod is dat van alle scholen op dit adres: ${adres}.${Object.hasOwn(overgenomen, 'leerlingen') ? ' Het aantal leerlingen telt alle adressen van de school samen.' : ''}`),
+      bron,
       schoolveld('naam', 'Naam van de school'),
       schoolveld('gemeente', 'Gemeente'),
       schoolveld('website', 'Website', { inputmode: 'url', autocapitalize: 'off', spellcheck: 'false' }),
@@ -522,11 +527,14 @@ export function maakInvullen(houder, ctx) {
       tellers.push(() => { teller.textContent = telTekst(m.telIngevuld(ctx.staat(), school(), c.id)); });
       const eigenVelden = c.criteria.map(maakVeld);
       velden.push(...eigenVelden);
-      return blok(c.id, c.naam, teller, eigenVelden.map((v) => v.node));
+      return blok(c.id, c.naam, teller, c.hulp && el('p', { class: 'hint' }, c.hulp), eigenVelden.map((v) => v.node));
     });
     const beheer = tekenBeheer();
     werkTellersBij();
-    houder.replaceChildren(kiezer, el('div', { class: 'formulier' }, titel, gegevens, categorieen, beheer));
+    const start = m.isNetOvergenomen(ctx.staat()) && el('div', { class: 'melding-start', id: 'start' },
+      el('p', {}, el('strong', {}, 'Je scholen staan klaar.'), ' Tik op een onderwerp om te noteren wat je hoort op de infodag. Kies pas na je bezoek of een school overblijft.'),
+      el('p', {}, 'Bij "Vergelijken" zie je alles naast elkaar. Daar druk je ook een blad af om mee te nemen naar de infodag.'));
+    houder.replaceChildren(kiezer, el('div', { class: 'formulier' }, start || '', titel, gegevens, categorieen, beheer));
   }
 
   /* Na een wijziging in een ander tabblad: laat het veld waarin iemand bezig is met rust. */

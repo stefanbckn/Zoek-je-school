@@ -239,6 +239,8 @@ textarea { resize: vertical; }
 .stand { display: block; margin-top: .25rem; font-size: .9rem; font-weight: 600; }
 .school-knop[data-valt-af] .school-naam { color: var(--tekst-zacht); text-decoration: line-through; }
 .herkomst { margin: .35rem 0 0; font-size: .8rem; }
+.melding-start { margin-bottom: 1.25rem; padding: .9rem 1.1rem; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--vlak-zacht); }
+.melding-start p + p { margin-top: .4rem; }
 .kaartvoet { display: block; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--lijn); font-size: .8rem; font-weight: 600; color: var(--accent); }
 .school-naam { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; font-weight: 600; line-height: 1.25; }
 

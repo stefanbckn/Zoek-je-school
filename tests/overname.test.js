@@ -125,3 +125,21 @@ test('een school valt pas af als kind en ouders dat allebei kiezen', () => {
   s = m.zetWaarde(s, id, 'keuze-ouders', 'twijfel');
   assert.equal(m.valtAf(s, s.scholen[0]), false);
 });
+
+test('een andere naam of gemeente haalt het overgenomen adres weg, een spatie niet', () => {
+  const s = neemOver(m.legeStaat(), lees(school())).staat;
+  const { id, naam } = s.scholen[0];
+  assert.equal(m.schoolPlaats(s.scholen[0]), 'Dorpstraat 1, Testdorp');
+  assert.equal(m.schoolPlaats(m.wijzigSchool(s, id, 'naam', `${naam} `).scholen[0]), 'Dorpstraat 1, Testdorp');
+  assert.equal(m.schoolPlaats(m.wijzigSchool(s, id, 'gemeente', 'Elders').scholen[0]), 'Elders');
+  const na = m.wijzigSchool(s, id, 'naam', 'Andere school').scholen[0];
+  assert.equal(m.schoolPlaats(na), 'Testdorp');
+  assert.notEqual(m.herkomstTekst(na, 'leerlingen'), null);
+});
+
+test('de uitleg na het overnemen verdwijnt zodra het gezin iets invult', () => {
+  assert.equal(m.isNetOvergenomen(m.legeStaat()), false);
+  const s = neemOver(m.legeStaat(), lees(school())).staat;
+  assert.equal(m.isNetOvergenomen(s), true);
+  assert.equal(m.isNetOvergenomen(m.zetWaarde(s, s.scholen[0].id, 'gsm', 'In de kluis')), false);
+});

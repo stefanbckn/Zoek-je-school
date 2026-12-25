@@ -249,13 +249,23 @@ function keuzeVanScholen({ scholen, vrij }) {
   return { node: el('ul', { class: 'overname' }, regels.map((r) => r.node)), gekozen: () => regels.filter((r) => r.invoer.checked).map((r) => r.school) };
 }
 
+let laatsteLink = 0;
+
 async function verwerkLink() {
   if (!isOvername(location.hash)) return;
+  const nummer = ++laatsteLink;
   const gelezen = leesOvername(location.hash);
   // Meteen uit de adresbalk: zo neem je bij herladen of delen niet per ongeluk hetzelfde mee.
   history.replaceState(null, '', location.pathname + location.search);
   if (eigen) wisselVoorbeeld(false);
-  if (vind('venster').open) vind('venster').close('');
+  const venster = vind('venster');
+  if (venster.open) {
+    // Het close-event komt pas later. Zonder te wachten zou het volgende venster het opvangen als "nee".
+    const dicht = new Promise((klaar) => { venster.addEventListener('close', klaar, { once: true }); });
+    venster.close('');
+    await dicht;
+    if (nummer !== laatsteLink) return; // intussen kwam er nog een link
+  }
   if (!gelezen.ok) {
     await vraag({ titel: 'We konden de scholen niet overnemen', inhoud: [gelezen.fout, 'Er is niets veranderd aan je gegevens.'], ja: 'Sluiten' });
     return;
@@ -276,7 +286,7 @@ async function verwerkLink() {
     inhoud: [
       keuze.node,
       ...(nieuw > plan.vrij ? [plan.vrij === 0 ? 'Er is geen plaats meer voor een nieuwe school.' : `Er is nog plaats voor ${plan.vrij === 1 ? '1 nieuwe school' : `${plan.vrij} nieuwe scholen`}.`] : []),
-      'De naam, de gemeente, de website, het studieaanbod en soms het aantal leerlingen zijn dan al ingevuld. Wat jullie zelf schreven, blijft staan.',
+      'De naam, de gemeente, de website, het studieaanbod en soms het aantal leerlingen zijn dan al ingevuld. Staan er meerdere scholen op een adres, dan is het studieaanbod dat van allemaal samen. Wat jullie zelf schreven, blijft staan.',
       'Alles wordt enkel in deze browser bewaard. Wie dezelfde computer en browser gebruikt, kan het lezen. Onderaan de pagina kun je alles wissen.',
     ],
     ja: 'Zet in mijn schrift',

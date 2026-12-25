@@ -92,7 +92,12 @@ export function verplaatsSchool(staat, id, stap) {
 
 const metSchool = (staat, id, fn) => ({ ...staat, scholen: staat.scholen.map((s) => (s.id === id ? fn(s) : s)) });
 
-export const wijzigSchool = (staat, id, veld, waarde) => metSchool(staat, id, (s) => ({ ...s, [veld]: waarde }));
+/* Een andere naam of gemeente kan een andere school zijn. Dan klopt het overgenomen adres misschien niet meer. */
+export const wijzigSchool = (staat, id, veld, waarde) => metSchool(staat, id, (s) => {
+  const nieuw = { ...s, [veld]: waarde };
+  const anders = ['naam', 'gemeente'].includes(veld) && normaliseer(s[veld]) !== normaliseer(waarde);
+  return anders && s.herkomst ? { ...nieuw, herkomst: { ...herkomstVan(s), adres: '' } } : nieuw;
+});
 
 /* ---------- Antwoorden ---------- */
 
@@ -271,6 +276,7 @@ export function alleCategorieen(staat) {
   const lijst = CATEGORIEEN.map((c) => ({
     id: c.id,
     naam: c.naam,
+    hulp: c.hulp,
     criteria: [...c.criteria, ...staat.eigenCriteria.filter((e) => e.categorie === c.id)],
   }));
   const wezen = staat.eigenCriteria.filter((e) => !CATEGORIEEN.some((c) => c.id === e.categorie));
@@ -295,6 +301,10 @@ export function telIngevuld(staat, school, categorieId) {
 }
 
 /* ---------- Doorselecteren ---------- */
+
+/* Overgenomen scholen waar het gezin nog niets bij schreef: dan leggen we uit wat de volgende stap is. */
+export const isNetOvergenomen = (staat) => staat.scholen.some((s) => s.herkomst)
+  && staat.scholen.every((s) => Object.keys(s.waarden).every((id) => Object.hasOwn(herkomstVan(s).velden, id)));
 
 /* Wat kind en ouders over een school kozen, zonder wat verborgen is: [{ wie, id, label }]. */
 export function keuzes(staat, school) {
