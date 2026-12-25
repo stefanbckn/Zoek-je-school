@@ -245,8 +245,11 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
               geteld. Je zoekopdracht en je thema-keuze blijven in je eigen browser.
             </p>
             <p className="mt-2 text-zacht">
-              Wat je invult onder "Jullie keuze" in de vergelijking, verlaat je browser niet en
-              wordt ook daar niet bewaard: het is weg zodra je de pagina sluit of herlaadt.
+              Klik je in de vergelijking op "Verder in Schoolschrift", dan gaan de openbare gegevens
+              van die scholen mee in de link, in een deel dat je browser niet naar een server stuurt.
+              Je adres en de afstanden gaan niet mee. Schoolschrift is een aparte pagina, zonder
+              bezoekersteller. Wat je daar invult, blijft in je eigen browser bewaard tot je het
+              wist. Wij krijgen het nooit te zien, maar wie dezelfde computer en browser gebruikt wel.
             </p>
           </section>
 

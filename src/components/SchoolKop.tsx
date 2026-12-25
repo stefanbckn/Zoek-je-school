@@ -3,12 +3,12 @@ import { huisnummerLabel } from '../lib/adres'
 import { NET_CHIP, NET_STYLES } from '../lib/net'
 
 /**
- * De kop van één kolom in de vergelijker, in "Gegevens" en in "Jullie keuze" dezelfde.
+ * De kop van één kolom in de vergelijker.
  *
  * **De schoolnaam staat voorop, het adres eronder.** Een ouder denkt in "Sint-Rombouts", niet in
  * "Frederik de Merodestraat 18". De vergelijking blijft wel per adres: `naam` komt uit
  * `schoolLabel` in `lib/vergelijking.ts`, dat enkel namen toont die letterlijk in de dataset
- * staan, of de school die de ouder in het beslisblad koos.
+ * staan, of de school die de ouder in de vergelijker koos.
  */
 export function SchoolKop({ campus, naam }: { campus: CampusMetAfstand; naam: string }) {
   const netten = [...new Set(campus.scholen.map((s) => s.net))]

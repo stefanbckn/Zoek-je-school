@@ -187,11 +187,11 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
               aan tafel kan leggen.
             </p>
             <p className="mt-2 text-zacht">
-              Onder "Jullie keuze" staan vragen om mee te nemen naar de infodag. Noteer per school
-              wat jullie opviel, zeg hoe zwaar elk onderwerp weegt en welke school jullie het beste
-              vinden: daaruit volgt jullie eigen volgorde. De site oordeelt zelf niet over
-              scholen, ze telt enkel jullie antwoorden op. Niets wordt bewaard, dus druk het af
-              als je het wil houden.
+              Met "Verder in Schoolschrift" neem je die adressen mee naar een eigen schrift. Daar
+              noteer je per school wat jullie opviel, en kiezen ouder en kind elk apart of een school
+              overblijft, twijfel is of afvalt. Er komt geen score uit: jullie beslissen. Je kan er
+              ook een blad afdrukken om mee te nemen naar de infodag. Alles blijft bewaard in je
+              eigen browser, tot je het wist.
             </p>
             <p className="mt-2 text-zacht">
               Je selectie zit niet in de link die je deelt. Wil je iemand hetzelfde laten zien,

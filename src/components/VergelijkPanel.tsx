@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
 import type { CampusMetAfstand, DatasetMeta, Richting } from '../types'
 import {
   campusAanbod,
@@ -16,10 +15,9 @@ import { huisnummerLabel } from '../lib/adres'
 import { datumLabel, KENMERKEN, percentageLabel } from '../lib/leerlingenkenmerken'
 import { KenmerkBalkje } from './KenmerkBalkje'
 import { useDialoogFocus } from '../lib/useDialoogFocus'
-import type { Beslisblad as BeslisbladStand } from '../lib/beslisblad'
-import { Beslisblad } from './Beslisblad'
 import { Beeldmerk } from './Beeldmerk'
 import { Driehoek } from './Driehoek'
+import { NaarSchoolschrift } from './NaarSchoolschrift'
 import { SchoolKop } from './SchoolKop'
 
 /** Eén rij van de vergelijking: het label plus één cel per adres, in dezelfde volgorde. */
@@ -39,17 +37,8 @@ interface VergelijkPanelProps {
   kenmerkenMeta: DatasetMeta['leerlingenkenmerken']
   /** Codes van de zevende leerjaren, zodat die achteraan de derde graad komen. */
   zevendeCodes: Set<string>
-  /** Het beslisblad leeft in App, zodat het sluiten van dit venster het niet wist. */
-  blad: BeslisbladStand
-  onBladChange: Dispatch<SetStateAction<BeslisbladStand>>
   onClose: () => void
 }
-
-/**
- * Twee weergaven in hetzelfde venster: de gegevens uit de dataset, en het beslisblad dat de
- * bezoeker zelf invult. Afdrukken drukt af wat er openstaat.
- */
-type Weergave = 'gegevens' | 'keuze'
 
 /**
  * Twee tot vier adressen naast elkaar in één tabel.
@@ -71,12 +60,12 @@ export function VergelijkPanel({
   schooljaarAanbod,
   kenmerkenMeta,
   zevendeCodes,
-  blad,
-  onBladChange,
   onClose,
 }: VergelijkPanelProps) {
   const open = campussen.length > 0
-  const [weergave, setWeergave] = useState<Weergave>('gegevens')
+  // Welke school de ouder bedoelt op een adres met meerdere scholen. Overleeft het sluiten van
+  // het venster, want dit onderdeel blijft bestaan; het herladen van de pagina niet.
+  const [schoolnamen, setSchoolnamen] = useState<Record<string, string>>({})
   const vensterRef = useDialoogFocus<HTMLDivElement>(open)
 
   // Zelfde afspraak als in DetailPanel: een modaal venster hoort met Escape te sluiten.
@@ -117,7 +106,7 @@ export function VergelijkPanel({
   const graden = sorteerGraden(
     aanbodPerCampus.flatMap((aanbod) => aanbod.map((r) => r.graad ?? 'Overige')),
   )
-  const naamVan = (campus: CampusMetAfstand) => schoolLabel(campus, blad.schoolnaam[campus.id])
+  const naamVan = (campus: CampusMetAfstand) => schoolLabel(campus, schoolnamen[campus.id])
 
   /** De twee scholen naast elkaar op een telefoon. Standaard de eerste twee. */
   const geldigPaar =
@@ -392,70 +381,67 @@ export function VergelijkPanel({
         aria-labelledby="vergelijk-titel"
       >
         {/* Op een telefoon is het venster lang. De sluitknop scrolt daarom mee, net als op de
-            schoolfiche. `-top-4` om dezelfde reden: de overlay heeft p-4. Bij "Gegevens" hangen
-            de namen van de twee kolommen eronder: welke kolom welke school is, moet je kunnen
+            schoolfiche. `-top-4` om dezelfde reden: de overlay heeft p-4. De namen van de twee kolommen hangen eronder: welke kolom welke school is, moet je kunnen
             zien zonder terug te scrollen. */}
         <div className="sticky -top-4 z-30 rounded-t-xl bg-kaart sm:hidden print:hidden">
           <div className="flex items-center justify-between border-b border-rand py-1 pr-1 pl-4">
             <span className="text-sm text-zacht">Vergelijken</span>
             <SluitKnop onClose={onClose} />
           </div>
-          {weergave === 'gegevens' && (
-            <div className="border-b-2 border-inkt px-4 py-2.5">
-              <div className="grid grid-cols-2 gap-3">
-                {([0, 1] as const).map((kant) => {
-                  const campus = paar[kant]
-                  return kiesbaar ? (
-                    // De naam staat zichtbaar in de kop, de keuzelijst ligt er onzichtbaar
-                    // over: een `<select>` toont maar één regel, en een schoolnaam heeft er
-                    // vaak twee nodig. De focusrand komt dan op het vak zelf.
-                    <label
-                      key={kant}
-                      className="relative block min-h-11 rounded-lg border border-rand px-2.5 py-1.5 has-[select:focus-visible]:outline-[3px] has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[var(--c-signaal)] has-[select:focus-visible]:outline-solid"
-                    >
-                      <span aria-hidden="true" className="block min-w-0">
-                        <span className="line-clamp-3 text-[0.8125rem] leading-snug font-bold text-inkt hyphens-auto [overflow-wrap:anywhere]">
-                          {naamVan(campus)}
-                        </span>
-                        <span className="flex items-center justify-between gap-1 text-xs text-zacht">
-                          <span className="truncate">
-                            {campus.straat} {huisnummerLabel(campus.huisnummer)}
-                          </span>
-                          <Driehoek className="size-3 rotate-90 text-zacht" />
-                        </span>
-                      </span>
-                      <select
-                        value={campus.id}
-                        onChange={(e) => kiesKolom(kant, e.target.value)}
-                        aria-label={kant === 0 ? 'School in de linkse kolom' : 'School in de rechtse kolom'}
-                        className="absolute inset-0 size-full cursor-pointer opacity-0"
-                      >
-                        {campussen.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {naamVan(c)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : (
-                    <div key={kant} className="min-w-0">
+          <div className="border-b-2 border-inkt px-4 py-2.5">
+            <div className="grid grid-cols-2 gap-3">
+              {([0, 1] as const).map((kant) => {
+                const campus = paar[kant]
+                return kiesbaar ? (
+                  // De naam staat zichtbaar in de kop, de keuzelijst ligt er onzichtbaar
+                  // over: een `<select>` toont maar één regel, en een schoolnaam heeft er
+                  // vaak twee nodig. De focusrand komt dan op het vak zelf.
+                  <label
+                    key={kant}
+                    className="relative block min-h-11 rounded-lg border border-rand px-2.5 py-1.5 has-[select:focus-visible]:outline-[3px] has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[var(--c-signaal)] has-[select:focus-visible]:outline-solid"
+                  >
+                    <span aria-hidden="true" className="block min-w-0">
                       <span className="line-clamp-3 text-[0.8125rem] leading-snug font-bold text-inkt hyphens-auto [overflow-wrap:anywhere]">
                         {naamVan(campus)}
                       </span>
-                      <span className="block truncate text-xs text-zacht">
-                        {campus.straat} {huisnummerLabel(campus.huisnummer)}
+                      <span className="flex items-center justify-between gap-1 text-xs text-zacht">
+                        <span className="truncate">
+                          {campus.straat} {huisnummerLabel(campus.huisnummer)}
+                        </span>
+                        <Driehoek className="size-3 rotate-90 text-zacht" />
                       </span>
-                    </div>
-                  )
-                })}
-              </div>
-              {kiesbaar && (
-                <p className="mt-1.5 text-xs text-zacht">
-                  Twee van de {campussen.length} scholen. Tik een naam om te wisselen.
-                </p>
-              )}
+                    </span>
+                    <select
+                      value={campus.id}
+                      onChange={(e) => kiesKolom(kant, e.target.value)}
+                      aria-label={kant === 0 ? 'School in de linkse kolom' : 'School in de rechtse kolom'}
+                      className="absolute inset-0 size-full cursor-pointer opacity-0"
+                    >
+                      {campussen.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {naamVan(c)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <div key={kant} className="min-w-0">
+                    <span className="line-clamp-3 text-[0.8125rem] leading-snug font-bold text-inkt hyphens-auto [overflow-wrap:anywhere]">
+                      {naamVan(campus)}
+                    </span>
+                    <span className="block truncate text-xs text-zacht">
+                      {campus.straat} {huisnummerLabel(campus.huisnummer)}
+                    </span>
+                  </div>
+                )
+              })}
             </div>
-          )}
+            {kiesbaar && (
+              <p className="mt-1.5 text-xs text-zacht">
+                Twee van de {campussen.length} scholen. Tik een naam om te wisselen.
+              </p>
+            )}
+          </div>
         </div>
         <div className="px-4 pt-4 sm:px-8 sm:pt-7 print:p-0">
           {/* Enkel op papier: wie het blad later op tafel vindt, ziet waar het vandaan komt en
@@ -477,9 +463,8 @@ export function VergelijkPanel({
                 {campussen.length} scholen naast elkaar
               </h2>
               <p className="mt-1 text-sm text-zacht">
-                {weergave === 'gegevens'
-                  ? 'Wat de dataset over elke school zegt. Het aanbod is per adres samengevoegd over alle scholen die er staan.'
-                  : 'Jullie keuze, ingevuld door jullie zelf.'}
+                Wat de dataset over elke school zegt. Het aanbod is per adres samengevoegd over alle
+                scholen die er staan.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2 print:hidden">
@@ -495,211 +480,191 @@ export function VergelijkPanel({
               </div>
             </div>
           </div>
-          {/* Schakelaar tussen de gegevens en het beslisblad. Knoppen met aria-pressed en geen
-              tabbladen met pijltjesnavigatie: het zijn er twee, en Tab volstaat dan. */}
-          <div
-            role="group"
-            aria-label="Weergave"
-            className="mt-4 flex overflow-hidden rounded-lg border border-rand sm:inline-flex print:hidden"
-          >
-            {(
-              [
-                ['gegevens', 'Gegevens'],
-                ['keuze', 'Jullie keuze'],
-              ] as const
-            ).map(([waarde, label]) => (
-              <button
-                key={waarde}
-                type="button"
-                aria-pressed={weergave === waarde}
-                onClick={() => setWeergave(waarde)}
-                className="min-h-11 flex-1 px-4 text-sm font-medium text-inkt hover:bg-hover aria-pressed:bg-inkt aria-pressed:text-kaart sm:min-h-0 sm:flex-none sm:py-1.5"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <NaarSchoolschrift
+            campussen={campussen}
+            namen={schoolnamen}
+            onKiesNaam={(id, naam) => setSchoolnamen((stand) => ({ ...stand, [id]: naam }))}
+            bron={{
+              schooljaarAanbod,
+              schooljaarTelling: kenmerkenMeta?.schooljaar ?? null,
+              zevendeCodes,
+            }}
+          />
         </div>
 
-        {weergave === 'keuze' ? (
-          <Beslisblad campussen={campussen} blad={blad} onChange={onBladChange} />
-        ) : (
-          <>
-            {/* Vanaf sm en op papier de tabel: naast elkaar kijken is waarvoor deze functie
-                bestaat. De kop met de schoolnamen blijft vanaf lg bovenaan staan terwijl je
-                scrolt; daaronder kan dat niet, want daar scrolt de tabel zijwaarts, en een
-                zijwaarts scrollend vak neemt ook de verticale `sticky` over. */}
-            <div className="relative mt-5 hidden overflow-x-auto sm:block lg:overflow-visible print:block print:overflow-visible">
-              <table className="w-full border-collapse text-sm">
-                <caption className="sr-only">
-                  Vergelijking van {campussen.length} scholen op studieaanbod,
-                  leerlingenkenmerken en contact
-                </caption>
-                <thead>
-                  <tr>
-                    <th
-                      scope="col"
-                      className="sticky left-0 z-20 w-32 min-w-32 bg-kaart p-3 pl-8 align-bottom shadow-[inset_0_-2px_0_var(--c-inkt)] lg:-top-4 lg:w-48 lg:min-w-48 print:static print:pl-1"
-                    >
-                      <span className="sr-only">Onderwerp</span>
-                    </th>
-                    {campussen.map((campus) => (
-                      <th
-                        key={campus.id}
-                        scope="col"
-                        className="min-w-48 border-l border-rand bg-kaart p-3 px-4 text-left align-bottom shadow-[inset_0_-2px_0_var(--c-inkt)] lg:sticky lg:-top-4 lg:z-10 print:static"
-                      >
-                        <SchoolKop campus={campus} naam={naamVan(campus)} />
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                {blokken.map((blok) => (
-                  <tbody key={blok.titel}>
-                    <tr>
-                      <th
-                        scope="colgroup"
-                        colSpan={campussen.length + 1}
-                        className="border-b border-rand px-8 pt-6 pb-2 text-left print:px-1 print:pt-3"
-                      >
-                        <span className="text-base font-semibold text-inkt">{blok.titel}</span>
-                        {blok.bijschrift && (
-                          <span className="ml-2 text-[0.8125rem] font-normal text-zacht">
-                            {blok.bijschrift}
-                          </span>
-                        )}
-                      </th>
-                    </tr>
-                    {blok.rijen.map((rij) => (
-                      <Rij key={rij.kop} kop={rij.kop} uitleg={rij.uitleg} className={rij.className}>
-                        {campussen.map((campus, i) => (
-                          <Cel key={campus.id}>{rij.cellen[i]}</Cel>
-                        ))}
-                      </Rij>
-                    ))}
-                    {/* Eén rij per graad, over alle adressen heen dezelfde — ook als één adres
-                        die graad niet aanbiedt. Dat streepje ís de vergelijking: zo zie je in
-                        één blik dat de ene school geen derde graad heeft. Dichtgeklapt staat
-                        het aantal er, open de richtingen; op papier altijd de richtingen. */}
-                    {blok.metGraden &&
-                      graden.map((graad) => {
-                        const open = graadIsOpen(graad)
-                        return (
-                          <tr key={graad} className="border-b border-rand align-top">
-                            <th
-                              scope="row"
-                              className="sticky left-0 z-10 bg-kaart p-0 text-left font-normal print:static"
-                            >
-                              <button
-                                type="button"
-                                aria-expanded={open}
-                                onClick={() => wisselGraad(graad)}
-                                className="flex min-h-11 w-full items-start gap-1.5 py-3 pr-3 pl-8 text-left text-sm font-semibold text-inkt hover:bg-hover print:min-h-0 print:pl-1"
-                              >
-                                <Driehoek className={`mt-0.5 print:hidden ${open ? 'rotate-90' : ''}`} />
-                                {graad}
-                              </button>
-                            </th>
-                            {campussen.map((campus, i) => (
-                              <Cel key={campus.id}>
-                                <span className={open ? 'sr-only print:not-sr-only' : ''}>
-                                  {aantalLabel(i, graad)}
-                                </span>
-                                <div className={open ? '' : 'hidden print:block'}>
-                                  {graadLijst(i, graad)}
-                                </div>
-                              </Cel>
-                            ))}
-                          </tr>
-                        )
-                      })}
-                  </tbody>
-                ))}
-              </table>
-            </div>
-
-            {/* Op een telefoon twee scholen naast elkaar, in twee echte kolommen met de naam erboven.
-                Drie of vier kolommen passen niet op 343 px. Eerdere pogingen zetten de scholen
-                onder elkaar, eerst met de volle naam voor elke waarde en daarna met een letter
-                per school; allebei lieten ze je namen onthouden en liepen de gegevens door
-                elkaar. Twee kolommen vragen een tik om de derde school erbij te halen, maar elke
-                waarde staat onder zijn eigen school. */}
-            <div className="mt-2 sm:hidden print:hidden">
-              {blokken.map((blok) => (
-                <section key={blok.titel} aria-labelledby={`blok-${blok.titel}`} className="mt-6">
-                  <h3
-                    id={`blok-${blok.titel}`}
-                    className="px-4 text-lg leading-tight font-bold text-inkt"
+        {/* Vanaf sm en op papier de tabel: naast elkaar kijken is waarvoor deze functie
+            bestaat. De kop met de schoolnamen blijft vanaf lg bovenaan staan terwijl je
+            scrolt; daaronder kan dat niet, want daar scrolt de tabel zijwaarts, en een
+            zijwaarts scrollend vak neemt ook de verticale `sticky` over. */}
+        <div className="relative mt-5 hidden overflow-x-auto sm:block lg:overflow-visible print:block print:overflow-visible">
+          <table className="w-full border-collapse text-sm">
+            <caption className="sr-only">
+              Vergelijking van {campussen.length} scholen op studieaanbod,
+              leerlingenkenmerken en contact
+            </caption>
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  className="sticky left-0 z-20 w-32 min-w-32 bg-kaart p-3 pl-8 align-bottom shadow-[inset_0_-2px_0_var(--c-inkt)] lg:-top-4 lg:w-48 lg:min-w-48 print:static print:pl-1"
+                >
+                  <span className="sr-only">Onderwerp</span>
+                </th>
+                {campussen.map((campus) => (
+                  <th
+                    key={campus.id}
+                    scope="col"
+                    className="min-w-48 border-l border-rand bg-kaart p-3 px-4 text-left align-bottom shadow-[inset_0_-2px_0_var(--c-inkt)] lg:sticky lg:-top-4 lg:z-10 print:static"
                   >
-                    {blok.titel}
+                    <SchoolKop campus={campus} naam={naamVan(campus)} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {blokken.map((blok) => (
+              <tbody key={blok.titel}>
+                <tr>
+                  <th
+                    scope="colgroup"
+                    colSpan={campussen.length + 1}
+                    className="border-b border-rand px-8 pt-6 pb-2 text-left print:px-1 print:pt-3"
+                  >
+                    <span className="text-base font-semibold text-inkt">{blok.titel}</span>
                     {blok.bijschrift && (
-                      <span className="mt-0.5 block text-[0.8125rem] font-normal text-zacht">
+                      <span className="ml-2 text-[0.8125rem] font-normal text-zacht">
                         {blok.bijschrift}
                       </span>
                     )}
-                  </h3>
-                  {blok.rijen.map((rij) => (
-                    <div
-                      key={rij.kop}
-                      className={`mx-4 border-b border-rand py-3 ${rij.className ?? ''}`}
-                    >
-                      <p className="text-[0.8125rem] text-zacht">
-                        {rij.kop}
-                        {rij.uitleg && `, ${rij.uitleg}`}
-                      </p>
-                      <TweeKolommen paar={paar} naamVan={naamVan}>
-                        {(campus) => rij.cellen[campussen.indexOf(campus)]}
-                      </TweeKolommen>
-                    </div>
-                  ))}
-                  {blok.metGraden &&
-                    graden.map((graad) => {
-                      const open = graadIsOpen(graad)
-                      return (
-                        <div key={graad} className="mx-4 border-b border-rand pb-3">
+                  </th>
+                </tr>
+                {blok.rijen.map((rij) => (
+                  <Rij key={rij.kop} kop={rij.kop} uitleg={rij.uitleg} className={rij.className}>
+                    {campussen.map((campus, i) => (
+                      <Cel key={campus.id}>{rij.cellen[i]}</Cel>
+                    ))}
+                  </Rij>
+                ))}
+                {/* Eén rij per graad, over alle adressen heen dezelfde — ook als één adres
+                    die graad niet aanbiedt. Dat streepje ís de vergelijking: zo zie je in
+                    één blik dat de ene school geen derde graad heeft. Dichtgeklapt staat
+                    het aantal er, open de richtingen; op papier altijd de richtingen. */}
+                {blok.metGraden &&
+                  graden.map((graad) => {
+                    const open = graadIsOpen(graad)
+                    return (
+                      <tr key={graad} className="border-b border-rand align-top">
+                        <th
+                          scope="row"
+                          className="sticky left-0 z-10 bg-kaart p-0 text-left font-normal print:static"
+                        >
                           <button
                             type="button"
                             aria-expanded={open}
                             onClick={() => wisselGraad(graad)}
-                            className="flex min-h-11 w-full items-center gap-2 text-left text-sm font-semibold text-inkt"
+                            className="flex min-h-11 w-full items-start gap-1.5 py-3 pr-3 pl-8 text-left text-sm font-semibold text-inkt hover:bg-hover print:min-h-0 print:pl-1"
                           >
-                            <Driehoek className={open ? 'rotate-90' : ''} />
+                            <Driehoek className={`mt-0.5 print:hidden ${open ? 'rotate-90' : ''}`} />
                             {graad}
                           </button>
-                          <TweeKolommen paar={paar} naamVan={naamVan}>
-                            {(campus) => {
-                              const i = campussen.indexOf(campus)
-                              return open
-                                ? (graadLijst(i, graad) ?? <span className="text-zacht">—</span>)
-                                : aantalLabel(i, graad)
-                            }}
-                          </TweeKolommen>
-                        </div>
-                      )
-                    })}
-                </section>
-              ))}
-            </div>
+                        </th>
+                        {campussen.map((campus, i) => (
+                          <Cel key={campus.id}>
+                            <span className={open ? 'sr-only print:not-sr-only' : ''}>
+                              {aantalLabel(i, graad)}
+                            </span>
+                            <div className={open ? '' : 'hidden print:block'}>
+                              {graadLijst(i, graad)}
+                            </div>
+                          </Cel>
+                        ))}
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            ))}
+          </table>
+        </div>
 
-            <div className="px-4 pt-4 pb-6 sm:px-8 sm:pb-8 print:p-0 print:pt-2">
-              <p className="text-xs text-zacht">
-                Richtingen zijn per graad samengevat: de brondata vermeldt elk leerjaar apart, hier
-                staat elke richting één keer. Afstanden zijn in vogelvlucht, geen reisafstand.
-                Controleer de officiële fiche voor het definitieve aanbod.
-              </p>
-              {kenmerkenMeta && (
-                <p className="mt-2 text-xs text-zacht">
-                  De vier leerlingenkenmerken komen uit de leerlingentelling van{' '}
-                  {datumLabel(kenmerkenMeta.teldatum)} (schooljaar {kenmerkenMeta.schooljaar}) voor
-                  de berekening van de werkingstoelagen, en gelden per school in plaats van per
-                  adres. Het zijn indicatieve achtergrondcijfers over de leerlingengroep: ze zeggen
-                  niets over de kwaliteit van het onderwijs. Een streepje betekent dat de school
-                  niet in die publicatie staat.
-                </p>
-              )}
-            </div>
-          </>
-        )}
+        {/* Op een telefoon twee scholen naast elkaar, in twee echte kolommen met de naam erboven.
+            Drie of vier kolommen passen niet op 343 px. Eerdere pogingen zetten de scholen
+            onder elkaar, eerst met de volle naam voor elke waarde en daarna met een letter
+            per school; allebei lieten ze je namen onthouden en liepen de gegevens door
+            elkaar. Twee kolommen vragen een tik om de derde school erbij te halen, maar elke
+            waarde staat onder zijn eigen school. */}
+        <div className="mt-2 sm:hidden print:hidden">
+          {blokken.map((blok) => (
+            <section key={blok.titel} aria-labelledby={`blok-${blok.titel}`} className="mt-6">
+              <h3
+                id={`blok-${blok.titel}`}
+                className="px-4 text-lg leading-tight font-bold text-inkt"
+              >
+                {blok.titel}
+                {blok.bijschrift && (
+                  <span className="mt-0.5 block text-[0.8125rem] font-normal text-zacht">
+                    {blok.bijschrift}
+                  </span>
+                )}
+              </h3>
+              {blok.rijen.map((rij) => (
+                <div
+                  key={rij.kop}
+                  className={`mx-4 border-b border-rand py-3 ${rij.className ?? ''}`}
+                >
+                  <p className="text-[0.8125rem] text-zacht">
+                    {rij.kop}
+                    {rij.uitleg && `, ${rij.uitleg}`}
+                  </p>
+                  <TweeKolommen paar={paar} naamVan={naamVan}>
+                    {(campus) => rij.cellen[campussen.indexOf(campus)]}
+                  </TweeKolommen>
+                </div>
+              ))}
+              {blok.metGraden &&
+                graden.map((graad) => {
+                  const open = graadIsOpen(graad)
+                  return (
+                    <div key={graad} className="mx-4 border-b border-rand pb-3">
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        onClick={() => wisselGraad(graad)}
+                        className="flex min-h-11 w-full items-center gap-2 text-left text-sm font-semibold text-inkt"
+                      >
+                        <Driehoek className={open ? 'rotate-90' : ''} />
+                        {graad}
+                      </button>
+                      <TweeKolommen paar={paar} naamVan={naamVan}>
+                        {(campus) => {
+                          const i = campussen.indexOf(campus)
+                          return open
+                            ? (graadLijst(i, graad) ?? <span className="text-zacht">—</span>)
+                            : aantalLabel(i, graad)
+                        }}
+                      </TweeKolommen>
+                    </div>
+                  )
+                })}
+            </section>
+          ))}
+        </div>
+
+        <div className="px-4 pt-4 pb-6 sm:px-8 sm:pb-8 print:p-0 print:pt-2">
+          <p className="text-xs text-zacht">
+            Richtingen zijn per graad samengevat: de brondata vermeldt elk leerjaar apart, hier
+            staat elke richting één keer. Afstanden zijn in vogelvlucht, geen reisafstand.
+            Controleer de officiële fiche voor het definitieve aanbod.
+          </p>
+          {kenmerkenMeta && (
+            <p className="mt-2 text-xs text-zacht">
+              De vier leerlingenkenmerken komen uit de leerlingentelling van{' '}
+              {datumLabel(kenmerkenMeta.teldatum)} (schooljaar {kenmerkenMeta.schooljaar}) voor
+              de berekening van de werkingstoelagen, en gelden per school in plaats van per
+              adres. Het zijn indicatieve achtergrondcijfers over de leerlingengroep: ze zeggen
+              niets over de kwaliteit van het onderwijs. Een streepje betekent dat de school
+              niet in die publicatie staat.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   )

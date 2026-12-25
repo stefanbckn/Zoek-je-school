@@ -21,18 +21,22 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   bijbehorende CSP-regels staan in `netlify.toml`. **Ruim dit niet op** als een schending van een
   privacyregel: het is een genomen beslissing (commit `0849547`), en het Over-paneel vertelt ze
   aan de bezoeker.
+- **Schoolschrift bewaart wel, op een eigen subdomein** (beslist door de gebruiker op 25/12/2026).
+  `schoolschrift.zoekjeschool.be` is een aparte site met een eigen repo. De notities van het gezin
+  staan daar in `localStorage`. **Zet het niet onder `zoekjeschool.be/...`**: dan kan elk script
+  van deze site, ook dat van Simple Analytics, technisch bij notities over een kind. Om dezelfde
+  reden komt er geen meting op Schoolschrift. In de link gaan enkel gegevens uit de dataset mee,
+  achter het `#`, dus nooit naar een server; zie `src/lib/schoolschrift.ts`.
 - **Geen backend.** De scholendata wordt build-time opgehaald en als statische JSON
   meegecommit. De enige live calls uit de browser zijn geolocatie, de reistijd met openbaar
   vervoer, onze eigen Netlify Function voor de fietsroute, en het telbericht van Simple
   Analytics.
 - **Geen ranglijsten, geen scores, geen kwaliteitsoordeel over scholen.** Cijfers over
   leerlingen zijn context met uitleg, nooit een rapport.
-  - **Een volgorde die de ouder zelf opstelt, is geen ranglijst van de site** (beslist door de
-    gebruiker op 18/09/2026, bij 2.6.0). Het beslisblad "Jullie keuze" in de vergelijking mag
-    dus punten optellen, zolang aan vier voorwaarden voldaan is: de onderwerpen zijn voor elke
-    school dezelfde vragen zonder één gegeven over een school, gewicht en keuze komen van de
-    ouder, niets wordt bewaard, en de uitkomst vloeit nooit terug naar de lijst, de kaart of
-    een link. **Ruim het niet op** als een overtreding; zie `src/lib/beslisblad.ts`.
+  - **Kiezen doet het gezin in Schoolschrift, zonder punten** (beslist door de gebruiker op
+    25/12/2026, bij 3.0.0). Het beslisblad "Jullie keuze", dat wel punten optelde, is toen
+    weggehaald. Kind en ouders kiezen er elk apart "blijft over", "twijfel" of "valt af". Bouw
+    geen score, volgorde of winnaar terug, hier niet en daar niet.
 - **Geen advertenties en geen betaalmuur.** Een donatieknop kan; commercieel worden kost ons de
   toegang tot Transitous. Eén bewuste uitzondering: de **Simple Analytics-badge** in de footer.
   Die is de prijs voor hun gratis plan (zonder badge sluiten ze het dashboard af) en is dus geen

@@ -74,6 +74,7 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](./CHANGELOG.md) — niet
 | **2.21.0** | Waar zitten de andere jaren | In de fiche: een blok met de jaren die op dit adres ontbreken en de adressen waar dezelfde school ze wel inricht, in beide richtingen (middenschool en bovenbouw), op 230 adressen · een regel onder elke richting van de tweede graad zonder jaar 5 en 6 in haar studiedomein op dit adres · met de schoolnaam erbij als er meerdere scholen op het adres staan · enkel dezelfde school, nooit "nergens", geen "logische vervolgrichting" |
 | **2.22.0** | Eigen 404-pagina | Nederlandse pagina met kopbalk, footer en één knop naar de startpagina op elk adres dat niet bestaat · bewust geen link naar `/gemeente/` in de tekst: ouders zoeken liefst vanaf hun adres |
 | **2.23.0** | Gemeentepagina herwerkt | De pagina vertrekt van "Voor welk jaar zoek je?" · bij elke school een balkje van 1 tot 6 met de jaren in woorden, en of het 1ste jaar enkel 1A of 1B is · scholen, kaart, districten en buurgemeenten volgen de keuze · de studiedomeinen en wat ontbreekt in één lijst |
+| **3.0.0** | Schoolschrift | Van de vergelijker naar een eigen schrift op `schoolschrift.zoekjeschool.be`, met de gekozen scholen al ingevuld · kind en ouders kiezen elk apart of een school overblijft · vervangt "Jullie keuze" uit 2.6.0 |
 
 ## Nog te doen
 

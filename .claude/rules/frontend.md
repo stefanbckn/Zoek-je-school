@@ -125,49 +125,33 @@ dan hetzelfde.**
   Vanaf sm is het een tabel met een vastgezette onderwerpkolom. **Niet terug naar scholen
   onder elkaar:** met de volle naam voor elke waarde en daarna met een letter per school
   liepen de gegevens door elkaar en moest je namen onthouden (afgewezen door de gebruiker bij
-  2.20.0). Enkel bij "Gegevens"; het beslisblad heeft zijn eigen opbouw.
+  2.20.0).
   De rijen staan één keer als gegevens (`TabelRij`) en worden twee keer getekend, zodat de
   twee weergaven niet uit elkaar lopen.
-- **De kolomkop is de schoolnaam** (`SchoolKop`, via `schoolLabel`), niet het adres, en is
-  dezelfde in "Gegevens" en "Jullie keuze". Vanaf lg blijft hij bovenaan staan; daaronder kan
+- **De kolomkop is de schoolnaam** (`SchoolKop`, via `schoolLabel`), niet het adres. Vanaf lg blijft hij bovenaan staan; daaronder kan
   dat niet, want daar scrolt de tabel zijwaarts.
 - **Een graad is één rij voor alle scholen** en klapt voor allemaal tegelijk open. Dicht staat
   het aantal, open de richtingen, op papier altijd de richtingen. Een streepje betekent dat
   het adres die graad niet heeft; dat ís de vergelijking.
 - **Exporteren gebeurt als afdruk**, niet als link of CSV. Zo gekozen door de gebruiker.
 
-## Het beslisblad "Jullie keuze"
+## Verder in Schoolschrift
 
-Tweede weergave in `VergelijkPanel`, naast de gegevens. Waarom het geen ranglijst is, staat
-in CLAUDE.md; de rekenregels in `src/lib/beslisblad.ts`, de vorm in `Beslisblad.tsx`.
+`NaarSchoolschrift.tsx` in `VergelijkPanel`, en `src/lib/schoolschrift.ts` voor de link. Verving in
+3.0.0 het beslisblad "Jullie keuze"; waarom, staat in CLAUDE.md.
 
-- **De stand leeft in `App.tsx`, niet in het venster.** Zo overleeft ze het sluiten en
-  opnieuw openen. Niet in `localStorage`: dat is een beslissing van de gebruiker, mede omdat
-  notities over een kind op een gedeelde computer blijven staan.
-- **Niet bewaren, wel waarschuwen.** `beforeunload` bij herladen of sluiten met iets ingevuld,
-  en `window.confirm` bij een adres weghalen (balk én lijst lopen via `haalUitVergelijking`),
-  bij "Wissen" in de balk en bij "Alles wissen" in het blad. Een gewicht alleen telt niet als
-  invoer. Een adres dat eruit gaat, neemt zijn notities en keuzes mee (`zonderCampus`).
-- **Enkel een beste en een tweede kiezen**, de rest krijgt 1 punt. Bij twee adressen volstaat
-  één klik en is het andere de tweede.
-- **"Telt niet mee" klapt het onderwerp in.** Elf onderwerpen maal drie adressen was op een
-  telefoon te lang (open 822 px per onderwerp, ingeklapt 188 px). De gewichtknoppen blijven
-  staan om het terug open te klappen. Op papier valt een ingeklapt onderwerp weg, behalve als
-  er notities in staan: die worden dan als gewone lijst afgedrukt.
-- **Balkjes via `KenmerkBalkje`**: neutraal grijs, geen kleur per adres.
+- **Enkel gegevens uit de dataset in de link**, nooit de zoeklocatie of de afstand. Een test bewaakt
+  de lijst van velden.
+- **De vorm van de link is een afspraak met een ander project.** `js/overname.js` in Schoolschrift
+  leest ze. In elk project bewaakt een test dezelfde voorbeeldlink: valt die om, pas dan de twee aan.
 - **Kiezen per adres, tonen als school.** `schoolLabel` in `lib/vergelijking.ts` toont enkel
   namen die letterlijk in de dataset staan. Op een adres met meerdere namen zonder gedeelde
-  naam (398 van de 1075) vraagt het blad bovenaan "Welke school bedoelen jullie?". **Knip
-  geen gemeenschappelijk begin af**: doorgemeten gaf dat naast "Moretus" ook "De", "GO!" en
+  naam (398 van de 1075) vraagt het venster "Welke school bedoelen jullie?" voor je verder kan.
+  **Knip geen gemeenschappelijk begin af**: doorgemeten gaf dat naast "Moretus" ook "De", "GO!" en
   "Vrije".
-- **Eén gelinieerd blad, geen kaartjes.** Links het onderwerp, daarnaast één kolom per school
-  (vanaf lg en op papier); de volgorde staat onder de kolom van elke school. Op een telefoon
-  staan de scholen per onderwerp onder elkaar, en de volgorde in de volgorde van hun plaats.
-- **Op papier geen `<textarea>`.** Die snijdt lange tekst af. Het veld is `print:hidden` en
-  ernaast staat de notitie als gewone tekst, of stippellijnen om op te schrijven als ze leeg
-  is. De print-CSS zet de lettergroottes van `.beslisblad-blok` apart: de rem-groottes van
-  Tailwind krimpen niet mee met de 8.5pt van het venster, en dan stond de vraag groter dan de
-  titel.
+- **Het studieaanbod gaat per adres mee**, zoals in de vergelijker. Het aantal leerlingen enkel bij
+  één school op het adres, want dat cijfer is per school.
+- Lokaal de hele weg testen: `VITE_SCHOOLSCHRIFT_URL=http://127.0.0.1:8137/ npm run dev`.
 
 ## Print
 

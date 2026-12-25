@@ -9,6 +9,24 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 3.0.0 — 25 december 2026
+
+**Van vergelijken naar kiezen: neem je scholen mee naar Schoolschrift.** Dat is een eigen schrift
+waarin je per school noteert wat je hoort op de infodag. Het vervangt "Jullie keuze".
+
+- **Klik in de vergelijking op "Verder in Schoolschrift".** De naam, de gemeente, de website en het
+  studieaanbod van je scholen staan er dan al in, met het schooljaar erbij. Je kiest zelf welke je
+  overneemt, en wat je al schreef blijft staan.
+- **Kind en ouders kiezen elk apart** of een school overblijft, twijfel is of afvalt, met een reden.
+- **Je notities blijven bewaard**, enkel in je eigen browser. Bij "Jullie keuze" waren ze weg zodra
+  je de pagina sloot. Gebruiken anderen dezelfde computer en browser, dan kunnen ze meelezen. Je kan
+  altijd alles wissen.
+- **Je drukt er ook een blad af** om mee te nemen naar de infodag.
+
+"Jullie keuze" is weg, en dus ook de volgorde die het uit jullie gewichten berekende. Schoolschrift
+geeft geen score. Een onthaaljaar voor anderstalige nieuwkomers en hoger beroepsonderwijs gaan niet
+mee. Je schrift staat op één toestel; naar een ander toestel gaat het met een kopie als bestand.
+
 ## 2.23.1 — 23 december 2026
 
 Een onderhoudsversie. Op de site zelf verandert niets.
