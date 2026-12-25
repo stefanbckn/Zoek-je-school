@@ -60,3 +60,12 @@ Er is niets te installeren. De tests kijken ook het contrast van de kleuren in `
 De opgeslagen gegevens hebben een versienummer. Verander je de vorm, verhoog dan `VERSIE` in
 `js/model.js` en voeg in `js/opslag.js` een stap toe aan `MIGRATIES` die de vorige versie omzet.
 Gegevens die de pagina niet begrijpt, overschrijft ze nooit uit zichzelf.
+
+## Licentie
+
+De code staat onder de GNU Affero General Public License v3.0 of later, zie [LICENSE](./LICENSE).
+© 2026 Stefan Bocken. Wie de pagina voor anderen online zet, moet de broncode aanbieden. Daarom staat
+er onderaan een link naar deze repo. Haal die niet weg.
+
+Het lettertype Plus Jakarta Sans heeft een eigen licentie, de SIL Open Font License 1.1, zie
+[fonts/OFL.txt](./fonts/OFL.txt).
