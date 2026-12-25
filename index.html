@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Schrijf op wat je hoort over secundaire scholen en leg je antwoorden naast elkaar.">
+  <title>Schoolschrift: vergelijk secundaire scholen</title>
+  <link rel="stylesheet" href="css/stijl.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="naar-inhoud" href="#inhoud">Ga naar de inhoud</a>
+
+  <header class="kop">
+    <h1>Schoolschrift</h1>
+    <p>Schrijf op wat je hoort op opendeurdagen en infoavonden, en leg tot 4 secundaire scholen naast elkaar.</p>
+  </header>
+
+  <div id="opslagmelding" class="opslagmelding" role="alert"></div>
+
+  <main id="inhoud" tabindex="-1">
+    <p id="laadmelding">De pagina wordt geladen. Blijft deze tekst staan? Dan staat JavaScript uit, of je opende het bestand rechtstreeks. Schoolschrift werkt enkel via een webserver.</p>
+    <section id="invullen" aria-label="Invullen" hidden></section>
+  </main>
+
+  <section id="bewaren" class="bewaren" aria-labelledby="bewaren-titel" hidden>
+    <h2 id="bewaren-titel">Bewaren en delen</h2>
+    <p>Alles wat je invult, wordt vanzelf bewaard, maar enkel in deze browser op dit toestel. Wie dezelfde computer en browser gebruikt, kan het lezen.</p>
+  </section>
+
+  <div id="melding" class="onzichtbaar" role="status"></div>
+  <dialog id="venster" aria-labelledby="venster-titel"></dialog>
+</body>
+</html>
