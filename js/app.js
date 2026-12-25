@@ -104,7 +104,7 @@ async function beginOpnieuw() {
 const ctx = { staat: () => staat, scherm: () => scherm, zetScherm, wijzig, teken, toonWeergave, concepten };
 const weergaven = {
   invullen: maakInvullen(vind('invullen'), ctx),
-  vergelijken: maakVergelijking(vind('vergelijken'), ctx),
+  vergelijken: maakVergelijking(vind('vergelijken'), vind('afdruk'), ctx),
 };
 
 function teken() {
@@ -211,6 +211,9 @@ vind('bestand').addEventListener('change', () => {
   vind('bestand').value = ''; // zo kun je hetzelfde bestand nog eens kiezen
 });
 vind('wis').addEventListener('click', wisAlles);
+
+// Ook wie via het menu van de browser afdrukt, krijgt de vergelijking met de laatste gegevens.
+window.addEventListener('beforeprint', () => weergaven.vergelijken.tekenAfdruk());
 
 /* ---------- Andere tabbladen ---------- */
 

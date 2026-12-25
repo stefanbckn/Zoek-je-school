@@ -74,7 +74,7 @@ function bouwTabel({ groepen, scholen, vorm, uitleg, wisselBelangrijk }) {
     el('caption', { class: 'onzichtbaar' }, `Vergelijking van ${namen}`), kop, lijven);
 }
 
-export function maakVergelijking(houder, ctx) {
+export function maakVergelijking(houder, afdruk, ctx) {
   // Dezelfde grens als in css/stijl.css.
   const smalScherm = window.matchMedia('(max-width: 699.98px)');
   let kader = null;
@@ -127,11 +127,31 @@ export function maakVergelijking(houder, ctx) {
         : weggelaten === 1 ? '1 rij met overal hetzelfde antwoord is verborgen.'
           : `${weggelaten} rijen met overal hetzelfde antwoord zijn verborgen.`);
     }
-    if (belangrijkBoven && ctx.staat().belangrijk.length === 0) delen.push('Je hebt nog niets als belangrijk aangeduid. Dat doe je met de knop "Belangrijk" in de tabel.');
+    if (belangrijkBoven && ctx.staat().belangrijk.length === 0) delen.push('Je hebt nog niets als belangrijk aangeduid.');
     return delen.join(' ');
   }
 
   const GEEN_RIJEN = 'Er zijn geen verschillen: bij alles wat je toont, hebben de scholen hetzelfde antwoord.';
+
+  /* De afdruk toont altijd alle scholen, met dezelfde schakelaars als op het scherm. */
+  function tekenAfdruk() {
+    const kop = el('h1', {}, 'Schoolschrift: vergelijking van secundaire scholen');
+    if (isLeeg()) {
+      afdruk.replaceChildren(kop, el('p', {}, 'Er is nog niets ingevuld om te vergelijken.'));
+      return;
+    }
+    const scholen = genummerd();
+    const resultaat = reken(scholen);
+    const dag = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    const stand = standTekst(resultaat);
+    afdruk.replaceChildren(
+      kop,
+      el('p', {}, `Afgedrukt op ${dag}.${stand && ` ${stand}`}`),
+      resultaat.groepen.length
+        ? bouwTabel({ groepen: resultaat.groepen, scholen, vorm: 'druk', uitleg: totaalUitleg() })
+        : el('p', {}, GEEN_RIJEN),
+    );
+  }
 
   function teken() {
     const scroll = kader && [kader.scrollLeft, kader.scrollTop];
@@ -152,7 +172,8 @@ export function maakVergelijking(houder, ctx) {
 
     const balk = el('div', { class: 'gereedschap' },
       schakelaar('enkel-verschillen', 'enkelVerschillen', 'Toon enkel verschillen'),
-      schakelaar('belangrijk-boven', 'belangrijkBoven', 'Zet wat belangrijk is bovenaan'));
+      schakelaar('belangrijk-boven', 'belangrijkBoven', 'Zet wat belangrijk is bovenaan'),
+      el('button', { type: 'button', id: 'afdrukken', class: 'knop', onclick: () => { tekenAfdruk(); window.print(); } }, 'Afdrukken'));
 
     const tabel = resultaat.groepen.length > 0 && bouwTabel({
       groepen: resultaat.groepen,
@@ -182,5 +203,5 @@ export function maakVergelijking(houder, ctx) {
 
   smalScherm.addEventListener('change', () => { if (ctx.scherm().weergave === 'vergelijken') ctx.teken(); });
 
-  return { teken };
+  return { teken, tekenAfdruk };
 }

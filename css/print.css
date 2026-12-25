@@ -1,0 +1,34 @@
+/* A4 liggend. Enkel #afdruk komt op papier, altijd zwart op wit, ook in het donkere thema. */
+@page { size: A4 landscape; margin: 12mm; }
+
+:root {
+  color-scheme: light;
+  --vlak: #fff;
+  --vlak-zacht: #eee;
+  --tekst: #000;
+  --tekst-zacht: #333;
+  --lijn: #888;
+  --rand: #000;
+}
+
+html, body { background: #fff; color: #000; }
+body { max-width: none; margin: 0; padding: 0; font-size: 9.5pt; line-height: 1.35; }
+body > :not(#afdruk) { display: none !important; }
+
+#afdruk h1 { font-size: 14pt; margin-bottom: 2mm; }
+#afdruk p { max-width: none; margin-bottom: 3mm; }
+
+/* De browser herhaalt de tabelkop op elke pagina. */
+.druk { border-collapse: collapse; }
+.druk thead { display: table-header-group; }
+.druk tr { break-inside: avoid; }
+.druk .categorie { break-after: avoid; }
+.druk .hoek { width: 20%; }
+.vergelijking.druk th, .vergelijking.druk td { padding: 1.5mm 2mm; border: .25mm solid var(--lijn); }
+.vergelijking.druk thead th { border-bottom: .6mm solid #000; }
+.vergelijking.druk thead th[data-kleur] { border-top: 1.5mm solid #000; }
+.vergelijking.druk .categorie th { font-size: 10.5pt; }
+.druk .hint, .druk .label, .druk .onvolledig, .druk .gemeente { font-size: 8pt; }
+.druk .label { padding: 0 1mm; color: #000; }
+/* Op papier is er plaats: korte namen niet afknippen. */
+.druk .school-naam, .druk .gemeente { display: block; overflow: visible; }

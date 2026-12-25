@@ -52,6 +52,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+@media screen { .enkel-print { display: none; } }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
