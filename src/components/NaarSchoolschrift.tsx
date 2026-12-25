@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { CampusMetAfstand } from '../types'
 import { nogTeKiezen, schriftLink, schriftScholen } from '../lib/schoolschrift'
+import { onthoudVergelijking } from '../lib/terugkeer'
 import type { SchriftBron } from '../lib/schoolschrift'
 import { campusLabel, schoolNamen, vraagtSchoolkeuze } from '../lib/vergelijking'
 
@@ -83,8 +84,7 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
         {open.length === 0 ? (
           <a
             href={schriftLink(schriftScholen(campussen, namen, bron))}
-            target="_blank"
-            rel="noreferrer"
+            onClick={() => onthoudVergelijking({ ids: campussen.map((c) => c.id), namen })}
             className={KNOP}
           >
             Verder in Schoolschrift
@@ -102,7 +102,7 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
           </button>
         )}
         <p className="min-w-0 flex-1 basis-60 text-xs text-zacht">
-          Opent in een nieuw tabblad. Dit is enkel voor jullie zelf: je schrijft je kind hiermee niet
+          Dit is enkel voor jullie zelf: je schrijft je kind hiermee niet
           in. Jullie notities staan enkel in deze browser, en die kan ze ook zelf wissen. Bewaar dus
           na elk bezoek een kopie.
         </p>

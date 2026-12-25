@@ -1,89 +1,101 @@
 <!doctype html>
-<html lang="nl-BE">
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://scripts.simpleanalyticscdn.com; connect-src https://queue.simpleanalyticscdn.com; style-src 'self'; img-src 'self' https://queue.simpleanalyticscdn.com; font-src 'self'; base-uri 'none'; form-action 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Schrijf op wat je hoort over secundaire scholen en leg je antwoorden naast elkaar.">
-  <title>Schoolschrift: vergelijk secundaire scholen</title>
-  <link rel="stylesheet" href="css/stijl.css">
-  <link rel="stylesheet" href="css/print.css" media="print">
-  <script type="module" src="js/app.js"></script>
-  <!-- Telt bezoeken. Vaste versie met controlecode, dezelfde als in scripts/meetscript.ts: een test houdt ze gelijk. -->
-  <script async src="https://scripts.simpleanalyticscdn.com/sri/v13.js" integrity="sha512-h0+xaRtVwpzKeKtd/hCt6CFvtkgeUfFxZwuulpwlBj+5T7SOWfhtI7lfVaEWPszf8/X2O9y5CYDPeUe+FEtIhw==" crossorigin="anonymous" data-ignore-metrics="querykeys"></script>
-</head>
-<body>
-  <a class="naar-inhoud" href="#inhoud">Ga naar de inhoud</a>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Zelfde iconenset als de zoeker; zie index.html voor waarom er twee PNG's naast staan. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0B5C6E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Schoolschrift: noteer en kies samen een school | Zoek je school</title>
+    <meta
+      name="description"
+      content="Schrijf op wat je hoort op opendeurdagen en infoavonden, leg tot 4 secundaire scholen naast elkaar en kies samen met je kind."
+    />
+    <link rel="canonical" href="https://zoekjeschool.be/schoolschrift/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://zoekjeschool.be/schoolschrift/" />
+    <meta property="og:site_name" content="Zoek je school" />
+    <meta property="og:locale" content="nl_BE" />
+    <meta property="og:title" content="Schoolschrift" />
+    <meta
+      property="og:description"
+      content="Schrijf op wat je hoort op opendeurdagen en infoavonden, leg tot 4 secundaire scholen naast elkaar en kies samen met je kind."
+    />
+    <meta property="og:image" content="https://zoekjeschool.be/og-image-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="zoekjeschool.be: welke scholen liggen bij jou in de buurt?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="css/stijl.css" />
+    <link rel="stylesheet" href="css/print.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <a class="naar-inhoud" href="#inhoud">Ga naar de inhoud</a>
+    <!-- De kopbalk en de footer komen uit scripts/paginakop.ts en scripts/gemeentepagina-html.ts,
+         net als op de andere pagina's. De build zet er ook het meetscript en een strengere CSP bij:
+         zie vite.config.ts. -->
+    <!--kop-->
+    <div class="schrift">
+      <nav class="text-sm text-zacht" aria-label="Kruimelpad">
+        <a href="/">Zoek je school</a>
+        <span aria-hidden="true"> &rsaquo; </span>
+        <span>Schoolschrift</span>
+      </nav>
 
-  <header class="kop">
-    <div class="merk">
-      <svg class="beeldmerk" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <path d="M25 21h14v-8.5a1.5 1.5 0 00-1.5-1.5h-11A1.5 1.5 0 0025 12.5z"/>
-        <rect x="7" y="21" width="50" height="4.6" rx="1.3"/>
-        <rect x="10" y="25.6" width="44" height="26.4" rx="1.4"/>
-        <circle class="klok" cx="32" cy="16.2" r="3.8"/>
-        <rect class="open" x="15" y="31" width="9" height="9" rx="1"/>
-        <rect class="open" x="40" y="31" width="9" height="9" rx="1"/>
-        <path class="open" d="M27 52v-9a5 5 0 0110 0v9z"/>
-      </svg>
-      <div>
-        <h1>school<span class="geel">schrift</span></h1>
-        <p>Schrijf op wat je hoort op opendeurdagen en infoavonden, en leg tot 4 secundaire scholen naast elkaar. Nog scholen zoeken? Dat kan op <a href="https://zoekjeschool.be/">Zoek je school</a>.</p>
+      <div class="schriftkop">
+        <div>
+          <h1>Schoolschrift</h1>
+          <p>Schrijf op wat je hoort op opendeurdagen en infoavonden, en leg tot 4 secundaire scholen naast elkaar.</p>
+        </div>
+        <button type="button" class="knop" id="toon-voorbeeld">Bekijk een voorbeeld</button>
       </div>
+
+      <div id="voorbeeldbalk" class="voorbeeldbalk" role="region" aria-label="Voorbeeld" hidden>
+        <p><strong>Dit is een voorbeeld met verzonnen scholen.</strong> Probeer gerust uit. Je eigen gegevens veranderen niet.</p>
+        <button type="button" class="knop" id="stop-voorbeeld">Terug naar mijn scholen</button>
+      </div>
+
+      <div id="opslagmelding" class="opslagmelding" role="alert"></div>
+
+      <nav id="weergaven" class="weergaven" aria-label="Weergave" hidden>
+        <button type="button" id="toon-invullen">Invullen</button>
+        <button type="button" id="toon-vergelijken">Vergelijken</button>
+      </nav>
+      <p class="hint plek">Alles blijft in deze browser. <a href="#bewaren">Kopie bewaren of alles wissen</a></p>
+
+      <main id="inhoud" tabindex="-1">
+        <p id="laadmelding">Even geduld. Blijft deze tekst staan? Herlaad dan de pagina of probeer een andere browser.</p>
+        <section id="invullen" aria-label="Invullen" hidden></section>
+        <section id="vergelijken" aria-label="Vergelijken" hidden></section>
+      </main>
+
+      <section id="bewaren" class="bewaren" aria-labelledby="bewaren-titel" hidden>
+        <h2 id="bewaren-titel">Bewaren en delen</h2>
+        <p>Alles wat je invult, wordt vanzelf bewaard, maar enkel in deze browser op dit toestel. Wie dezelfde computer en browser gebruikt, kan het lezen.</p>
+        <p>De browser kan je gegevens ook zelf wissen, bijvoorbeeld als je lang niet terugkomt. Safari, de browser van iPhone en iPad, kan dat al doen als je deze site een week niet opent terwijl je Safari wel gebruikt.</p>
+        <p>Bewaar daarom na elk schoolbezoek een kopie. Dat is een bestand bij je downloads. Daarmee kun je alles terugzetten, ook op een ander toestel.</p>
+        <div class="knoppen">
+          <button type="button" class="knop" id="exporteer">Bewaar een kopie</button>
+          <button type="button" class="knop" id="importeer">Zet een kopie terug</button>
+          <button type="button" class="knop" id="wis">Alles wissen</button>
+        </div>
+        <p id="bewaren-uit" class="hint" hidden>In het voorbeeld kun je geen kopie bewaren of terugzetten, en niets wissen.</p>
+        <input type="file" id="bestand" accept=".json,application/json" aria-label="Kies je kopie" hidden>
+        <p class="hint meting">We meten hoe vaak en hoelang Schoolschrift bezocht wordt, met Simple Analytics. Wat je invult en welke scholen je kiest, sturen we niet door. Simple Analytics gebruikt geen cookies en bewaart je IP-adres niet.</p>
+      </section>
+
+      <div id="melding" class="onzichtbaar" role="status"></div>
+      <dialog id="venster" aria-labelledby="venster-titel"></dialog>
     </div>
-    <button type="button" class="knop" id="toon-voorbeeld">Bekijk een voorbeeld</button>
-  </header>
 
-  <div id="voorbeeldbalk" class="voorbeeldbalk" role="region" aria-label="Voorbeeld" hidden>
-    <p><strong>Dit is een voorbeeld met verzonnen scholen.</strong> Probeer gerust uit. Je eigen gegevens veranderen niet.</p>
-    <button type="button" class="knop" id="stop-voorbeeld">Terug naar mijn scholen</button>
-  </div>
+<!--voet-->
 
-  <div id="opslagmelding" class="opslagmelding" role="alert"></div>
-
-  <nav id="weergaven" class="weergaven" aria-label="Weergave" hidden>
-    <button type="button" id="toon-invullen">Invullen</button>
-    <button type="button" id="toon-vergelijken">Vergelijken</button>
-  </nav>
-  <p class="hint plek">Alles blijft in deze browser. <a href="#bewaren">Kopie bewaren of alles wissen</a></p>
-
-  <main id="inhoud" tabindex="-1">
-    <p id="laadmelding">Even geduld. Blijft deze tekst staan? Herlaad dan de pagina of probeer een andere browser.</p>
-    <section id="invullen" aria-label="Invullen" hidden></section>
-    <section id="vergelijken" aria-label="Vergelijken" hidden></section>
-  </main>
-
-  <section id="bewaren" class="bewaren" aria-labelledby="bewaren-titel" hidden>
-    <h2 id="bewaren-titel">Bewaren en delen</h2>
-    <p>Alles wat je invult, wordt vanzelf bewaard, maar enkel in deze browser op dit toestel. Wie dezelfde computer en browser gebruikt, kan het lezen.</p>
-    <p>De browser kan je gegevens ook zelf wissen, bijvoorbeeld als je lang niet terugkomt. Safari, de browser van iPhone en iPad, kan dat al doen als je deze site een week niet opent terwijl je Safari wel gebruikt.</p>
-    <p>Bewaar daarom na elk schoolbezoek een kopie. Dat is een bestand bij je downloads. Daarmee kun je alles terugzetten, ook op een ander toestel.</p>
-    <div class="knoppen">
-      <button type="button" class="knop" id="exporteer">Bewaar een kopie</button>
-      <button type="button" class="knop" id="importeer">Zet een kopie terug</button>
-      <button type="button" class="knop" id="wis">Alles wissen</button>
-    </div>
-    <p id="bewaren-uit" class="hint" hidden>In het voorbeeld kun je geen kopie bewaren of terugzetten, en niets wissen.</p>
-    <input type="file" id="bestand" accept=".json,application/json" aria-label="Kies je kopie" hidden>
-  </section>
-
-  <footer class="voet">
-    <p>Schoolschrift hoort bij <a href="https://zoekjeschool.be/">Zoek je school</a>. De code is vrij te gebruiken onder de AGPL-3.0: <a href="https://github.com/stefanbckn/Zoek-je-school">bekijk de broncode</a>.</p>
-    <p>We meten hoe vaak en hoelang Schoolschrift bezocht wordt, met Simple Analytics. Wat je invult en welke scholen je kiest, sturen we niet door. Simple Analytics gebruikt geen cookies en bewaart je IP-adres niet.</p>
-    <a class="badge" href="https://www.simpleanalytics.com/?utm_source=schoolschrift.zoekjeschool.be&amp;utm_content=badge" target="_blank" rel="noopener noreferrer">
-      <picture>
-        <source srcset="img/simple-analytics-badge-donker.svg" media="(prefers-color-scheme: dark)">
-        <img src="img/simple-analytics-badge.svg" alt="Bezoekers geteld met Simple Analytics, privacyvriendelijk" width="151" height="36">
-      </picture>
-    </a>
-  </footer>
-
-  <!-- Enkel zichtbaar op papier: altijd alle scholen, ook als je op een gsm er maar twee ziet. -->
-  <div id="afdruk" class="enkel-print"></div>
-
-  <div id="melding" class="onzichtbaar" role="status"></div>
-  <dialog id="venster" aria-labelledby="venster-titel"></dialog>
-</body>
+    <!-- Enkel zichtbaar op papier: altijd alle scholen, ook als je op een gsm er maar twee ziet. -->
+    <div id="afdruk" class="schrift enkel-print"></div>
+  </body>
 </html>

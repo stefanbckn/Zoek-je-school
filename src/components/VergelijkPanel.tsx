@@ -17,6 +17,7 @@ import { KenmerkBalkje } from './KenmerkBalkje'
 import { useDialoogFocus } from '../lib/useDialoogFocus'
 import { Beeldmerk } from './Beeldmerk'
 import { Driehoek } from './Driehoek'
+import { leesTerugkeer } from '../lib/terugkeer'
 import { NaarSchoolschrift } from './NaarSchoolschrift'
 import { SchoolKop } from './SchoolKop'
 
@@ -65,7 +66,9 @@ export function VergelijkPanel({
   const open = campussen.length > 0
   // Welke school de ouder bedoelt op een adres met meerdere scholen. Overleeft het sluiten van
   // het venster, want dit onderdeel blijft bestaan; het herladen van de pagina niet.
-  const [schoolnamen, setSchoolnamen] = useState<Record<string, string>>({})
+  const [schoolnamen, setSchoolnamen] = useState<Record<string, string>>(
+    () => leesTerugkeer(window.history.state)?.namen ?? {},
+  )
   const vensterRef = useDialoogFocus<HTMLDivElement>(open)
 
   // Zelfde afspraak als in DetailPanel: een modaal venster hoort met Escape te sluiten.

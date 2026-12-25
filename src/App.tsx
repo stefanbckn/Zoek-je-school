@@ -26,6 +26,7 @@ import { richtingInKeuzes, voegKeuzesToe } from './lib/richtingkeuze'
 import { NET_OPTIONS } from './lib/net'
 import { PROVINCIE_OPTIONS } from './lib/provincie'
 import { useSearchState } from './lib/useSearchState'
+import { leesTerugkeer } from './lib/terugkeer'
 import { MAX_VERGELIJK, toggleVergelijking } from './lib/vergelijking'
 import { useVestigingen } from './lib/useVestigingen'
 import { bouwVervolgIndex } from './lib/vervolg'
@@ -54,10 +55,10 @@ function App() {
    * Bewust géén URL-state, in tegenstelling tot de filters. De querystring beschrijft wát er
    * gezocht wordt; een shortlist is een tussenstap in het kijken, net als hoe ver iemand
    * gescrold heeft. Wie de vergelijking wil bewaren, drukt ze af — dat is de gekozen
-   * exportvorm.
+   * exportvorm. Eén uitzondering: wie met de terugknop uit Schoolschrift komt, vindt ze terug.
    */
-  const [vergelijking, setVergelijking] = useState<string[]>([])
-  const [vergelijkOpen, setVergelijkOpen] = useState(false)
+  const [vergelijking, setVergelijking] = useState<string[]>(() => leesTerugkeer(window.history.state)?.ids ?? [])
+  const [vergelijkOpen, setVergelijkOpen] = useState(() => leesTerugkeer(window.history.state) !== null)
 
   function haalUitVergelijking(id: string) {
     setVergelijking((huidig) => huidig.filter((x) => x !== id))
@@ -427,12 +428,16 @@ function App() {
       <button type="button" onClick={() => update({ help: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Hoe werkt deze site?
       </button>
-      {/* Een link en geen knop, want dit is het enige item hier dat de pagina verlaat in
+      {/* Een link en geen knop, want dit item verlaat de pagina in
           plaats van een paneel te openen. Het pijltje maakt dat verschil zichtbaar vóór de
           klik. Bewust géén target="_blank": de browserknop terug brengt de bezoeker op zijn
           zoekopdracht terug, want die staat volledig in de querystring. */}
       <a href="/uitleg/" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Uitleg voor ouders <span aria-hidden="true">&#8599;</span>
+      </a>
+      {/* Wie later terugkomt, moet zijn notities vinden zonder eerst opnieuw te vergelijken. */}
+      <a href="/schoolschrift/" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+        Schoolschrift <span aria-hidden="true">&#8599;</span>
       </a>
       <button type="button" onClick={() => update({ over: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Over deze site
@@ -485,7 +490,8 @@ function App() {
                   Op een telefoon valt hij weg: daar staat de zoekbalk meteen onder de kop, en
                   die zegt met "Typ je gemeente of adres" hetzelfde in minder ruimte. Doorgemeten
                   dat hij de knoppen nergens naar een tweede rij duwt: op 1024 px stond de balk
-                  ook zonder deze regel al op twee rijen, en op 1280 blijft ze op één.
+                  ook zonder deze regel al op twee rijen. Vanaf 1280 houdt xl:flex-nowrap de knoppen
+                  op één rij en loopt deze regel er desnoods over twee.
 
                   De spatie ervoor tekent niets in een flexkolom, maar zonder leest de kop als
                   "zoekjeschool.beMiddelbare". */}
@@ -499,8 +505,8 @@ function App() {
             </h1>
           </a>
 
-          {/* Vanaf een tablet staan de vier ingangen gewoon naast elkaar. */}
-          <div className="hidden min-w-0 flex-wrap items-center justify-end gap-3 md:flex">
+          {/* Vanaf een tablet staan de vijf ingangen gewoon naast elkaar. */}
+          <div className="hidden min-w-0 flex-wrap items-center justify-end gap-3 md:flex xl:shrink-0 xl:flex-nowrap">
             {kopIngangen}
           </div>
 

@@ -8,21 +8,14 @@
  * over de bezoeker. `CampusMetAfstand` heeft wel een `afstandKm`; daarom zet `naarSchool` elk veld
  * er één voor één in, en vraagt deze module enkel een `Campus`. Een test bewaakt de lijst.
  *
- * **Schoolschrift is een aparte site op een eigen subdomein.** Zo kan geen enkel script van deze
- * site, ook dat van Simple Analytics niet, bij wat een gezin daar bewaart.
- *
- * De andere helft staat in `js/overname.js` van Schoolschrift, dat alles opnieuw controleert.
- * Verander je de vorm, verhoog dan `v` en pas de twee aan. Een test in elk project bewaakt
+ * De andere helft staat in `schoolschrift/js/overname.js`, dat alles opnieuw controleert.
+ * Verander je de vorm, verhoog dan `v` en pas de twee aan. Aan beide kanten bewaakt een test
  * dezelfde voorbeeldlink.
  */
 import type { Campus } from '../types'
 import { huisnummerLabel } from './adres'
 import { campusAanbod, finaliteitenVan, groepeerPerGraad } from './aanbod'
 import { schoolLabel, vraagtSchoolkeuze } from './vergelijking'
-
-/** Lokaal testen kan met VITE_SCHOOLSCHRIFT_URL=http://127.0.0.1:8137/ */
-const ADRES: string =
-  import.meta.env.VITE_SCHOOLSCHRIFT_URL ?? 'https://schoolschrift.zoekjeschool.be/'
 
 /** Eén school zoals Schoolschrift ze leest. De finaliteiten zijn de id's van Schoolschrift. */
 export interface SchriftSchool {
@@ -95,5 +88,5 @@ export function schriftScholen(
 export function schriftLink(scholen: SchriftSchool[]): string {
   const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, scholen }))
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''))
-  return `${ADRES}#scholen=${base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`
+  return `/schoolschrift/#scholen=${base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`
 }

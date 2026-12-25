@@ -142,8 +142,10 @@ dan hetzelfde.**
 
 - **Enkel gegevens uit de dataset in de link**, nooit de zoeklocatie of de afstand. Een test bewaakt
   de lijst van velden.
-- **De vorm van de link is een afspraak met een ander project.** `js/overname.js` in Schoolschrift
-  leest ze. In elk project bewaakt een test dezelfde voorbeeldlink: valt die om, pas dan de twee aan.
+- **De vorm van de link is een afspraak met `schoolschrift/js/overname.js`**, dat ze leest. Aan beide
+  kanten bewaakt een test dezelfde voorbeeldlink: valt die om, pas dan de twee aan.
+- **De knop opent in hetzelfde tabblad**: Schoolschrift moet aanvoelen als een pagina van deze site.
+  `lib/terugkeer.ts` zet de vergelijking terug als je met de terugknop terugkomt.
 - **Kiezen per adres, tonen als school.** `schoolLabel` in `lib/vergelijking.ts` toont enkel
   namen die letterlijk in de dataset staan. Op een adres met meerdere namen zonder gedeelde
   naam (398 van de 1075) vraagt het venster "Welke school bedoelen jullie?" voor je verder kan.
@@ -151,7 +153,6 @@ dan hetzelfde.**
   "Vrije".
 - **Het studieaanbod gaat per adres mee**, zoals in de vergelijker. Het aantal leerlingen enkel bij
   één school op het adres, want dat cijfer is per school.
-- Lokaal de hele weg testen: `VITE_SCHOOLSCHRIFT_URL=http://127.0.0.1:8137/ npm run dev`.
 
 ## Print
 

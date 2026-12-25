@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { haalFietsroute, parsePunt } from './shared/ors.js'
 import { alleSteden } from './scripts/gemeenten-afgeleid.ts'
 import { voet } from './scripts/gemeentepagina-html.ts'
-import { MEETSCRIPT_CODE, MEETSCRIPT_URL } from './scripts/meetscript.ts'
+import { MEETSCRIPT_CODE, MEETSCRIPT_URL, SCHRIFT_CSP } from './scripts/meetscript.ts'
 import { gemeenteRef, paginakop, type KopIngang } from './scripts/paginakop.ts'
 import { UITVOERMAP } from './scripts/steden.ts'
 import { statischeHomepage } from './scripts/statische-homepage.ts'
@@ -118,8 +118,12 @@ function gedeeldeKop(): Plugin {
       order: 'pre',
       handler: (html, ctx) => {
         if (!html.includes(MARKERING)) return html
-        // De uitlegpagina markeert haar eigen ingang in de balk.
-        const huidige: KopIngang = ctx.path.startsWith('/uitleg/') ? 'uitleg' : null
+        // De uitlegpagina's en Schoolschrift markeren hun eigen ingang in de balk.
+        const huidige: KopIngang = ctx.path.startsWith('/uitleg/')
+          ? 'uitleg'
+          : ctx.path.startsWith('/schoolschrift/')
+            ? 'schoolschrift'
+            : null
         // Een stadspagina geeft haar ref mee aan de kopbalk, net als aan haar eigen links naar de
         // zoeker. Zie ref() in scripts/gemeentepagina-html.ts.
         const slug = /^\/gemeente\/([^/]+)\//.exec(ctx.path)?.[1]
@@ -146,6 +150,32 @@ function gedeeldeVoet(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler: (html) => (html.includes(MARKERING) ? html.replace(MARKERING, voet()) : html),
+    },
+  }
+}
+
+/**
+ * Geeft Schoolschrift een strengere CSP dan de rest van de site, bovenop die uit netlify.toml: de
+ * browser past ze allebei toe. Daar staan notities over een kind, dus die pagina mag enkel het
+ * telbericht versturen en verder niets. Enkel in de build: de dev-server van Vite heeft inline
+ * stijlen en een websocket nodig.
+ */
+function schriftCsp(): Plugin {
+  return {
+    name: 'schrift-csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (_html, ctx) =>
+        ctx.path.startsWith('/schoolschrift/')
+          ? [
+              {
+                tag: 'meta',
+                attrs: { 'http-equiv': 'Content-Security-Policy', content: SCHRIFT_CSP },
+                injectTo: 'head-prepend' as const,
+              },
+            ]
+          : [],
     },
   }
 }
@@ -181,6 +211,7 @@ export default defineConfig(({ mode }) => {
       gedeeldeKop(),
       gedeeldeVoet(),
       statischeInhoud(),
+      schriftCsp(),
     ],
     define: {
       __APP_VERSION__: JSON.stringify(version),
@@ -198,6 +229,7 @@ export default defineConfig(({ mode }) => {
           uitleg: resolve(__dirname, 'uitleg/index.html'),
           inschrijven: resolve(__dirname, 'uitleg/inschrijven/index.html'),
           scholen: resolve(__dirname, 'uitleg/scholen/index.html'),
+          schoolschrift: resolve(__dirname, 'schoolschrift/index.html'),
           // Netlify toont dist/404.html vanzelf, met status 404, op elk adres dat niet bestaat.
           nietGevonden: resolve(__dirname, '404.html'),
           gemeenten: resolve(__dirname, UITVOERMAP, 'index.html'),

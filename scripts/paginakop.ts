@@ -1,6 +1,6 @@
 /**
- * De kopbalk voor de statische pagina's: /uitleg/, /uitleg/inschrijven/, /uitleg/scholen/ en de
- * stadspagina's.
+ * De kopbalk voor de statische pagina's: /uitleg/, /uitleg/inschrijven/, /uitleg/scholen/, /schoolschrift/
+ * en de stadspagina's.
  *
  * Waarom hier en niet als React-component: die pagina's zijn statische HTML en moeten leesbaar
  * en indexeerbaar blijven zonder JavaScript. Deze functie levert dezelfde balk als `<header>`
@@ -19,7 +19,7 @@
  */
 
 /** Welke ingang de huidige pagina is, zodat die `aria-current` krijgt. */
-export type KopIngang = 'uitleg' | null
+export type KopIngang = 'uitleg' | 'schoolschrift' | null
 
 export function paginakop(huidige: KopIngang = null, ref: string | null = null): string {
   const naarZoeker = (params: string) => zoekerLink(params, ref)
@@ -42,7 +42,7 @@ export function paginakop(huidige: KopIngang = null, ref: string | null = null):
            Bewust <details> en geen script: het openen en sluiten, de rol voor schermlezers en
            de bediening met het toetsenbord zitten al in het element zelf. Zo werkt het menu
            ook zonder JavaScript, en dat is de hele reden dat deze pagina's statisch zijn. -->
-      <div class="hidden min-w-0 flex-wrap items-center justify-end gap-3 md:flex">
+      <div class="hidden min-w-0 flex-wrap items-center justify-end gap-3 md:flex xl:shrink-0 xl:flex-nowrap">
 ${ingangen(huidige, naarZoeker)}
       </div>
       <details class="relative md:hidden">
@@ -61,12 +61,13 @@ ${ingangen(huidige, naarZoeker)}
     </header>`
 }
 
-/** De vier ingangen plus de themaknop, gedeeld door de rij en het uitklapmenu. */
+/** De vijf ingangen plus de themaknop, gedeeld door de rij en het uitklapmenu. */
 function ingangen(huidige: KopIngang, naarZoeker: (params: string) => string): string {
   return [
     ingang(naarZoeker('matrix=1'), 'Alle richtingen', false),
     ingang(naarZoeker('help=1'), 'Hoe werkt deze site?', false),
     ingang('/uitleg/', 'Uitleg voor ouders', huidige === 'uitleg'),
+    ingang('/schoolschrift/', 'Schoolschrift', huidige === 'schoolschrift'),
     ingang(naarZoeker('over=1'), 'Over deze site', false),
     themaknop(),
   ].join('\n')

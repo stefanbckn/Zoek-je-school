@@ -1,81 +1,63 @@
-/* Plus Jakarta Sans staat in fonts/, zodat de pagina nergens anders iets ophaalt. Licentie: SIL OFL 1.1. */
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-latin.woff2") format("woff2");
-}
+/*
+ * De eigen stijl van Schoolschrift, bovenop src/index.css. Die brengt het palet, het lettertype en de
+ * kopbalk en voettekst van de site mee. Regels op een kaal element (a, p, h2 ...) gelden daarom enkel
+ * binnen .schrift: anders veranderen ze ook de kopbalk en de voettekst.
+ */
 
-/* Kleuren. Verander je er een, draai dan `node --test`: die controleert het contrast. */
+/* Hier en niet als aparte <link>: de build houdt de volgorde van losse stylesheets niet aan, en dan wint
+   bijvoorbeeld de staande bladzijde van de site van onze liggende. */
+@import "../../src/index.css";
+
+/*
+ * De kleuren komen uit src/index.css en schakelen daar mee met licht en donker. Enkel wat de site niet
+ * heeft, staat hier zelf, in dezelfde drie standen. `npm run test:schoolschrift` controleert het contrast.
+ */
 :root {
-  --grond: #f6fafb;
-  --vlak: #ffffff;
-  --vlak-zacht: #eef5f7;
-  --tekst: #0a1a1f;
-  --tekst-zacht: #52646c;
-  --lijn: #cfdde1;
-  --rand: #6f858e;
-  --accent: #0b5c6e;
-  --op-accent: #ffffff;
-  --fout: #a12020;
-  --kop: #0b5c6e;
-  --kop-tekst: #ffffff;
-  --signaal: #ffc94a;
-  --alle-vlak: #cfeae4;
-  --alle: #00665d;
-  --enkel-vlak: #dbeafe;
-  --enkel: #1155a3;
+  color-scheme: light;
+  --grond: var(--c-grond);
+  --vlak: var(--c-kaart);
+  --vlak-zacht: var(--c-hover);
+  --tekst: var(--c-inkt);
+  --tekst-zacht: var(--c-zacht);
+  --lijn: var(--c-rand);
+  --accent: var(--c-accent);
+  --op-accent: var(--c-accent-inkt);
+  --fout: var(--c-fout);
+  --alle-vlak: var(--c-fin-dubbel-bg);
+  --alle: var(--c-fin-dubbel);
+  --enkel-vlak: var(--c-fin-door-bg);
+  --enkel: var(--c-fin-door);
 
-  --k-blauw: #0b4a7d;
-  --k-blauw-vlak: #d5e7f8;
-  --k-oranje: #7d4700;
-  --k-oranje-vlak: #fde5c8;
-  --k-paars: #453077;
-  --k-paars-vlak: #e4dff5;
-  --k-turkoois: #00665d;
-  --k-turkoois-vlak: #cfeae4;
-  --k-roze: #7a2665;
-  --k-roze-vlak: #f3dcef;
+  --k-blauw: var(--c-net-go-inkt);
+  --k-blauw-vlak: var(--c-net-go-bg);
+  --k-oranje: var(--c-net-prov-inkt);
+  --k-oranje-vlak: var(--c-net-prov-bg);
+  --k-paars: var(--c-net-off-inkt);
+  --k-paars-vlak: var(--c-net-off-bg);
+  --k-turkoois: var(--c-fin-dubbel);
+  --k-turkoois-vlak: var(--c-fin-dubbel-bg);
+  --k-roze: var(--c-net-gem-inkt);
+  --k-roze-vlak: var(--c-net-gem-bg);
+
+  --rand: #6f858e;
   --k-oker: #5c4a00;
   --k-oker-vlak: #f3eaae;
-
-  color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --grond: #071216;
-    --vlak: #0e1e24;
-    --vlak-zacht: #142a32;
-    --tekst: #e4f0f3;
-    --tekst-zacht: #93a9b1;
-    --lijn: #213d46;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --rand: #748e98;
-    --accent: #6fc7d8;
-    --op-accent: #05171c;
-    --fout: #f3a3a3;
-    --kop: #0e1e24;
-    --kop-tekst: #e4f0f3;
-    --signaal: #ffc94a;
-    --alle-vlak: #06322c;
-    --alle: #5fd3bd;
-    --enkel-vlak: #102b46;
-    --enkel: #8ec5f5;
-
-    --k-blauw: #a3caec;
-    --k-blauw-vlak: #0d3050;
-    --k-oranje: #f2c37c;
-    --k-oranje-vlak: #4b3311;
-    --k-paars: #c3b3e8;
-    --k-paars-vlak: #2a2247;
-    --k-turkoois: #5fd3bd;
-    --k-turkoois-vlak: #06322c;
-    --k-roze: #efaad3;
-    --k-roze-vlak: #481d38;
     --k-oker: #e3d06a;
     --k-oker-vlak: #38310a;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --rand: #748e98;
+  --k-oker: #e3d06a;
+  --k-oker-vlak: #38310a;
 }
 
 [data-kleur="blauw"] { --schoolkleur: var(--k-blauw); --schoolvlak: var(--k-blauw-vlak); }
@@ -87,32 +69,26 @@
 
 /* ---------- Basis ---------- */
 
-*, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 @media screen { .enkel-print { display: none; } }
 
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-
-body {
-  margin: 0;
-  padding: 0 max(1rem, calc((100% - 78rem) / 2)) 3rem;
-  background: var(--grond);
-  color: var(--tekst);
-  font: 1rem/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+.schrift {
+  padding: 1.5rem max(1rem, calc((100% - 78rem) / 2)) 3rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-h1, h2, h3, h4 { line-height: 1.25; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
-h1 { font-size: 1.35rem; font-weight: 800; }
-h2 { font-size: 1.5rem; }
-h3 { font-size: 1.05rem; }
-h4 { font-size: 1rem; }
-p { margin: 0 0 .75rem; max-width: 65ch; }
-ul { margin: 0; padding: 0; list-style: none; }
-a { color: var(--accent); }
+:where(.schrift) :is(h1, h2, h3, h4) { line-height: 1.25; margin: 0; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+:where(.schrift) h1 { font-size: 2.125rem; font-weight: 800; }
+:where(.schrift) h2 { font-size: 1.5rem; }
+:where(.schrift) h3 { font-size: 1.05rem; }
+:where(.schrift) h4 { font-size: 1rem; }
+:where(.schrift) p { margin: 0 0 .75rem; max-width: 65ch; }
+:where(.schrift) ul { margin: 0; padding: 0; list-style: none; }
+:where(.schrift) a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-main:focus { outline: none; }
+:where(.schrift) :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.schrift main:focus { outline: none; }
 
 .onzichtbaar {
   position: absolute;
@@ -131,32 +107,12 @@ main:focus { outline: none; }
 .fout { color: var(--fout); font-size: .9rem; margin: .4rem 0 0; }
 .fout::before { content: "Let op: "; font-weight: 600; }
 
-/* De kopbalk loopt over de volle breedte: de schaduw kleurt links en rechts mee, zonder te scrollen. */
-.kop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem 1.5rem;
-  margin-bottom: 1.25rem;
-  padding: .8rem 0;
-  background: var(--kop);
-  color: var(--kop-tekst);
-  box-shadow: 0 0 0 100vmax var(--kop);
-  clip-path: inset(0 -100vmax);
-}
-.merk { display: flex; align-items: center; gap: .75rem; min-width: 0; flex: 1 1 18rem; }
-.merk p { margin: 0; max-width: none; font-size: .9rem; line-height: 1.4; }
-.beeldmerk { flex: none; width: 38px; height: 38px; fill: currentColor; }
-.beeldmerk .klok, .geel { fill: var(--signaal); color: var(--signaal); }
-.beeldmerk .open { fill: var(--kop); }
-.kop .knop { border-color: currentColor; background: transparent; }
-.kop .knop:hover { background: rgb(255 255 255 / .14); }
-.kop :focus-visible { outline-color: var(--signaal); }
+.schriftkop { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin: 1rem 0 1.5rem; }
+.schriftkop p { margin: .4rem 0 0; color: var(--tekst-zacht); }
 
 /* ---------- Knoppen en velden ---------- */
 
-button, input, select, textarea { font: inherit; color: inherit; }
+:where(.schrift) :is(button, input, select, textarea) { font: inherit; color: inherit; }
 
 .knop {
   min-height: 44px;
@@ -176,7 +132,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .veld { margin: 0 0 1.4rem; padding: 0; border: 0; min-width: 0; }
 .veld > label, .veld > legend { display: block; padding: 0; margin-bottom: .25rem; font-weight: 600; }
 
-input[type="text"], input[type="time"], input[type="date"], select, textarea {
+:where(.schrift) :is(input[type="text"], input[type="time"], input[type="date"], select, textarea) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -187,7 +143,7 @@ input[type="text"], input[type="time"], input[type="date"], select, textarea {
   background: var(--vlak);
 }
 input.kort { max-width: 12rem; }
-textarea { resize: vertical; }
+:where(.schrift) textarea { resize: vertical; }
 [aria-invalid="true"] { border-color: var(--fout) !important; border-width: 2px !important; }
 
 .veld > legend { max-width: 100%; }
@@ -241,9 +197,6 @@ textarea { resize: vertical; }
 .herkomst { margin: .35rem 0 0; font-size: .8rem; }
 .melding-start { margin-bottom: 1.25rem; padding: .9rem 1.1rem; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--vlak-zacht); }
 .melding-start p + p { margin-top: .4rem; }
-.voet { margin: 1.5rem 0; color: var(--tekst-zacht); font-size: .9rem; }
-.badge { display: inline-block; margin-top: .75rem; }
-.badge img { display: block; }
 .kaartvoet { display: block; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--lijn); font-size: .8rem; font-weight: 600; color: var(--accent); }
 .school-naam { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; font-weight: 600; line-height: 1.25; }
 
@@ -268,8 +221,10 @@ textarea { resize: vertical; }
 
 .bewaren { margin-top: 2rem; padding: 1.25rem 1rem; border: 1px solid var(--lijn); border-radius: 12px; background: var(--vlak); }
 .bewaren h2 { margin-bottom: .5rem; }
+.meting { margin: 1rem 0 0; }
 
-dialog {
+.schrift dialog {
+  margin: auto;
   width: min(34rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   overflow: auto;
@@ -279,7 +234,7 @@ dialog {
   background: var(--vlak);
   color: var(--tekst);
 }
-dialog::backdrop { background: rgb(0 0 0 / .5); }
+.schrift dialog::backdrop { background: rgb(0 0 0 / .5); }
 .venster-inhoud .overname { padding: 0; list-style: none; }
 .overname .keuze { align-items: flex-start; padding: .4rem 0; }
 .overname .keuze .hint, .overname .keuze .gemeente { display: block; margin: 0; }
@@ -294,7 +249,6 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 /* ---------- Wisselen tussen Invullen en Vergelijken ---------- */
 
 .plek { margin: -.75rem 0 1.5rem; }
-.kop a { color: inherit; }
 .weergaven { display: flex; width: fit-content; margin-bottom: 1.5rem; border: 1px solid var(--rand); border-radius: 99px; background: var(--vlak); }
 .weergaven button { min-height: 46px; padding: .5rem 1.4rem; border: 0; border-radius: 99px; background: none; font-weight: 600; cursor: pointer; }
 .weergaven button:hover { background: var(--vlak-zacht); }

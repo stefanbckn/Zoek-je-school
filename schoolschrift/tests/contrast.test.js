@@ -3,10 +3,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { KLEUREN } from '../js/criteria.js';
 
-const css = readFileSync(new URL('../css/stijl.css', import.meta.url), 'utf8');
-const lees = (tekst) => Object.fromEntries([...tekst.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((r) => [r[1], r[2]]));
-const [voor, na] = css.split('@media (prefers-color-scheme: dark)');
-const thema = { licht: lees(voor), donker: lees(na) };
+// Schoolschrift neemt de kleuren van de site over (`--grond: var(--c-grond)`), dus lees ze samen.
+const css = ['../../src/index.css', '../css/stijl.css'].map((pad) => readFileSync(new URL(pad, import.meta.url), 'utf8'));
+/* Alle waarden uit de blokken met precies deze selector. */
+const blok = (selector) => Object.assign({}, ...css.flatMap((bron) => bron.split('@media print')[0].split(`\n${selector} {`).slice(1)
+  .map((deel) => Object.fromEntries([...deel.slice(0, deel.indexOf('}')).matchAll(/--([\w-]+):\s*([^;]+);/g)].map((r) => [r[1], r[2]])))));
+const vulIn = (k) => Object.fromEntries(Object.entries(k).map(([naam, w]) => [naam, k[/^var\(--([\w-]+)\)$/.exec(w)?.[1]] ?? w]));
+const licht = blok(':root');
+const donker = { ...licht, ...blok(':root[data-theme="dark"]') };
+const thema = { licht: vulIn(licht), donker: vulIn(donker) };
+
+test('het donkere thema is hetzelfde via het toestel als via de knop', () => {
+  assert.deepEqual({ ...licht, ...blok('  :root:not([data-theme="light"])') }, donker);
+});
 
 const helderheid = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -20,7 +29,7 @@ const contrast = (a, b) => {
 
 for (const [naam, k] of Object.entries(thema)) {
   test(`contrast in het ${naam} thema haalt AA`, () => {
-    const paren = [['op-accent', 'accent', 4.5], ['kop-tekst', 'kop', 4.5], ['signaal', 'kop', 4.5], ['alle', 'alle-vlak', 4.5], ['enkel', 'enkel-vlak', 4.5]];
+    const paren = [['op-accent', 'accent', 4.5], ['alle', 'alle-vlak', 4.5], ['enkel', 'enkel-vlak', 4.5]];
     for (const vlak of ['grond', 'vlak', 'vlak-zacht']) {
       for (const t of ['tekst', 'tekst-zacht', 'accent', 'fout']) paren.push([t, vlak, 4.5]);
       paren.push(['rand', vlak, 3]);

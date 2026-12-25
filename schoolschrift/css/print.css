@@ -1,41 +1,46 @@
-/* A4 liggend. Enkel #afdruk komt op papier, altijd zwart op wit, ook in het donkere thema. */
-@page { size: A4 landscape; margin: 12mm; }
+/* A4 liggend. Enkel #afdruk komt op papier, altijd zwart op wit, ook in het donkere thema.
+ * Alles staat in @media print, want de build voegt de stijlen van een pagina samen. */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
 
-:root {
-  color-scheme: light;
-  --vlak: #fff;
-  --vlak-zacht: #eee;
-  --tekst: #000;
-  --tekst-zacht: #333;
-  --lijn: #888;
-  --rand: #000;
+  :root,
+  :root:not([data-theme="light"]),
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --vlak: #fff;
+    --vlak-zacht: #eee;
+    --tekst: #000;
+    --tekst-zacht: #333;
+    --lijn: #888;
+    --rand: #000;
+  }
+
+  html, body { background: #fff; color: #000; }
+  .schrift { padding: 0; font-size: 9.5pt; line-height: 1.35; }
+  body > :not(#afdruk) { display: none !important; }
+
+  #afdruk h1 { font-weight: 700; font-size: 14pt; margin-bottom: 2mm; }
+  #afdruk p { max-width: none; margin-bottom: 3mm; }
+
+  /* De browser herhaalt de tabelkop op elke pagina. */
+  .druk { border-collapse: collapse; }
+  .druk thead { display: table-header-group; }
+  .druk tr { break-inside: avoid; }
+  .druk .categorie { break-after: avoid; }
+  .druk .hoek { width: 20%; }
+  .vergelijking.druk th, .vergelijking.druk td { padding: 1.5mm 2mm; border: .25mm solid var(--lijn); }
+  .vergelijking.druk thead th { border-bottom: .6mm solid #000; }
+  .druk .chip { padding: 0 1.5mm; border: .4mm solid #000; background: none; color: #000; }
+  .vergelijking.druk .categorie th { font-size: 10.5pt; }
+  .druk .hint, .druk .label, .druk .onvolledig, .druk .gemeente { font-size: 8pt; }
+  .druk .label { padding: 0 1mm; border-color: #000; background: none; color: #000; }
+  /* Op papier is er plaats: korte namen niet afknippen. */
+  .druk .school-naam, .druk .gemeente { display: block; overflow: visible; }
+
+  /* Het blad voor de infodag: een lijn om op te schrijven, of twee waar je meer kwijt wilt. */
+  .druk .schrijflijn { display: block; height: 5.5mm; border-bottom: .25mm dotted #000; position: relative; }
+  .druk .schrijflijn.ruim { height: 12mm; }
+  .druk .ruim::before { content: ""; position: absolute; inset: 5.5mm 0 auto; border-top: .25mm dotted #000; }
+  .druk .stand { font-size: 8pt; font-weight: 600; }
+  .druk .herkomst { font-size: 7pt; }
 }
-
-html, body { background: #fff; color: #000; }
-body { max-width: none; margin: 0; padding: 0; font-size: 9.5pt; line-height: 1.35; }
-body > :not(#afdruk) { display: none !important; }
-
-#afdruk h1 { font-size: 14pt; margin-bottom: 2mm; }
-#afdruk p { max-width: none; margin-bottom: 3mm; }
-
-/* De browser herhaalt de tabelkop op elke pagina. */
-.druk { border-collapse: collapse; }
-.druk thead { display: table-header-group; }
-.druk tr { break-inside: avoid; }
-.druk .categorie { break-after: avoid; }
-.druk .hoek { width: 20%; }
-.vergelijking.druk th, .vergelijking.druk td { padding: 1.5mm 2mm; border: .25mm solid var(--lijn); }
-.vergelijking.druk thead th { border-bottom: .6mm solid #000; }
-.druk .chip { padding: 0 1.5mm; border: .4mm solid #000; background: none; color: #000; }
-.vergelijking.druk .categorie th { font-size: 10.5pt; }
-.druk .hint, .druk .label, .druk .onvolledig, .druk .gemeente { font-size: 8pt; }
-.druk .label { padding: 0 1mm; border-color: #000; background: none; color: #000; }
-/* Op papier is er plaats: korte namen niet afknippen. */
-.druk .school-naam, .druk .gemeente { display: block; overflow: visible; }
-
-/* Het blad voor de infodag: een lijn om op te schrijven, of twee waar je meer kwijt wilt. */
-.druk .schrijflijn { display: block; height: 5.5mm; border-bottom: .25mm dotted #000; position: relative; }
-.druk .schrijflijn.ruim { height: 12mm; }
-.druk .ruim::before { content: ""; position: absolute; inset: 5.5mm 0 auto; border-top: .25mm dotted #000; }
-.druk .stand { font-size: 8pt; font-weight: 600; }
-.druk .herkomst { font-size: 7pt; }

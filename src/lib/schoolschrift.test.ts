@@ -23,7 +23,7 @@ function ontcijfer(link: string) {
 }
 
 describe('de link naar Schoolschrift', () => {
-  /* Dezelfde tekst staat in tests/overname.test.js van Schoolschrift. */
+  /* Dezelfde tekst staat in schoolschrift/tests/overname.test.js. */
   it('heeft precies de vorm die Schoolschrift verwacht', () => {
     const school: SchriftSchool = {
       naam: 'School één', adres: 'Dorpstraat 1', gemeente: 'Testdorp',
@@ -32,7 +32,7 @@ describe('de link naar Schoolschrift', () => {
       leerlingen: 640, telling: '2024-2025',
     }
     expect(schriftLink([school])).toBe(
-      'https://schoolschrift.zoekjeschool.be/#scholen=eyJ2IjoxLCJzY2hvbGVuIjpbeyJuYWFtIjoiU2Nob29sIMOpw6luIiwiYWRyZXMiOiJEb3Jwc3RyYWF0IDEiLCJnZW1lZW50ZSI6IlRlc3Rkb3JwIiwid2Vic2l0ZSI6Imh0dHBzOi8vd3d3LnZvb3JiZWVsZC5iZSIsImFhbmJvZCI6IjIwMjYtMjAyNyIsInIxIjpbIjFzdGUgbGVlcmphYXIgQSJdLCJyMiI6WyJMYXRpam4gQVNPIl0sInIzIjpbXSwiZmluIjpbImRvb3JzdHJvb20iXSwibGVlcmxpbmdlbiI6NjQwLCJ0ZWxsaW5nIjoiMjAyNC0yMDI1In1dfQ',
+      '/schoolschrift/#scholen=eyJ2IjoxLCJzY2hvbGVuIjpbeyJuYWFtIjoiU2Nob29sIMOpw6luIiwiYWRyZXMiOiJEb3Jwc3RyYWF0IDEiLCJnZW1lZW50ZSI6IlRlc3Rkb3JwIiwid2Vic2l0ZSI6Imh0dHBzOi8vd3d3LnZvb3JiZWVsZC5iZSIsImFhbmJvZCI6IjIwMjYtMjAyNyIsInIxIjpbIjFzdGUgbGVlcmphYXIgQSJdLCJyMiI6WyJMYXRpam4gQVNPIl0sInIzIjpbXSwiZmluIjpbImRvb3JzdHJvb20iXSwibGVlcmxpbmdlbiI6NjQwLCJ0ZWxsaW5nIjoiMjAyNC0yMDI1In1dfQ',
     )
   })
 

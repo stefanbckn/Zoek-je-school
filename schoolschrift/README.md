@@ -5,18 +5,14 @@ en naast elkaar leggen. De pagina ordent de informatie, het gezin beslist: er is
 en geen winnaar.
 
 Alles komt van de gebruiker zelf, of uit een link van [Zoek je school](https://zoekjeschool.be/) die de
-gebruiker bevestigt. De pagina haalt zelf niets op. Er is geen account en geen server die
-gegevens krijgt. Enkel het bezoek zelf wordt gemeten, met Simple Analytics. De antwoorden staan in `localStorage`, enkel in die browser. De browser kan ze zelf
-wissen. Met "Bewaar een kopie" en "Zet een kopie terug" bewaar je ze als JSON-bestand.
+gebruiker bevestigt. Behalve het meetscript van Simple Analytics haalt de pagina niets van elders op. Er
+is geen account, en wat je invult gaat naar geen enkele server. De antwoorden staan in `localStorage`,
+enkel in die browser. De browser kan ze zelf wissen. Met "Bewaar een kopie" en "Zet een kopie terug" bewaar je ze als JSON-bestand.
 
 ## Openen
 
-De pagina gebruikt JavaScript-modules en werkt daarom niet als je `index.html` rechtstreeks opent.
-Start in deze map een kleine webserver en ga naar http://localhost:8000:
-
-    python3 -m http.server 8000
-
-Online zetten kan bij elke host voor statische bestanden. Er is geen buildstap.
+Dit is een pagina van Zoek je school, op `zoekjeschool.be/schoolschrift/`. Start `npm run dev` in de
+hoofdmap en ga naar http://localhost:5173/schoolschrift/. De build van de site neemt ze mee.
 
 ## Criteria aanpassen
 
@@ -28,19 +24,12 @@ te zien.
 
 De knop "Verder in Schoolschrift" opent deze pagina met de gekozen scholen achter `#scholen=` in de
 link. Dat deel gaat nooit naar een server. `js/overname.js` beschrijft de vorm en controleert ze.
-Bij Zoek je school staat de andere helft in `src/lib/schoolschrift.ts`. Verander je de vorm, pas dan
+De andere helft staat in `src/lib/schoolschrift.ts`. Verander je de vorm, pas dan
 de twee aan: aan beide kanten bewaakt een test dezelfde voorbeeldlink.
-
-## Online
-
-Deze map is een eigen Netlify-site op `schoolschrift.zoekjeschool.be`, naast de site van Zoek je
-school. Zet ze nooit onder `zoekjeschool.be/...`: waarom staat in [CLAUDE.md](../CLAUDE.md). In
-Netlify is de *package directory* `schoolschrift` en blijft de *base directory* leeg; de rest staat
-in `netlify.toml` hiernaast.
 
 ## Tests
 
-    node --test
+    npm run test:schoolschrift
 
 Er is niets te installeren. De tests kijken ook het contrast van de kleuren in `css/stijl.css` na.
 
@@ -48,9 +37,8 @@ Er is niets te installeren. De tests kijken ook het contrast van de kleuren in `
 
 | Bestand | Rol |
 | --- | --- |
-| `index.html` | Het geraamte van de pagina, met de Content Security Policy |
+| `index.html` | Het geraamte van de pagina |
 | `css/stijl.css`, `css/print.css` | Het scherm (licht en donker) en de afdruk op A4 liggend |
-| `fonts/` | Plus Jakarta Sans met zijn licentie (SIL OFL 1.1), zelf gehost |
 | `js/criteria.js` | Instellingen: categorieën, criteria, kleuren |
 | `js/model.js` | De gegevens en hun regels, zonder DOM |
 | `js/opslag.js` | localStorage, versies, en een kopie maken en controleren |
@@ -60,7 +48,6 @@ Er is niets te installeren. De tests kijken ook het contrast van de kleuren in `
 | `js/dom.js` | Hulpjes om elementen te maken, vensters te tonen en de focus te bewaren |
 | `js/voorbeeld.js` | De verzonnen scholen |
 | `js/app.js` | Verbindt alles |
-| `netlify.toml` | Hoe Netlify de map online zet, met de veiligheidsheaders |
 
 ## De vorm van de gegevens veranderen
 
@@ -75,4 +62,4 @@ De code staat onder de GNU Affero General Public License v3.0 of later, zie [LIC
 er onderaan een link naar deze repo. Haal die niet weg.
 
 Het lettertype Plus Jakarta Sans heeft een eigen licentie, de SIL Open Font License 1.1, zie
-[fonts/OFL.txt](./fonts/OFL.txt).
+[plus-jakarta-sans-OFL.txt](../public/plus-jakarta-sans-OFL.txt).

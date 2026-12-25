@@ -16,18 +16,19 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
 - **Geen accounts, geen login, geen cookies, geen persoonsgegevens.** Bezoekersaantallen worden
   geteld met Simple Analytics: zonder cookies, zonder IP-adressen, met respect voor Do Not Track.
   Dat is de enige meting op de site, en de voorwaarde blijft dat er niets bijkomt dat een
-  bezoeker herkenbaar maakt. Verder bewaart de site niets, behalve de themakeuze in
-  `localStorage`. Het script komt uit `vite.config.ts`, op een **vaste versie met een
+  bezoeker herkenbaar maakt. Verder bewaart de site niets, behalve de themakeuze en
+  Schoolschrift in `localStorage`. Het script komt uit `vite.config.ts`, op een **vaste versie met een
   controlecode** (`scripts/meetscript.ts`), en heeft bewust géén `data-collect-dnt`; de
   bijbehorende CSP-regels staan in `netlify.toml`. **Ruim dit niet op** als een schending van een
   privacyregel: het is een genomen beslissing (commit `0849547`), en het Over-paneel vertelt ze
   aan de bezoeker.
-- **Schoolschrift bewaart wel, op een eigen subdomein** (beslist door de gebruiker op 25/12/2026).
-  `schoolschrift.zoekjeschool.be` is een aparte site met een eigen repo. De notities van het gezin
-  staan daar in `localStorage`. **Zet het niet onder `zoekjeschool.be/...`**: dan kan elk script
-  van deze site, ook dat van Simple Analytics, technisch bij notities over een kind. Bezoeken
-  tellen gebeurt er met hetzelfde script op een vaste versie met controlecode, en met geen ander. In de link gaan enkel gegevens uit de dataset mee,
-  achter het `#`, dus nooit naar een server; zie `src/lib/schoolschrift.ts`.
+- **Schoolschrift bewaart wel, op `zoekjeschool.be/schoolschrift/`** (beslist door de gebruiker op
+  25/12/2026: het moet aanvoelen als één site). De notities van het gezin staan daar in
+  `localStorage`, en elk script op dit domein kan daar technisch bij. Daarom: **zet er nooit een ander
+  extern script op, op geen enkele pagina, en het meetscript nooit zonder controlecode.** De CSP in
+  `netlify.toml` laat enkel dat ene bestand toe, en Schoolschrift krijgt er in `vite.config.ts` een
+  strengere bij. In de link gaan enkel gegevens uit de dataset mee, achter het `#`, dus nooit naar een
+  server; zie `src/lib/schoolschrift.ts`.
 - **Geen backend.** De scholendata wordt build-time opgehaald en als statische JSON
   meegecommit. De enige live calls uit de browser zijn geolocatie, de reistijd met openbaar
   vervoer, onze eigen Netlify Function voor de fietsroute, en het telbericht van Simple
