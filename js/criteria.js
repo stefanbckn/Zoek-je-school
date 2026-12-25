@@ -39,9 +39,9 @@ export const CATEGORIEEN = [
         type: 'meerkeuze',
         hulp: 'Waar de richtingen op voorbereiden: verder studeren, werken of allebei',
         opties: [
-          { id: 'doorstroom', label: 'Doorstroom' },
-          { id: 'dubbel', label: 'Dubbel' },
-          { id: 'arbeidsmarkt', label: 'Arbeidsmarkt' },
+          { id: 'doorstroom', label: 'Doorstroom (verder studeren)' },
+          { id: 'dubbel', label: 'Dubbel (verder studeren of werken)' },
+          { id: 'arbeidsmarkt', label: 'Arbeidsmarkt (gaan werken)' },
         ],
       },
     ],
@@ -147,7 +147,12 @@ export const CATEGORIEEN = [
     naam: 'Inschrijving',
     criteria: [
       { id: 'opendeurdag', label: 'Datum opendeurdag', type: 'datum' },
-      { id: 'aanmelding', label: 'Start aanmelding', type: 'datum' },
+      {
+        id: 'aanmelding',
+        label: 'Start aanmelding',
+        type: 'datum',
+        hulp: 'Aanmelden is nog niet hetzelfde als inschrijven. Vraag de school tot wanneer je kunt aanmelden en hoe je daarna inschrijft.',
+      },
       {
         id: 'bezoek',
         label: 'Status van het bezoek',

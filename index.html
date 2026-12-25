@@ -34,7 +34,7 @@
   </nav>
 
   <main id="inhoud" tabindex="-1">
-    <p id="laadmelding">De pagina wordt geladen. Blijft deze tekst staan? Dan staat JavaScript uit, of je opende het bestand rechtstreeks. Schoolschrift werkt enkel via een webserver.</p>
+    <p id="laadmelding">Even geduld. Blijft deze tekst staan? Herlaad dan de pagina of probeer een andere browser.</p>
     <section id="invullen" aria-label="Invullen" hidden></section>
     <section id="vergelijken" aria-label="Vergelijken" hidden></section>
   </main>
@@ -42,14 +42,15 @@
   <section id="bewaren" class="bewaren" aria-labelledby="bewaren-titel" hidden>
     <h2 id="bewaren-titel">Bewaren en delen</h2>
     <p>Alles wat je invult, wordt vanzelf bewaard, maar enkel in deze browser op dit toestel. Wie dezelfde computer en browser gebruikt, kan het lezen.</p>
-    <p>Maak af en toe een export. Dat bestand is je back-up, en je kunt het op een ander toestel weer importeren.</p>
+    <p>De browser kan je gegevens ook zelf wissen, bijvoorbeeld als je lang niet terugkomt. Safari doet dat als je zeven dagen Safari gebruikt zonder deze site te bezoeken.</p>
+    <p>Bewaar daarom na elk schoolbezoek een kopie. Dat is een bestand bij je downloads. Daarmee kun je alles terugzetten, ook op een ander toestel.</p>
     <div class="knoppen">
-      <button type="button" class="knop" id="exporteer">Exporteer mijn gegevens</button>
-      <button type="button" class="knop" id="importeer">Importeer een bestand</button>
+      <button type="button" class="knop" id="exporteer">Bewaar een kopie</button>
+      <button type="button" class="knop" id="importeer">Zet een kopie terug</button>
       <button type="button" class="knop" id="wis">Alles wissen</button>
     </div>
-    <p id="bewaren-uit" class="hint" hidden>In het voorbeeld kun je niet exporteren, importeren of wissen.</p>
-    <input type="file" id="bestand" accept=".json,application/json" aria-label="Kies een exportbestand" hidden>
+    <p id="bewaren-uit" class="hint" hidden>In het voorbeeld kun je geen kopie bewaren of terugzetten, en niets wissen.</p>
+    <input type="file" id="bestand" accept=".json,application/json" aria-label="Kies je kopie" hidden>
   </section>
 
   <!-- Enkel zichtbaar op papier: altijd alle scholen, ook als je op een gsm er maar twee ziet. -->

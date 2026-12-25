@@ -5,7 +5,8 @@ en naast elkaar leggen. De pagina ordent de informatie, het gezin beslist: er is
 en geen winnaar.
 
 Alles op de pagina komt van de gebruiker. Er is geen account, geen tracking en geen server die
-gegevens krijgt. De antwoorden staan in `localStorage`, enkel in die browser.
+gegevens krijgt. De antwoorden staan in `localStorage`, enkel in die browser. De browser kan ze zelf
+wissen. Met "Bewaar een kopie" en "Zet een kopie terug" bewaar je ze als JSON-bestand.
 
 ## Openen
 
@@ -36,7 +37,7 @@ Er is niets te installeren. De tests kijken ook het contrast van de kleuren in `
 | `css/stijl.css`, `css/print.css` | Het scherm (licht en donker) en de afdruk op A4 liggend |
 | `js/criteria.js` | Instellingen: categorieën, criteria, kleuren |
 | `js/model.js` | De gegevens en hun regels, zonder DOM |
-| `js/opslag.js` | localStorage, versies, export en controle van een import |
+| `js/opslag.js` | localStorage, versies, en een kopie maken en controleren |
 | `js/vergelijk.js` | Verschillen, gedeelde antwoorden en de totale kost, zonder DOM |
 | `js/invullen.js`, `js/tabel.js` | De twee weergaven en de printtabel |
 | `js/dom.js` | Hulpjes om elementen te maken, vensters te tonen en de focus te bewaren |

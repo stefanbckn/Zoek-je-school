@@ -160,9 +160,24 @@ test('waarden in gewone taal', () => {
   assert.equal(t('opendeurdag', '2027-03-14'), '14 maart 2027');
   assert.equal(t('score-kind', 4), '4 op 5');
   assert.equal(t('laptop-systeem', 'huren'), 'Huren');
-  assert.equal(t('finaliteit', ['dubbel', 'doorstroom']), 'Doorstroom, Dubbel');
+  assert.equal(t('finaliteit', ['dubbel', 'doorstroom']), 'Doorstroom (verder studeren), Dubbel (verder studeren of werken)');
 });
 
 test('kleuren hebben een naam', () => {
   assert.ok(KLEUREN.length >= m.MAX_SCHOLEN && KLEUREN.every((k) => k.label));
+});
+
+test('ook enkel verborgen of belangrijke criteria zijn inhoud die verloren kan gaan', () => {
+  const s = m.legeStaat();
+  assert.equal(m.heeftInhoud(s), false);
+  assert.equal(m.heeftInhoud(m.wissel(s, 'verborgen', 'gsm')), true);
+  assert.equal(m.heeftInhoud(m.wissel(s, 'belangrijk', 'gsm')), true);
+});
+
+test('na verwijderen kom je bij de school ervoor, ook als er elders al scholen weg zijn', () => {
+  const s = { scholen: [{ id: 'a' }, { id: 'b' }] };
+  assert.equal(m.schoolNaVerwijderen(s, 0).id, 'a');
+  assert.equal(m.schoolNaVerwijderen(s, 1).id, 'a');
+  assert.equal(m.schoolNaVerwijderen(s, 2).id, 'b');
+  assert.equal(m.schoolNaVerwijderen(s, 3).id, 'b');
 });

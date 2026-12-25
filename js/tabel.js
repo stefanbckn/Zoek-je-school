@@ -7,10 +7,10 @@ function celInhoud(cel) {
   if (cel.leeg) return el('span', { class: 'leeg' }, 'Nog niet ingevuld');
   if (cel.items) {
     return el('ul', { class: 'cellijst' }, cel.items.map((x) => el('li', {}, x.tekst,
-      x.label && [' ', el('span', { class: `label label-${x.label}` }, x.label === 'alle' ? 'alle scholen' : 'enkel hier')])));
+      x.label && [' ', el('span', { class: `label label-${x.label}` }, x.label === 'alle' ? 'bij alle scholen opgeschreven' : 'alleen hier opgeschreven')])));
   }
   if (cel.ontbreekt?.length) {
-    return [el('strong', {}, cel.tekst), el('span', { class: 'onvolledig' }, `Onvolledig. Ontbreekt nog: ${cel.ontbreekt.join(', ')}.`)];
+    return [el('strong', {}, cel.tekst), el('span', { class: 'onvolledig' }, `Nog niet alles ingevuld. Dit ontbreekt: ${cel.ontbreekt.join(', ')}.`)];
   }
   return cel.ontbreekt ? el('strong', {}, cel.tekst) : cel.tekst;
 }
@@ -194,7 +194,7 @@ export function maakVergelijking(houder, afdruk, ctx) {
       alle.length === 1 && el('p', {}, 'Je hebt nu één school. Voeg bij Invullen een tweede school toe om te vergelijken.'),
       balk,
       smal && alle.length > 2 && paarkiezer(alle, paar),
-      smal && alle.length > 2 && el('p', { class: 'hint' }, '"Alle scholen", "enkel hier" en de verschillen gaan enkel over de twee scholen die je nu ziet.'),
+      smal && alle.length > 2 && el('p', { class: 'hint' }, '"Bij alle scholen opgeschreven", "alleen hier opgeschreven" en de verschillen gaan enkel over de twee scholen die je nu ziet.'),
       stand && el('p', { class: 'filterstand hint' }, stand),
       kader ?? (tabel || el('p', {}, GEEN_RIJEN)),
     ].filter(Boolean));

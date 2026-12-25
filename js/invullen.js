@@ -1,6 +1,6 @@
 /* De weergave Invullen: één school tegelijk, per categorie. */
 import { CATEGORIEEN, KLEUREN } from './criteria.js';
-import { el, isHertekenen, meld, vraag } from './dom.js';
+import { el, isHertekenen, meld, naKlik, vraag } from './dom.js';
 import * as m from './model.js';
 
 const label = (c) => {
@@ -53,7 +53,8 @@ export function maakInvullen(houder, ctx) {
     const maker = { janee: rondjes, score: rondjes, keuze: keuzelijst, meerkeuze: vakjes, tags: lijst }[criterium.type] ?? invulvak;
     const veld = maker(basis);
     veld.node.addEventListener('focusout', (e) => {
-      if (!isHertekenen() && !veld.node.contains(e.relatedTarget)) veld.ververs();
+      if (isHertekenen() || veld.node.contains(e.relatedTarget)) return;
+      naKlik(() => { if (veld.node.isConnected && !veld.node.contains(document.activeElement)) veld.ververs(); });
     });
     veld.ververs(true);
     return veld;
@@ -174,12 +175,12 @@ export function maakInvullen(houder, ctx) {
     const voegToe = () => {
       if (!invoer.value.trim()) return;
       const r = m.voegTagToe(lees() ?? [], invoer.value);
-      toonFout(r.ok ? '' : r.fout, invoer);
+      naKlik(() => toonFout(r.ok ? '' : r.fout, invoer));
       if (!r.ok) return meld(r.fout);
       const tag = r.tags.at(-1);
       invoer.value = '';
       zet(r.tags);
-      tekenItems();
+      naKlik(tekenItems);
       meld(`${tag} toegevoegd`);
     };
     const invoer = el('input', {
@@ -198,23 +199,36 @@ export function maakInvullen(houder, ctx) {
         voegToe();
       },
     });
+    const maakItem = (tag) => {
+      const knop = el('button', {
+        type: 'button',
+        class: 'weg',
+        'aria-label': `Verwijder ${tag}`,
+        onclick: () => {
+          const plaats = [...items.querySelectorAll('button')].indexOf(knop);
+          zet((lees() ?? []).filter((t) => t !== tag));
+          tekenItems();
+          const knoppen = items.querySelectorAll('button');
+          (knoppen[Math.min(plaats, knoppen.length - 1)] ?? invoer).focus();
+          meld(`${tag} verwijderd`);
+        },
+      }, '×');
+      return el('li', {}, el('span', {}, tag), knop);
+    };
+    /*
+     * Raakt enkel aan wat veranderd is. Safari geeft een knop bij een klik geen focus: hertekenen we
+     * hier de hele lijst, dan verdwijnt de knop onder de muis en doet de klik niets.
+     */
+    let getoond = [];
     const tekenItems = () => {
       const tags = lees() ?? [];
+      const nieuw = tags.map((tag) => getoond.find((g) => g.tag === tag) ?? { tag, node: maakItem(tag) });
+      for (const g of getoond) if (!nieuw.includes(g)) g.node.remove();
+      const over = getoond.filter((g) => nieuw.includes(g));
+      if (over.every((g, i) => g === nieuw[i])) items.append(...nieuw.slice(over.length).map((g) => g.node));
+      else items.replaceChildren(...nieuw.map((g) => g.node)); // andere volgorde, uit een ander tabblad
+      getoond = nieuw;
       items.hidden = tags.length === 0;
-      items.replaceChildren(...tags.map((tag, i) => el('li', {},
-        el('span', {}, tag),
-        el('button', {
-          type: 'button',
-          class: 'weg',
-          'aria-label': `Verwijder ${tag}`,
-          onclick: () => {
-            zet((lees() ?? []).filter((t) => t !== tag));
-            tekenItems();
-            const knoppen = items.querySelectorAll('button');
-            (knoppen[Math.min(i, knoppen.length - 1)] ?? invoer).focus();
-            meld(`${tag} verwijderd`);
-          },
-        }, '×'))));
     };
     return {
       node: el('div', { class: 'veld' },
@@ -337,22 +351,27 @@ export function maakInvullen(houder, ctx) {
     }, tekst);
 
     const verwijder = async () => {
-      const { ingevuld } = m.telIngevuld(ctx.staat(), school());
       const wie = naam();
       const zeker = await vraag({
         titel: `${wie} verwijderen?`,
-        inhoud: [ingevuld === 1
-          ? 'Het antwoord dat je bij deze school invulde, is dan weg. Je kunt dit niet ongedaan maken.'
-          : `De ${ingevuld} antwoorden die je bij deze school invulde, zijn dan weg. Je kunt dit niet ongedaan maken.`],
+        inhoud: ['Alles wat je bij deze school invulde, is dan weg. Ook de antwoorden bij criteria die je verborgen hebt. Je kunt dit niet ongedaan maken.'],
         ja: 'Verwijder deze school',
         nee: 'Niet verwijderen',
       });
       if (!zeker) return;
-      ctx.wijzig((s) => m.verwijderSchool(s, schoolId));
-      ctx.zetScherm({ schoolId: ctx.staat().scholen[Math.max(0, i - 1)].id });
+      // Terwijl het venster openstond, kan een ander tabblad scholen verwijderd hebben.
+      const plaats = ctx.staat().scholen.findIndex((s) => s.id === schoolId);
+      if (plaats >= 0 && ctx.staat().scholen.length === 1) {
+        await vraag({ titel: `${wie} blijft staan`, inhoud: ['Dit is nu je enige school. Die kun je niet verwijderen.'], ja: 'Sluiten' });
+        return;
+      }
+      if (plaats >= 0) {
+        ctx.wijzig((s) => m.verwijderSchool(s, schoolId));
+        ctx.zetScherm({ schoolId: m.schoolNaVerwijderen(ctx.staat(), plaats).id });
+      }
       ctx.teken();
       document.getElementById(`kies-${school().id}`).focus();
-      meld(`${wie} is verwijderd`);
+      meld(plaats >= 0 ? `${wie} is verwijderd` : `${wie} was al verwijderd`);
     };
 
     return blok('gegevens', 'Gegevens van de school', null,

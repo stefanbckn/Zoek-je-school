@@ -9,6 +9,7 @@ Eerste versie.
   bovenaan zetten.
 - Zie de totale kost per jaar, met erbij welke bedragen nog ontbreken.
 - Voeg eigen criteria toe en verberg wat voor jullie niet telt.
-- Alles wordt vanzelf bewaard in je browser. Met een export maak je een back-up.
+- Alles wordt vanzelf bewaard in je browser. Bewaar een kopie als bestand, dan kun je
+  alles terugzetten, ook op een ander toestel.
 - Druk de vergelijking af op A4 liggend.
 - Bekijk een voorbeeld met verzonnen scholen.

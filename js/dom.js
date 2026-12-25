@@ -39,6 +39,28 @@ export function metFocus(teken) {
   }
 }
 
+let muisIngedrukt = false;
+window.addEventListener('pointerdown', () => { muisIngedrukt = true; }, true);
+for (const soort of ['pointerup', 'pointercancel']) window.addEventListener(soort, () => { muisIngedrukt = false; }, true);
+
+// Bij een rechtermuisklik kan pointerup uitblijven. Wie daarna typt, heeft de muis losgelaten.
+window.addEventListener('keydown', () => { muisIngedrukt = false; }, true);
+
+/*
+ * Voert fn uit, maar wacht als er net een muisknop ingedrukt is tot na de klik. Anders verschuift of
+ * verdwijnt de knop onder de muis tussen indrukken en loslaten, en gaat de klik verloren.
+ */
+export function naKlik(fn) {
+  if (!muisIngedrukt) return void fn();
+  const klaar = () => {
+    window.removeEventListener('pointerup', klaar, true);
+    window.removeEventListener('pointercancel', klaar, true);
+    setTimeout(fn, 0);
+  };
+  window.addEventListener('pointerup', klaar, true);
+  window.addEventListener('pointercancel', klaar, true);
+}
+
 /* Laat een schermlezer een korte boodschap voorlezen. */
 export function meld(tekst) {
   const plek = document.getElementById('melding');

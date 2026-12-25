@@ -52,9 +52,9 @@ test('lijsten: gedeeld door alle scholen of enkel hier', () => {
 
 test('lijsten: geen label zolang een andere school leeg is, of bij een school', () => {
   let s = met({ finaliteit: ['doorstroom'] }, { finaliteit: ['doorstroom'] }, {});
-  assert.deepEqual(lijstItems(crit(s, 'finaliteit'), s.scholen, 0), [{ tekst: 'Doorstroom', label: null }]);
+  assert.deepEqual(lijstItems(crit(s, 'finaliteit'), s.scholen, 0), [{ tekst: 'Doorstroom (verder studeren)', label: null }]);
   s = met({ finaliteit: ['doorstroom'] });
-  assert.deepEqual(lijstItems(crit(s, 'finaliteit'), s.scholen, 0), [{ tekst: 'Doorstroom', label: null }]);
+  assert.deepEqual(lijstItems(crit(s, 'finaliteit'), s.scholen, 0), [{ tekst: 'Doorstroom (verder studeren)', label: null }]);
 });
 
 const VOL = { 'kost-boeken': 0.1, 'kost-laptop': 0.2, 'kost-uitstappen': 100, 'kost-kledij': 0, 'kost-andere': 50 };
@@ -91,6 +91,7 @@ test('de rij met het totaal', () => {
   const r = rij(s, 'totaal');
   assert.equal(spatie(r.cellen[0].tekst), '€ 150,30');
   assert.deepEqual(r.cellen[2], { leeg: true });
+  assert.equal(spatie(r.cellen[1].tekst), 'minstens € 200');
   assert.equal(r.cellen[1].ontbreekt.length, 4);
   const kosten = maakGroepen(s, s.scholen).groepen.find((g) => g.id === 'kosten');
   assert.equal(kosten.rijen.at(-1).id, 'totaal');

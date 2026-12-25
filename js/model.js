@@ -78,6 +78,9 @@ export function verwijderSchool(staat, id) {
   return { ...staat, scholen: staat.scholen.filter((s) => s.id !== id) };
 }
 
+/* Welke school toon je nadat die op `plaats` weg is? `staat` is de stand na het verwijderen. */
+export const schoolNaVerwijderen = (staat, plaats) => staat.scholen[Math.min(Math.max(0, plaats - 1), staat.scholen.length - 1)];
+
 export function verplaatsSchool(staat, id, stap) {
   const van = staat.scholen.findIndex((s) => s.id === id);
   const naar = van + stap;
@@ -260,7 +263,7 @@ export function telIngevuld(staat, school, categorieId) {
 }
 
 /* Staat er iets in dat verloren kan gaan? */
-export const heeftInhoud = (staat) => staat.eigenCriteria.length > 0
+export const heeftInhoud = (staat) => [staat.eigenCriteria, staat.verborgen, staat.belangrijk].some((lijst) => lijst.length > 0)
   || staat.scholen.some((s) => s.naam.trim() || s.gemeente.trim() || s.website.trim() || Object.keys(s.waarden).length);
 
 /* Zet een criterium in of uit de lijst 'verborgen' of 'belangrijk'. */

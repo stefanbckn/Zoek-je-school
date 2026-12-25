@@ -75,7 +75,10 @@ function maakTotaalrij(staat, scholen) {
     label: 'Totale kost per jaar',
     totaal: true,
     verschil: verschillen(totalen.map((t) => (t.status === 'volledig' ? String(t.totaal) : null))),
-    cellen: totalen.map((t) => (t.status === 'leeg' ? { leeg: true } : { tekst: toonBedrag(t.totaal), ontbreekt: t.ontbreekt })),
+    cellen: totalen.map((t) => (t.status === 'leeg' ? { leeg: true } : {
+      tekst: `${t.status === 'onvolledig' ? 'minstens ' : ''}${toonBedrag(t.totaal)}`,
+      ontbreekt: t.ontbreekt,
+    })),
   };
 }
 

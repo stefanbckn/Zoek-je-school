@@ -2,7 +2,7 @@
 import { download, el, meld, metFocus, vraag } from './dom.js';
 import { maakInvullen } from './invullen.js';
 import * as m from './model.js';
-import { controleerImport, exporteer, maakOpslag, MAX_IMPORT, ontleed, SLEUTEL } from './opslag.js';
+import { controleerImport, exporteer, maakOpslag, MAX_IMPORT, ontleed, SLEUTEL, TE_GROOT } from './opslag.js';
 import { maakVergelijking } from './tabel.js';
 import { maakVoorbeeld } from './voorbeeld.js';
 
@@ -66,8 +66,8 @@ function wijzig(fn) {
 }
 
 const PROBLEMEN = {
-  onbeschikbaar: ['Je gegevens worden niet bewaard.', 'Deze browser laat niet toe dat we iets bewaren. Misschien staat privémodus aan. Sluit je de pagina, dan is alles weg. Maak dus een export voor je stopt.'],
-  vol: ['Je laatste wijzigingen zijn niet bewaard.', 'De opslagruimte van deze browser is vol. Sluit je de pagina, dan zijn je laatste wijzigingen weg. Maak dus een export.'],
+  onbeschikbaar: ['Je gegevens worden niet bewaard.', 'Deze browser laat niet toe dat we iets bewaren. Misschien staat privémodus aan. Sluit je de pagina, dan is alles weg. Bewaar dus een kopie voor je stopt.'],
+  vol: ['Je laatste wijzigingen zijn niet bewaard.', 'De opslagruimte van deze browser is vol. Sluit je de pagina, dan zijn je laatste wijzigingen weg. Bewaar dus een kopie.'],
   onleesbaar: ['We kunnen je bewaarde gegevens niet lezen.', 'Er staan gegevens in deze browser, maar ze zijn beschadigd. We laten ze staan. Wat je nu invult, wordt niet bewaard tot je hieronder kiest.'],
   'te-nieuw': ['Je bewaarde gegevens komen uit een nieuwere versie.', 'Herlaad de pagina, misschien krijg je dan de nieuwste versie. We laten de gegevens staan. Wat je nu invult, wordt niet bewaard tot je hieronder kiest.'],
 };
@@ -82,7 +82,7 @@ function zetProbleem(nieuw) {
   plek.replaceChildren(
     el('p', {}, el('strong', {}, titel), ` ${uitleg}`),
     el('div', { class: 'knoppen' },
-      el('button', { type: 'button', class: 'knop', onclick: exporteerNu }, 'Exporteer wat je nu ziet'),
+      el('button', { type: 'button', class: 'knop', onclick: exporteerNu }, 'Bewaar een kopie'),
       geblokkeerd && [
         el('button', { type: 'button', class: 'knop', onclick: () => download('schoolschrift-oude-gegevens.txt', opslag.ruweTekst() ?? '', 'text/plain') }, 'Download de oude gegevens'),
         el('button', { type: 'button', class: 'knop', onclick: beginOpnieuw }, 'Begin opnieuw'),
@@ -146,7 +146,7 @@ function exporteerNu() {
   const nu = new Date();
   const dag = [nu.getFullYear(), nu.getMonth() + 1, nu.getDate()].map((x) => String(x).padStart(2, '0')).join('-');
   download(`schoolschrift-${dag}.json`, exporteer(staat), 'application/json');
-  meld('Je export is gemaakt');
+  meld('Je kopie staat bij je downloads');
 }
 
 /* Toont hoogstens tien regels, zodat het venster leesbaar blijft. */
@@ -157,17 +157,17 @@ function opsomming(regels) {
 
 const weigerImport = (fouten) => vraag({
   titel: 'Dit bestand kunnen we niet gebruiken',
-  inhoud: [opsomming(fouten), 'Er is niets veranderd aan je gegevens. Kies een bestand dat je met Schoolschrift exporteerde.'],
+  inhoud: [fouten.length === 1 ? fouten[0] : opsomming(fouten), 'Er is niets veranderd aan je gegevens.'],
   ja: 'Sluiten',
 });
 
 async function importeer(bestand) {
-  if (bestand.size > MAX_IMPORT) return weigerImport(['Dit bestand is te groot. Een export van Schoolschrift is veel kleiner.']);
+  if (bestand.size > MAX_IMPORT) return weigerImport([TE_GROOT]);
   let tekst;
   try {
     tekst = await bestand.text();
   } catch {
-    return weigerImport(['Het bestand kon niet gelezen worden.']);
+    return weigerImport(['We konden dit bestand niet openen. Probeer het opnieuw of kies een andere kopie.']);
   }
   const r = controleerImport(tekst);
   if (!r.ok) return weigerImport(r.fouten);
@@ -175,17 +175,17 @@ async function importeer(bestand) {
   const vervangt = m.heeftInhoud(staat) || probleem === 'onleesbaar' || probleem === 'te-nieuw';
   const aantalEigen = r.staat.eigenCriteria.length;
   const zeker = await vraag({
-    titel: vervangt ? 'Je gegevens vervangen?' : 'Dit bestand importeren?',
+    titel: vervangt ? 'Je gegevens vervangen?' : 'Deze kopie terugzetten?',
     inhoud: [
-      'Dit staat in het bestand:',
+      'Dit staat in de kopie:',
       opsomming([
         ...r.staat.scholen.map((s, i) => `${m.schoolNaam(s, i)}: ${m.telIngevuld(r.staat, s).ingevuld} ingevuld`),
         ...(aantalEigen ? [aantalEigen === 1 ? '1 eigen criterium' : `${aantalEigen} eigen criteria`] : []),
       ]),
-      ...(r.weggelaten.length ? ['Dit kennen we niet en laten we weg:', opsomming(r.weggelaten)] : []),
+      ...(r.weggelaten.length ? ['Dit kunnen we niet overnemen:', opsomming(r.weggelaten)] : []),
       ...(vervangt ? ['Alles wat nu in deze browser bewaard is, wordt vervangen. Je kunt dat niet ongedaan maken.'] : []),
     ],
-    ja: vervangt ? 'Vervang mijn gegevens' : 'Importeer',
+    ja: vervangt ? 'Vervang mijn gegevens' : 'Zet de kopie terug',
     nee: 'Niets veranderen',
   });
   if (!zeker) return;
@@ -195,13 +195,13 @@ async function importeer(bestand) {
   opslag.geefVrij();
   bewaar();
   toonWeergave(scherm.weergave);
-  meld('Het bestand is geïmporteerd');
+  meld('Je kopie is teruggezet');
 }
 
 async function wisAlles() {
   const zeker = await vraag({
     titel: 'Alles wissen?',
-    inhoud: ['Alle scholen, antwoorden en eigen criteria verdwijnen uit deze browser. Je kunt dat niet ongedaan maken. Maak eerst een export als je iets wilt bijhouden.'],
+    inhoud: ['Alle scholen, antwoorden en eigen criteria verdwijnen uit deze browser. Je kunt dat niet ongedaan maken. Bewaar eerst een kopie als je iets wilt bijhouden.'],
     ja: 'Wis alles',
     nee: 'Niets wissen',
   });

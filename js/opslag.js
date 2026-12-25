@@ -6,7 +6,7 @@
 import { KLEUREN } from './criteria.js';
 import {
   alleCriteria, heeftJuistType, heeftOpties, INGEBOUWDE_IDS, isLeeg, isVeiligId, MAX_EIGEN_CRITERIA, MAX_LABEL,
-  MAX_OPTIES, MAX_SCHOLEN, MAX_SCHOOLVELD, MAX_TAG, TYPES, VERBODEN_IDS, VERSIE, vrijeKleur,
+  MAX_OPTIES, MAX_SCHOLEN, MAX_SCHOOLVELD, MAX_TAG, TYPES, schoolNaam, VERBODEN_IDS, VERSIE, vrijeKleur,
 } from './model.js';
 
 export const SLEUTEL = 'schoolschrift';
@@ -32,66 +32,53 @@ const isObject = (x) => typeof x === 'object' && x !== null && !Array.isArray(x)
 const isTekst = (x) => typeof x === 'string';
 const dubbel = (ids) => new Set(ids).size !== ids.length;
 
-/* Heeft het geheel de juiste vorm? Geeft een lijst van fouten in gewone taal. */
-export function controleerVorm(data) {
-  if (!isObject(data)) return ['Dit zijn geen gegevens van Schoolschrift.'];
-  const fouten = [];
-  if (!Array.isArray(data.scholen) || data.scholen.length === 0) fouten.push('Er staan geen scholen in.');
-  else if (data.scholen.length > MAX_SCHOLEN) fouten.push(`Er staan ${data.scholen.length} scholen in. Hoogstens ${MAX_SCHOLEN} kan.`);
-  else {
-    data.scholen.forEach((s, i) => {
-      const wie = `School ${i + 1}`;
-      if (!isObject(s)) return void fouten.push(`${wie} is geen geldige school.`);
-      if (!isVeiligId(s.id)) fouten.push(`${wie} heeft geen geldig id.`);
-      for (const veld of ['naam', 'gemeente', 'website', 'kleur']) {
-        if (!isTekst(s[veld])) fouten.push(`${wie}: "${veld}" ontbreekt of is geen tekst.`);
-      }
-      if (!isObject(s.waarden)) fouten.push(`${wie}: de antwoorden ontbreken.`);
-    });
-    if (dubbel(data.scholen.map((s) => s?.id))) fouten.push('Twee scholen hebben hetzelfde id.');
-  }
-  if (!Array.isArray(data.eigenCriteria)) fouten.push('De lijst met eigen criteria ontbreekt.');
-  else {
-    data.eigenCriteria.forEach((c, i) => {
-      const wie = `Eigen criterium ${i + 1}`;
-      if (!isObject(c)) return void fouten.push(`${wie} is niet geldig.`);
-      if (!isVeiligId(c.id) || INGEBOUWDE_IDS.has(c.id)) fouten.push(`${wie} heeft geen geldig id.`);
-      if (!isTekst(c.label) || !c.label.trim()) fouten.push(`${wie} heeft geen naam.`);
-      if (!isTekst(c.categorie)) fouten.push(`${wie} heeft geen categorie.`);
-      if (!TYPES.some((t) => t.id === c.type)) fouten.push(`${wie} heeft een onbekend type.`);
-      if (heeftOpties(c.type)) {
-        const goed = Array.isArray(c.opties) && c.opties.length > 0
-          && c.opties.every((o) => isObject(o) && isVeiligId(o.id) && isTekst(o.label) && o.label.trim());
-        if (!goed || dubbel(c.opties.map((o) => o.id))) fouten.push(`${wie} heeft geen geldige keuzes.`);
-      }
-    });
-    if (dubbel(data.eigenCriteria.map((c) => c?.id))) fouten.push('Twee eigen criteria hebben hetzelfde id.');
-  }
-  for (const [veld, naam] of [['verborgen', 'verborgen criteria'], ['belangrijk', 'belangrijke criteria']]) {
-    if (!Array.isArray(data[veld]) || !data[veld].every(isTekst)) fouten.push(`De lijst met ${naam} ontbreekt of klopt niet.`);
-  }
-  return fouten;
+const BESCHADIGD = 'Dit bestand is beschadigd of komt niet van Schoolschrift. Kies een andere kopie.';
+export const TE_GROOT = 'Dit bestand is te groot om een kopie van Schoolschrift te zijn. Kies een andere kopie.';
+
+const isSchool = (s) => isObject(s) && isVeiligId(s.id) && isObject(s.waarden)
+  && ['naam', 'gemeente', 'website', 'kleur'].every((veld) => isTekst(s[veld]));
+
+const isOptie = (o) => isObject(o) && isVeiligId(o.id) && isTekst(o.label) && o.label.trim() !== '';
+
+function isEigenCriterium(c) {
+  if (!isObject(c) || !isVeiligId(c.id) || INGEBOUWDE_IDS.has(c.id)) return false;
+  if (!isTekst(c.label) || !c.label.trim() || !isTekst(c.categorie) || !TYPES.some((t) => t.id === c.type)) return false;
+  if (c.teltMee !== undefined && typeof c.teltMee !== 'boolean') return false;
+  if (!heeftOpties(c.type)) return true;
+  return Array.isArray(c.opties) && c.opties.length > 0 && c.opties.every(isOptie) && !dubbel(c.opties.map((o) => o.id));
 }
 
-/* Leest opgeslagen tekst: { status: 'ok', staat }, 'onleesbaar' (met fouten) of 'te-nieuw'. */
+/* Heeft het geheel de juiste vorm? Geeft null, of een fout die de bezoeker mag lezen. */
+function vormfout(data) {
+  const { scholen, eigenCriteria, verborgen, belangrijk } = data;
+  if (Array.isArray(scholen) && scholen.length > MAX_SCHOLEN) {
+    return `Er staan ${scholen.length} scholen in dit bestand. Schoolschrift kan er hoogstens ${MAX_SCHOLEN} aan.`;
+  }
+  const goed = Array.isArray(scholen) && scholen.length > 0 && scholen.every(isSchool) && !dubbel(scholen.map((s) => s.id))
+    && Array.isArray(eigenCriteria) && eigenCriteria.every(isEigenCriterium) && !dubbel(eigenCriteria.map((c) => c.id))
+    && [verborgen, belangrijk].every((lijst) => Array.isArray(lijst) && lijst.every(isTekst));
+  return goed ? null : BESCHADIGD;
+}
+
+/* Leest opgeslagen tekst: { status: 'ok', staat }, 'onleesbaar' (met een fout) of 'te-nieuw'. */
 export function ontleed(tekst) {
   let data;
   try {
     data = JSON.parse(tekst);
   } catch {
-    return { status: 'onleesbaar', fouten: ['De tekst is geen geldige JSON.'] };
+    return { status: 'onleesbaar', fout: BESCHADIGD };
   }
   if (!isObject(data) || !Number.isInteger(data.versie) || data.versie < 1) {
-    return { status: 'onleesbaar', fouten: ['Er staat geen versienummer van Schoolschrift in.'] };
+    return { status: 'onleesbaar', fout: BESCHADIGD };
   }
   if (data.versie > VERSIE) return { status: 'te-nieuw' };
   try {
     data = migreer(data);
   } catch {
-    return { status: 'onleesbaar', fouten: [`Versie ${data.versie} kan niet omgezet worden.`] };
+    return { status: 'onleesbaar', fout: BESCHADIGD };
   }
-  const fouten = controleerVorm(data);
-  return fouten.length ? { status: 'onleesbaar', fouten } : { status: 'ok', staat: data };
+  const fout = vormfout(data);
+  return fout ? { status: 'onleesbaar', fout } : { status: 'ok', staat: data };
 }
 
 /* ---------- Export en import ---------- */
@@ -114,39 +101,40 @@ function heeftVerbodenNaam(data) {
 
 /*
  * Controleert een importbestand volledig, zonder iets te veranderen.
- * Een fout type maakt het hele bestand ongeldig: { ok: false, fouten }.
- * Wat we niet kennen, laten we weg en melden we: { ok: true, staat, weggelaten }.
+ * Klopt de structuur niet, dan is het hele bestand ongeldig: { ok: false, fouten }.
+ * Een antwoord dat niet past en wat we niet kennen, laten we weg en melden we:
+ * { ok: true, staat, weggelaten }. De teksten zijn voor de bezoeker, dus zonder technische namen.
  */
 export function controleerImport(ruw) {
   const nee = (...fouten) => ({ ok: false, fouten });
-  if (ruw.length > MAX_IMPORT) return nee('Dit bestand is te groot. Een export van Schoolschrift is veel kleiner.');
+  if (ruw.length > MAX_IMPORT) return nee(TE_GROOT);
   const tekst = ruw.replace(/^\uFEFF/, '');
   const gelezen = ontleed(tekst);
-  if (gelezen.status === 'te-nieuw') return nee('Dit bestand komt uit een nieuwere versie van Schoolschrift. Herlaad de pagina en probeer het opnieuw.');
-  if (gelezen.status !== 'ok') return nee(...gelezen.fouten);
-  if (heeftVerbodenNaam(JSON.parse(tekst))) return nee('Er staat een naam in die om veiligheidsredenen niet mag.');
+  if (gelezen.status === 'te-nieuw') return nee('Deze kopie komt uit een nieuwere versie van Schoolschrift. Herlaad de pagina en probeer het opnieuw.');
+  if (gelezen.status !== 'ok') return nee(gelezen.fout);
+  if (heeftVerbodenNaam(JSON.parse(tekst))) return nee(BESCHADIGD);
 
   const bron = gelezen.staat;
   const fouten = [];
   const weggelaten = [];
-  const laatWeg = (object, bekend, waar) => {
-    for (const k of Object.keys(object)) if (!bekend.includes(k)) weggelaten.push(`Onbekend veld "${k.slice(0, 60)}" ${waar}`);
+  let onbekend = false; // velden of ids waar we geen leesbare naam voor hebben
+  const zoekOnbekend = (object, bekend) => {
+    if (Object.keys(object).some((k) => !bekend.includes(k))) onbekend = true;
   };
 
-  laatWeg(bron, ['versie', 'scholen', 'eigenCriteria', 'verborgen', 'belangrijk'], 'in het bestand');
+  zoekOnbekend(bron, ['versie', 'scholen', 'eigenCriteria', 'verborgen', 'belangrijk']);
 
-  if (bron.eigenCriteria.length > MAX_EIGEN_CRITERIA) fouten.push(`Er staan meer dan ${MAX_EIGEN_CRITERIA} eigen criteria in.`);
+  if (bron.eigenCriteria.length > MAX_EIGEN_CRITERIA) fouten.push(`Er staan ${bron.eigenCriteria.length} eigen criteria in dit bestand. Schoolschrift kan er hoogstens ${MAX_EIGEN_CRITERIA} aan.`);
   const eigenCriteria = bron.eigenCriteria.map((c) => {
     const kort = c.label.slice(0, 60);
     if (c.label.length > MAX_LABEL) fouten.push(`De naam van het eigen criterium "${kort}" is te lang.`);
-    if (c.teltMee !== undefined && typeof c.teltMee !== 'boolean') fouten.push(`Bij "${kort}" klopt "telt mee" niet.`);
     const bekend = ['id', 'categorie', 'label', 'type'];
     const nieuw = { id: c.id, categorie: c.categorie, label: c.label, type: c.type };
     if (heeftOpties(c.type)) {
       bekend.push('opties');
-      if (c.opties.length > MAX_OPTIES || c.opties.some((o) => o.label.length > MAX_TAG)) fouten.push(`De keuzes bij "${kort}" zijn te lang of met te veel.`);
+      if (c.opties.length > MAX_OPTIES || c.opties.some((o) => o.label.length > MAX_TAG)) fouten.push(`De keuzes bij "${kort}" zijn te lang, of het zijn er te veel.`);
       nieuw.opties = c.opties.map((o) => {
-        laatWeg(o, ['id', 'label'], `bij een keuze van "${kort}"`);
+        zoekOnbekend(o, ['id', 'label']);
         return { id: o.id, label: o.label };
       });
     }
@@ -154,44 +142,45 @@ export function controleerImport(ruw) {
       bekend.push('teltMee');
       if (c.teltMee === true) nieuw.teltMee = true;
     }
-    laatWeg(c, bekend, `bij het eigen criterium "${kort}"`);
+    zoekOnbekend(c, bekend);
     return nieuw;
   });
 
   const criteria = new Map(alleCriteria({ eigenCriteria }).map((c) => [c.id, c]));
   const scholen = [];
   bron.scholen.forEach((s, i) => {
-    const wie = s.naam.trim().slice(0, 60) || `School ${i + 1}`;
-    laatWeg(s, ['id', 'naam', 'gemeente', 'website', 'kleur', 'waarden'], `bij ${wie}`);
+    const wie = schoolNaam(s, i).slice(0, 60);
+    zoekOnbekend(s, ['id', 'naam', 'gemeente', 'website', 'kleur', 'waarden']);
     for (const [veld, max] of Object.entries(MAX_SCHOOLVELD)) {
-      if (s[veld].length > max) fouten.push(`${wie}: "${veld}" is te lang.`);
+      if (s[veld].length > max) fouten.push(`${wie}: de ${veld} is te lang.`);
     }
     let { kleur } = s;
     if (!KLEUREN.some((k) => k.id === kleur)) {
       kleur = vrijeKleur([...scholen, ...bron.scholen.slice(i + 1)]);
-      weggelaten.push(`Onbekende kleur bij ${wie}`);
+      weggelaten.push(`${wie}: de kleur kennen we niet. De school krijgt een andere kleur.`);
     }
     const waarden = {};
     for (const [id, w] of Object.entries(s.waarden)) {
       const c = criteria.get(id);
-      if (!c) weggelaten.push(`Antwoord op een onbekend criterium "${id.slice(0, 60)}" bij ${wie}`);
-      else if (!heeftJuistType(c, w)) fouten.push(`${wie}: het antwoord bij "${c.label}" klopt niet.`);
+      if (!c) onbekend = true;
+      else if (!heeftJuistType(c, w)) weggelaten.push(`${wie}: het antwoord bij "${c.label}" klopt niet.`);
       else if (heeftOpties(c.type)) {
         const gekozen = [w].flat();
         const bekend = c.opties.map((o) => o.id).filter((o) => gekozen.includes(o));
-        if (gekozen.some((o) => !bekend.includes(o))) weggelaten.push(`Onbekende keuze bij "${c.label}" van ${wie}`);
+        if (gekozen.some((o) => !bekend.includes(o))) weggelaten.push(`${wie}: een keuze bij "${c.label}" kennen we niet.`);
         if (bekend.length) waarden[id] = c.type === 'keuze' ? bekend[0] : bekend;
       } else if (!isLeeg(w)) waarden[id] = w;
     }
     scholen.push({ id: s.id, naam: s.naam, gemeente: s.gemeente, website: s.website, kleur, waarden });
   });
 
-  const kiesIds = (lijst, naam) => [...new Set(lijst)].filter((id) => {
-    if (!criteria.has(id)) weggelaten.push(`Onbekend criterium "${id.slice(0, 60)}" in de lijst met ${naam} criteria`);
+  const kiesIds = (lijst) => [...new Set(lijst)].filter((id) => {
+    if (!criteria.has(id)) onbekend = true;
     return criteria.has(id);
   });
-  const verborgen = kiesIds(bron.verborgen, 'verborgen');
-  const belangrijk = kiesIds(bron.belangrijk, 'belangrijke');
+  const verborgen = kiesIds(bron.verborgen);
+  const belangrijk = kiesIds(bron.belangrijk);
+  if (onbekend) weggelaten.push('Een deel van het bestand kennen we niet. Dat nemen we niet over.');
 
   if (fouten.length) return nee(...fouten);
   return { ok: true, weggelaten, staat: { versie: VERSIE, scholen, eigenCriteria, verborgen, belangrijk } };
