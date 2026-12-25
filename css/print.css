@@ -32,3 +32,9 @@ body > :not(#afdruk) { display: none !important; }
 .druk .label { padding: 0 1mm; border-color: #000; background: none; color: #000; }
 /* Op papier is er plaats: korte namen niet afknippen. */
 .druk .school-naam, .druk .gemeente { display: block; overflow: visible; }
+
+/* Het blad voor de infodag: twee lijnen om op te schrijven. */
+.druk .schrijflijn { display: block; height: 11mm; background: none; border-bottom: .25mm dotted #000; position: relative; }
+.druk .schrijflijn::before { content: ""; position: absolute; inset: 5mm 0 auto; border-top: .25mm dotted #000; }
+.druk .stand { font-size: 8pt; font-weight: 600; }
+.druk .herkomst { font-size: 7pt; }

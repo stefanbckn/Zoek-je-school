@@ -2,6 +2,11 @@
 
 ## Nog niet uitgebracht
 
+- Neem scholen over uit de vergelijker van Zoek je school. Je kiest zelf welke, en wat je al schreef
+  blijft staan. Bij elk overgenomen gegeven staat het schooljaar.
+- Kind en ouders kiezen elk apart of een school overblijft, twijfel is of afvalt, met een reden.
+  Scholen die voor allebei afvallen, kun je in de vergelijking verbergen.
+- Druk een blad af voor de infodag, met lijnen om op te schrijven.
 - De scholen staan als kaarten zoals op Zoek je school, met een gekleurd label. Op een breed scherm
   staan ze links en het formulier rechts.
 - De kleurkeuze toont de naam van elke kleur in de kleur zelf.

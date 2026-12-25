@@ -3,6 +3,7 @@ import { download, el, meld, metFocus, vraag } from './dom.js';
 import { maakInvullen } from './invullen.js';
 import * as m from './model.js';
 import { controleerImport, exporteer, maakOpslag, MAX_IMPORT, ontleed, SLEUTEL, TE_GROOT } from './opslag.js';
+import { bekijkOvername, isOvername, leesOvername, neemOver } from './overname.js';
 import { maakVergelijking } from './tabel.js';
 import { maakVoorbeeld } from './voorbeeld.js';
 
@@ -20,9 +21,10 @@ const SCHERMSLEUTEL = 'schoolschrift-scherm';
 const beginScherm = () => ({
   weergave: 'invullen',
   schoolId: null,
-  open: ['gegevens', 'studieaanbod'],
+  open: ['gegevens', 'studieaanbod', 'keuze'],
   enkelVerschillen: false,
   belangrijkBoven: false,
+  zonderAfgevallen: false,
   paar: [],
 });
 
@@ -225,6 +227,77 @@ vind('bestand').addEventListener('change', () => {
 });
 vind('wis').addEventListener('click', wisAlles);
 
+/* ---------- Overnemen van Zoek je school ---------- */
+
+/* Een lijst met vakjes. Zodra het schrift vol is, kun je er geen meer bij aanvinken. */
+function keuzeVanScholen({ scholen, vrij }) {
+  let over = vrij;
+  const regels = scholen.map(({ school, bestaat }, i) => {
+    const aan = bestaat || over > 0;
+    if (aan && !bestaat) over -= 1;
+    const invoer = el('input', { type: 'checkbox', id: `neem-${i}`, checked: aan, onchange: () => pasAan() });
+    const node = el('li', {}, el('label', { class: 'keuze' }, invoer, el('span', {}, el('strong', {}, school.naam), el('span', { class: 'gemeente' },
+      [school.herkomst.adres, school.gemeente].filter(Boolean).join(', ')),
+    bestaat && el('span', { class: 'hint' }, 'Staat al in je schrift. We vullen enkel aan wat nog leeg is.'))));
+    return { school, bestaat, invoer, node };
+  });
+  const pasAan = () => {
+    const aantal = regels.filter((r) => !r.bestaat && r.invoer.checked).length;
+    for (const r of regels) r.invoer.disabled = !r.bestaat && !r.invoer.checked && aantal >= vrij;
+  };
+  pasAan();
+  return { node: el('ul', { class: 'overname' }, regels.map((r) => r.node)), gekozen: () => regels.filter((r) => r.invoer.checked).map((r) => r.school) };
+}
+
+async function verwerkLink() {
+  if (!isOvername(location.hash)) return;
+  const gelezen = leesOvername(location.hash);
+  // Meteen uit de adresbalk: zo neem je bij herladen of delen niet per ongeluk hetzelfde mee.
+  history.replaceState(null, '', location.pathname + location.search);
+  if (eigen) wisselVoorbeeld(false);
+  if (vind('venster').open) vind('venster').close('');
+  if (!gelezen.ok) {
+    await vraag({ titel: 'We konden de scholen niet overnemen', inhoud: [gelezen.fout, 'Er is niets veranderd aan je gegevens.'], ja: 'Sluiten' });
+    return;
+  }
+  const plan = bekijkOvername(staat, gelezen.scholen);
+  const nieuw = plan.scholen.filter((s) => !s.bestaat).length;
+  if (plan.vrij === 0 && nieuw === plan.scholen.length) {
+    await vraag({
+      titel: 'Je schrift is vol',
+      inhoud: [`Er staan al ${m.MAX_SCHOLEN} scholen in. Verwijder er eerst een bij "Gegevens van de school" en klik dan op Zoek je school opnieuw op "Verder in Schoolschrift".`, 'Er is niets veranderd aan je gegevens.'],
+      ja: 'Sluiten',
+    });
+    return;
+  }
+  const keuze = keuzeVanScholen(plan);
+  const zeker = await vraag({
+    titel: 'Deze scholen in je schrift zetten?',
+    inhoud: [
+      keuze.node,
+      ...(nieuw > plan.vrij ? [plan.vrij === 0 ? 'Er is geen plaats meer voor een nieuwe school.' : `Er is nog plaats voor ${plan.vrij === 1 ? '1 nieuwe school' : `${plan.vrij} nieuwe scholen`}.`] : []),
+      'De naam, de gemeente, de website, het studieaanbod en soms het aantal leerlingen zijn dan al ingevuld. Wat jullie zelf schreven, blijft staan.',
+      'Alles wordt enkel in deze browser bewaard. Wie dezelfde computer en browser gebruikt, kan het lezen. Onderaan de pagina kun je alles wissen.',
+    ],
+    ja: 'Zet in mijn schrift',
+    nee: 'Niet overnemen',
+  });
+  const gekozen = keuze.gekozen();
+  if (!zeker || !gekozen.length) return;
+  // Terwijl het venster openstond, kan een ander tabblad iets veranderd hebben: reken opnieuw.
+  const r = neemOver(staat, gekozen);
+  wijzig(() => r.staat);
+  if (r.eersteId) zetScherm({ schoolId: r.eersteId });
+  toonWeergave('invullen');
+  const aantal = gekozen.length - r.geweigerd.length;
+  meld(aantal === 1 ? '1 school staat in je schrift' : `${aantal} scholen staan in je schrift`);
+  if (r.geweigerd.length) {
+    await vraag({ titel: 'Niet alles is overgenomen', inhoud: ['Er was geen plaats meer voor:', opsomming(r.geweigerd.map((s) => s.naam))], ja: 'Sluiten' });
+  }
+}
+
+window.addEventListener('hashchange', verwerkLink);
+
 /* ---------- Voorbeeld ---------- */
 
 function wisselVoorbeeld(aan) {
@@ -299,3 +372,4 @@ vind('laadmelding').remove();
 vind('weergaven').hidden = false;
 vind('bewaren').hidden = false;
 teken();
+verwerkLink();

@@ -15,7 +15,8 @@ test('geen enkel script zet HTML uit tekst op de pagina', () => {
 
 test('geen externe requests, cookies of inline code', () => {
   for (const [f, bron] of js) assert.doesNotMatch(bron, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|document\.cookie/, f);
-  assert.doesNotMatch(html, /https?:\/\//);
+  // Enkel een gewone link naar Zoek je school mag, want die haalt niets op tot je klikt.
+  assert.doesNotMatch(html.replaceAll('<a href="https://zoekjeschool.be/">', ''), /https?:\/\//);
   assert.doesNotMatch(html, /\sstyle=|\son\w+=|<style|<script(?![^>]*\bsrc=)/);
   for (const f of readdirSync(new URL('css/', map))) assert.doesNotMatch(lees(`css/${f}`), /@import|url\((?!"\.\.\/fonts\/)/, f);
 });
