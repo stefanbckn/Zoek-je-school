@@ -22,7 +22,9 @@ Waarom het palet is wat het is:
   `var(--c-kaart)` laat uitschrijven. ⚠️ **Zonder `inline` vriest Tailwind de waarde in op
   buildtijd en schakelt het thema niet mee.**
 - **Titels, knoppen en keuzeknoppen staan één keer in `src/index.css`**, voor alle pagina's samen:
-  `.paginatitel`, `.tussentitel`, `.knop` (met `.hoofdknop` voor de gevulde) en `.keuzeknop`. Bouw ze
+  `.paginatitel`, `.tussentitel`, `.knop` (met `.hoofdknop` voor de gevulde), `.keuzeknop` en `.keuzelijst`
+  (elke zichtbare `<select>`: anders bepaalt Safari op een iPhone zelf de hoogte). Wat naast elkaar
+  staat, is even hoog. Bouw ze
   niet na met losse utilities: zo waren er vier soorten keuzeknop ontstaan (gelijkgetrokken op vraag
   van de gebruiker, 25/12/2026). **De stijl is die van "Uitleg voor ouders": licht.** Titels niet vetter dan
   600 en zonder smallere letterspatie, knoppen 500, op een breed scherm klein. Vetter en groter is

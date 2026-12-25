@@ -120,6 +120,7 @@ export function maakVergelijking(houder, afdruk, ctx) {
     const lijst = (plaats, tekst) => {
       const id = `paar-${plaats}`;
       const invoer = el('select', {
+        class: 'keuzelijst',
         id,
         onchange: () => {
           ctx.zetScherm({ paar: wijzigPaar(paar, plaats, invoer.value) });

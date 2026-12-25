@@ -151,7 +151,7 @@ export function maakInvullen(houder, ctx) {
   }
 
   function keuzelijst({ criterium, id, hint, lees, zet }) {
-    const invoer = el('select', { id, 'aria-describedby': hint && `${id}-hint`, onchange: () => zet(invoer.value || undefined) },
+    const invoer = el('select', { class: 'keuzelijst', id, 'aria-describedby': hint && `${id}-hint`, onchange: () => zet(invoer.value || undefined) },
       el('option', { value: '' }, 'Nog niet ingevuld'),
       criterium.opties.map((o) => el('option', { value: o.id }, o.label)));
     return {
@@ -422,8 +422,8 @@ export function maakInvullen(houder, ctx) {
   function maakFormulier() {
     const foutPlek = (id) => el('p', { class: 'fout', id, hidden: true });
     const naamVak = el('input', { id: 'nieuw-label', type: 'text', autocomplete: 'off', 'aria-describedby': 'nieuw-label-fout' });
-    const categorie = el('select', { id: 'nieuw-categorie' }, CATEGORIEEN.map((c) => el('option', { value: c.id }, c.naam)));
-    const type = el('select', { id: 'nieuw-type', onchange: () => pasAan() }, m.TYPES.map((t) => el('option', { value: t.id }, t.label)));
+    const categorie = el('select', { class: 'keuzelijst', id: 'nieuw-categorie' }, CATEGORIEEN.map((c) => el('option', { value: c.id }, c.naam)));
+    const type = el('select', { class: 'keuzelijst', id: 'nieuw-type', onchange: () => pasAan() }, m.TYPES.map((t) => el('option', { value: t.id }, t.label)));
     const opties = el('textarea', { id: 'nieuw-opties', rows: 4, 'aria-describedby': 'nieuw-opties-hint nieuw-opties-fout' });
     const teltMee = el('input', { type: 'checkbox', id: 'nieuw-telt-mee' });
     const fouten = { label: foutPlek('nieuw-label-fout'), opties: foutPlek('nieuw-opties-fout') };

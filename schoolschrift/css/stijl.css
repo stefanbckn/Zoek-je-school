@@ -126,8 +126,9 @@
   padding: .5rem .65rem;
   border: 1px solid var(--rand);
   border-radius: var(--radius-lg);
-  background: var(--vlak);
+  background-color: var(--vlak);
 }
+:where(.schrift) select.keuzelijst { padding-right: 2rem; }
 input.kort { max-width: 12rem; }
 :where(.schrift) textarea { resize: vertical; }
 [aria-invalid="true"] { border-color: var(--fout) !important; border-width: 2px !important; }

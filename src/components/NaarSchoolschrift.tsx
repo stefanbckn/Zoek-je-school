@@ -59,7 +59,7 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
                     onChange={(e) => onKiesNaam(campus.id, e.target.value)}
                     aria-invalid={toonFout && nogOpen}
                     aria-describedby={toonFout && nogOpen ? 'schoolschrift-fout' : undefined}
-                    className="min-h-11 w-full rounded-lg border border-veldrand bg-kaart px-2 text-base text-inkt aria-invalid:border-2 aria-invalid:border-inkt sm:text-sm"
+                    className="keuzelijst min-h-11 w-full rounded-lg border border-veldrand bg-kaart pl-3 text-base text-inkt aria-invalid:border-2 aria-invalid:border-inkt sm:text-sm"
                   >
                     <option value="">Nog niet gekozen</option>
                     {schoolNamen(campus).map((naam) => (

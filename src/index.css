@@ -512,6 +512,22 @@ body {
     cursor: not-allowed;
   }
 
+  /* Een <select> met een eigen pijltje. Safari op een iPhone trekt zich van min-height niets aan
+     zolang het de lijst zelf tekent. Het pijltje is een verloop en geen afbeelding: dat mag van
+     elke CSP en volgt het thema. */
+  .keuzelijst {
+    appearance: none;
+    padding-right: 2rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position:
+      right 1.0625rem center,
+      right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 0.3125rem 0.3125rem;
+  }
+
   /* Kiezen tussen een paar weergaven. De actieve draagt aria-pressed="true",
      aria-checked="true" of aria-current. */
   .keuzeknop {
@@ -521,9 +537,10 @@ body {
     border-radius: var(--radius-lg);
   }
 
+  /* De rand zit rond het geheel: min 2 px, anders is hij hoger dan een .knop ernaast. */
   .keuzeknop > * {
     display: flex;
-    min-height: 2.75rem;
+    min-height: calc(2.75rem - 2px);
     flex: 1;
     align-items: center;
     justify-content: center;
