@@ -214,7 +214,7 @@ export function SearchBar({
             id="straal"
             value={straalKm === null ? 'alles' : straalKm}
             onChange={(e) => onStraalChange(e.target.value === 'alles' ? null : Number(e.target.value))}
-            className="min-h-11 rounded-lg border border-veldrand px-2 py-1.5 text-base md:text-sm"
+            className="min-h-11 rounded-lg border border-veldrand px-2 py-1.5 md:min-h-0 text-base md:text-sm"
           >
             {straalOpties(straalKm).map((o) => (
               <option key={o.label} value={o.waarde === null ? 'alles' : o.waarde}>

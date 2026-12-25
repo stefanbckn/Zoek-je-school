@@ -225,7 +225,7 @@ export function DetailPanel({
           <div className="flex items-start justify-between gap-4">
             <h2
               id="detail-titel"
-              className="max-w-[24ch] text-[1.625rem] leading-tight font-extrabold tracking-tight text-inkt lg:text-2xl"
+              className="max-w-[24ch] text-[1.625rem] leading-tight font-semibold text-inkt lg:text-2xl"
             >
               {school.naam}
             </h2>

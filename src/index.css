@@ -461,16 +461,14 @@ body {
 @layer components {
   .paginatitel {
     font-size: var(--text-2xl);
-    font-weight: 800;
+    font-weight: 600;
     line-height: var(--text-2xl--line-height);
-    letter-spacing: -0.025em;
   }
 
   .tussentitel {
-    font-size: 1.375rem;
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -0.025em;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: var(--text-lg--line-height);
   }
 
   .knop {
@@ -484,7 +482,7 @@ body {
     background: var(--c-kaart);
     color: var(--c-inkt);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 500;
     line-height: var(--text-sm--line-height);
     text-decoration: none;
     cursor: pointer;
@@ -533,7 +531,7 @@ body {
     background: var(--c-kaart);
     color: var(--c-accent);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 500;
     line-height: var(--text-sm--line-height);
     white-space: nowrap;
     cursor: pointer;
@@ -556,7 +554,20 @@ body {
     }
 
     .keuzeknop > * {
-      padding: 0 0.875rem;
+      padding: 0 1rem;
+    }
+  }
+
+  /* Op een telefoon 44 px hoog, voor een vinger. Met een muis mag het kleiner en rustiger. */
+  @media (min-width: 768px) {
+    .knop {
+      min-height: 0;
+      padding-block: 0.4375rem;
+    }
+
+    .keuzeknop > * {
+      min-height: 0;
+      padding-block: 0.25rem;
     }
   }
 

@@ -124,7 +124,7 @@ export function RichtingKiezer({
             setActief(-1)
           }}
           placeholder="bv. Latijn, sport, verzorging"
-          className="min-h-11 w-full rounded-lg border border-veldrand px-3 py-2 text-base md:text-sm focus:border-accent"
+          className="min-h-11 w-full rounded-lg border border-veldrand md:min-h-0 px-3 py-2 text-base md:text-sm focus:border-accent"
         />
         {open && invoer.trim() !== '' && (
           <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-rand bg-kaart shadow-lg md:w-80">

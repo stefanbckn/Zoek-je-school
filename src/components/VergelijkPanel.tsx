@@ -461,7 +461,7 @@ export function VergelijkPanel({
             <div>
               <h2
                 id="vergelijk-titel"
-                className="text-[1.625rem] leading-tight font-extrabold tracking-tight text-inkt lg:text-2xl"
+                className="text-[1.625rem] leading-tight font-semibold text-inkt lg:text-2xl"
               >
                 {campussen.length} scholen naast elkaar
               </h2>

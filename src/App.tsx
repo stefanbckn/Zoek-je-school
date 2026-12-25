@@ -671,7 +671,7 @@ function App() {
                   ref={balkRef}
                   className="sticky top-0 z-20 flex h-[var(--h-resultatenbalk)] items-center justify-between gap-2 border-b border-rand bg-grond px-4 md:static md:z-auto md:border-b-0"
                 >
-                  <div className="flex items-center gap-2 min-[375px]:gap-3">
+                  <div className="flex items-center gap-3">
                     <p className="text-sm text-zacht shrink-0">
                       {zichtbareCampussen.length} resultaten
                     </p>
@@ -679,12 +679,12 @@ function App() {
                       type="button"
                       onClick={() => setFiltersOpen(true)}
                       aria-expanded={filtersOpen}
-                      className="knop px-2 min-[375px]:px-3 md:hidden"
+                      className="knop px-3 md:hidden"
                     >
                       Filters{actieveFilters > 0 ? ` (${actieveFilters})` : ''}
                     </button>
                   </div>
-                  <div className="keuzeknop *:px-2.5 min-[375px]:*:px-3.5" role="group" aria-label="Weergave">
+                  <div className="keuzeknop *:px-4" role="group" aria-label="Weergave">
                     <button
                       type="button"
                       onClick={() => setWeergave('lijst')}

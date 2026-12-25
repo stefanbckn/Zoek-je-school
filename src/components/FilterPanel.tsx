@@ -151,7 +151,7 @@ export function FilterPanel({
           value={tekst}
           onChange={(e) => onTekstChange(e.target.value)}
           placeholder="bv. Atheneum"
-          className="min-h-11 w-full rounded-lg border border-veldrand px-3 py-2 text-base md:text-sm focus:border-accent"
+          className="min-h-11 w-full rounded-lg border border-veldrand md:min-h-0 px-3 py-2 text-base md:text-sm focus:border-accent"
         />
       </div>
 
@@ -223,7 +223,7 @@ export function FilterPanel({
           value={gemeenteZoek}
           onChange={(e) => setGemeenteZoek(e.target.value)}
           placeholder="bv. Mechelen"
-          className="min-h-11 w-full rounded-lg border border-veldrand px-3 py-2 text-base md:text-sm focus:border-accent"
+          className="min-h-11 w-full rounded-lg border border-veldrand md:min-h-0 px-3 py-2 text-base md:text-sm focus:border-accent"
         />
         {/* `relative` is hier geen opsmuk: elk label bevat een `sr-only` span, en die is
             absoluut gepositioneerd. Zonder containing block op deze scroller vallen die 236

@@ -76,11 +76,11 @@
   overflow-wrap: anywhere;
 }
 
-:where(.schrift) :is(h1, h2, h3, h4) { line-height: 1.25; margin: 0; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+:where(.schrift) :is(h1, h2, h3, h4) { line-height: 1.25; margin: 0; font-weight: 600; text-wrap: balance; }
 /* h1 en h2 zijn even groot als .paginatitel en .tussentitel. */
-:where(.schrift) h1 { font-size: 2.125rem; font-weight: 800; line-height: 1.15; }
-:where(.schrift) h2 { font-size: 1.375rem; }
-:where(.schrift) h3 { font-size: 1.05rem; }
+:where(.schrift) h1 { font-size: 2.125rem; line-height: 1.15; }
+:where(.schrift) h2 { font-size: 1.1875rem; line-height: 1.3; }
+:where(.schrift) h3 { font-size: 1rem; }
 :where(.schrift) h4 { font-size: 1rem; }
 :where(.schrift) p { margin: 0 0 .75rem; max-width: 65ch; }
 :where(.schrift) ul { margin: 0; padding: 0; list-style: none; }
@@ -116,7 +116,7 @@
 .knoppen { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .veld { margin: 0 0 1.4rem; padding: 0; border: 0; min-width: 0; }
-.veld > label, .veld > legend { display: block; padding: 0; margin-bottom: .25rem; font-weight: 600; }
+.veld > label, .veld > legend { display: block; padding: 0; margin-bottom: .25rem; font-weight: 500; }
 
 :where(.schrift) :is(input[type="text"], input[type="time"], input[type="date"], select, textarea) {
   display: block;
@@ -175,7 +175,7 @@ input.kort { max-width: 12rem; }
 .school-knop:hover { background: var(--vlak-zacht); }
 .school-knop[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .kaartkop { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
-.kaartkop .school-naam { font-size: 1.125rem; font-weight: 700; }
+.kaartkop .school-naam { font-size: 1rem; font-weight: 600; }
 .school-knop .gemeente, .school-knop .teller { display: block; margin-top: .25rem; }
 .stand { display: block; margin-top: .25rem; font-size: .9rem; font-weight: 600; }
 .school-knop[data-valt-af] .school-naam { color: var(--tekst-zacht); text-decoration: line-through; }
