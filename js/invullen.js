@@ -394,9 +394,9 @@ export function maakInvullen(houder, ctx) {
       meld(plaats >= 0 ? `${wie} is verwijderd` : `${wie} was al verwijderd`);
     };
 
-    const { adres } = m.herkomstVan(school());
+    const { adres, velden: overgenomen } = m.herkomstVan(school());
     return blok('gegevens', 'Gegevens van de school', null,
-      adres && el('p', { class: 'hint' }, `Overgenomen van Zoek je school. Het studieaanbod is dat van alle scholen op dit adres: ${adres}.`),
+      adres && el('p', { class: 'hint' }, `Overgenomen van Zoek je school. Het studieaanbod is dat van alle scholen op dit adres: ${adres}.${Object.hasOwn(overgenomen, 'leerlingen') ? ' Het aantal leerlingen telt alle adressen van de school samen.' : ''}`),
       schoolveld('naam', 'Naam van de school'),
       schoolveld('gemeente', 'Gemeente'),
       schoolveld('website', 'Website', { inputmode: 'url', autocapitalize: 'off', spellcheck: 'false' }),

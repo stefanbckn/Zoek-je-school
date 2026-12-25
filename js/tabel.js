@@ -3,12 +3,12 @@ import { el, meld } from './dom.js';
 import * as m from './model.js';
 import { kiesPaar, maakGroepen, nietMeegeteld, wijzigPaar } from './vergelijk.js';
 
-function celInhoud(cel, invulblad) {
-  if (cel.leeg && invulblad) return [el('span', { class: 'schrijflijn' }), el('span', { class: 'onzichtbaar' }, 'Nog niet ingevuld')];
+function celInhoud(cel, invulblad, ruim) {
+  if (cel.leeg && invulblad) return [el('span', { class: ruim ? 'schrijflijn ruim' : 'schrijflijn' }), el('span', { class: 'onzichtbaar' }, 'Nog niet ingevuld')];
   if (cel.leeg) return el('span', { class: 'leeg' }, 'Nog niet ingevuld');
   if (cel.items) {
     return el('ul', { class: 'cellijst' }, cel.items.map((x) => el('li', {}, x.tekst,
-      x.label && [' ', el('span', { class: `label label-${x.label}` }, x.label === 'alle' ? 'bij alle scholen opgeschreven' : 'alleen hier opgeschreven')])));
+      x.label && !invulblad && [' ', el('span', { class: `label label-${x.label}` }, x.label === 'alle' ? 'bij alle scholen opgeschreven' : 'alleen hier opgeschreven')])));
   }
   if (cel.ontbreekt?.length) {
     return [el('strong', {}, cel.tekst), el('span', { class: 'onvolledig' }, `Nog niet alles ingevuld. Dit ontbreekt: ${cel.ontbreekt.join(', ')}.`)];
@@ -54,7 +54,7 @@ function bouwTabel({ groepen, scholen, vorm, uitleg, wisselBelangrijk, invulblad
 
   const cellen = (rij, hoofding) => rij.cellen.map((cel, i) => el('td', {
     headers: hoofding && `${hoofding} kolom-${scholen[i].school.id}`,
-  }, metHerkomst(scholen[i].school, rij, celInhoud(cel, invulblad))));
+  }, metHerkomst(scholen[i].school, rij, celInhoud(cel, invulblad, rij.ruim))));
   const klasse = (rij) => rij.totaal && 'totaal';
 
   let lijven;

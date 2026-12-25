@@ -33,8 +33,9 @@ body > :not(#afdruk) { display: none !important; }
 /* Op papier is er plaats: korte namen niet afknippen. */
 .druk .school-naam, .druk .gemeente { display: block; overflow: visible; }
 
-/* Het blad voor de infodag: twee lijnen om op te schrijven. */
-.druk .schrijflijn { display: block; height: 11mm; background: none; border-bottom: .25mm dotted #000; position: relative; }
-.druk .schrijflijn::before { content: ""; position: absolute; inset: 5mm 0 auto; border-top: .25mm dotted #000; }
+/* Het blad voor de infodag: een lijn om op te schrijven, of twee waar je meer kwijt wilt. */
+.druk .schrijflijn { display: block; height: 5.5mm; border-bottom: .25mm dotted #000; position: relative; }
+.druk .schrijflijn.ruim { height: 12mm; }
+.druk .ruim::before { content: ""; position: absolute; inset: 5.5mm 0 auto; border-top: .25mm dotted #000; }
 .druk .stand { font-size: 8pt; font-weight: 600; }
 .druk .herkomst { font-size: 7pt; }

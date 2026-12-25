@@ -61,6 +61,7 @@ function maakRij(staat, scholen, criterium) {
   return {
     id: criterium.id,
     label: criterium.label,
+    ruim: Boolean(criterium.lang) || criterium.type === 'tags', // meer schrijfruimte op het invulblad
     belangrijk: staat.belangrijk.includes(criterium.id),
     verschil: heeftVerschil(criterium, scholen),
     cellen,
