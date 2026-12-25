@@ -19,12 +19,12 @@ function celInhoud(cel, invulblad, ruim) {
 const metHerkomst = (school, rij, inhoud) => [inhoud, !rij.totaal && m.herkomstTekst(school, rij.id) && el('span', { class: 'hint herkomst' }, m.herkomstTekst(school, rij.id))];
 
 /* scholen: [{ school, index }] met de plaats in de volledige lijst, want die bepaalt de letter. */
-function schoolkop({ school, index, keuzes }, vorm) {
+function schoolkop({ school, index, keuzes, dubbel }, vorm) {
   const naam = m.schoolNaam(school, index);
   const adres = vorm === 'breed' && m.veiligeLink(school.website);
   return [
     el('span', { class: 'schoolkop' }, el('span', { class: 'chip letter' }, m.schoolLetter(index)), ' ', el('span', { class: 'school-naam' }, naam)),
-    vorm !== 'smal' && school.gemeente.trim() && el('span', { class: 'gemeente' }, school.gemeente.trim()),
+    (vorm !== 'smal' || dubbel) && m.schoolPlaats(school) && el('span', { class: 'gemeente' }, m.schoolPlaats(school)),
     keuzes.some((k) => k.id) && el('span', { class: 'stand' }, keuzes.map((k) => `${k.wie}: ${k.label}`).join('. ')),
     adres && el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Website van ${naam}, opent in een nieuw tabblad` }, 'Website'),
     vorm === 'breed' && !adres && school.website.trim() && el('span', { class: 'gemeente' }, school.website.trim()),
@@ -84,7 +84,14 @@ export function maakVergelijking(houder, afdruk, ctx) {
   let kader = null;
   let invulblad = false; // drukken we een blad om op te schrijven?
 
-  const alleScholen = () => ctx.staat().scholen.map((school, index) => ({ school, index, keuzes: m.keuzes(ctx.staat(), school) }));
+  /* dubbel: een andere school heeft dezelfde naam. Dan staat de plaats er ook op een smal scherm bij. */
+  const alleScholen = () => {
+    const { scholen } = ctx.staat();
+    const zelfde = (a, b) => m.normaliseer(a.naam) === m.normaliseer(b.naam);
+    return scholen.map((school, index) => ({
+      school, index, keuzes: m.keuzes(ctx.staat(), school), dubbel: scholen.some((s) => s !== school && zelfde(s, school)),
+    }));
+  };
   const afgevallen = () => ctx.staat().scholen.filter((s) => m.valtAf(ctx.staat(), s)).length;
   /* Vallen ze allemaal af, dan tonen we ze toch: een lege tabel helpt niemand. */
   const verbergt = () => ctx.scherm().zonderAfgevallen && afgevallen() > 0 && afgevallen() < ctx.staat().scholen.length;

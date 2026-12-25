@@ -277,8 +277,8 @@ export function maakInvullen(houder, ctx) {
       tellers.push(() => {
         const nu = ctx.staat().scholen[i];
         naamPlek.textContent = m.schoolNaam(nu, i);
-        gemeentePlek.textContent = nu.gemeente.trim();
-        gemeentePlek.hidden = !nu.gemeente.trim();
+        gemeentePlek.textContent = m.schoolPlaats(nu);
+        gemeentePlek.hidden = !m.schoolPlaats(nu);
         telPlek.textContent = telTekst(m.telIngevuld(ctx.staat(), nu));
         const gekozen = m.keuzes(ctx.staat(), nu).filter((k) => k.id);
         keuzePlek.textContent = gekozen.map((k) => `${k.wie}: ${k.label}`).join('. ');

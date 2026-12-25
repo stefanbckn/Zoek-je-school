@@ -115,6 +115,9 @@ export function herkomstVan(school) {
   };
 }
 
+/* 'Dorpstraat 1, Testdorp', of enkel de gemeente als we het adres niet kennen. */
+export const schoolPlaats = (school) => [herkomstVan(school).adres, school.gemeente.trim()].filter(Boolean).join(', ');
+
 /* 'Van Zoek je school, schooljaar 2026-2027', of null als het gezin dit zelf invulde. */
 export function herkomstTekst(school, criteriumId) {
   const { velden } = herkomstVan(school);
