@@ -81,12 +81,9 @@ function ingang(href: string, label: string, actief: boolean): string {
 
 /**
  * De themaknop. De opmaak is overgenomen van ThemaToggle.tsx; public/thema-knop.js zet de
- * actieve stand en bewaart de keuze. De twee klassenreeksen staan als data-attribuut op de
- * groep, zodat het script ze niet nog eens hoeft te kennen: één plaats om aan te passen.
+ * actieve stand en bewaart de keuze.
  */
 function themaknop(): string {
-  const actief = 'bg-kop-inkt text-kop font-semibold'
-  const inactief = 'text-kop-inkt/80 hover:bg-kop-inkt/15 hover:text-kop-inkt'
   const opties: [string, string, string][] = [
     ['licht', 'Licht', 'Altijd lichte weergave'],
     ['systeem', 'Systeem', 'Volg de instelling van je toestel'],
@@ -96,14 +93,12 @@ function themaknop(): string {
           role="radiogroup"
           aria-label="Weergave"
           data-themaknop
-          data-actief="${actief}"
-          data-inactief="${inactief}"
-          class="flex shrink-0 items-center gap-0.5 rounded-full border border-kop-inkt/25 bg-kop-inkt/10 p-[3px] text-xs"
+          class="keuzeknop keuzeknop-kop"
         >
 ${opties
   .map(
     ([waarde, label, titel]) =>
-      `          <button type="button" role="radio" aria-checked="false" title="${titel}" data-thema="${waarde}" class="rounded-full px-2.5 py-1 transition-colors ${inactief}">${label}</button>`,
+      `          <button type="button" role="radio" aria-checked="false" title="${titel}" data-thema="${waarde}">${label}</button>`,
   )
   .join('\n')}
         </div>`

@@ -25,6 +25,13 @@ waarop je per school noteert wat je hoort op de infodag. Ze vervangt "Jullie keu
 - **Je drukt er ook een blad af** om mee te nemen naar de infodag. De knop staat bij "Vergelijken".
 - **"Schoolschrift" staat in de balk bovenaan**, zodat je je notities later vlot terugvindt.
 
+**De pagina's zien er nu meer uit als één site**
+
+- **Titels, knoppen en keuzeknoppen zijn overal hetzelfde.** Kiezen tussen lijst en kaart, tussen
+  graden, tussen jaren of tussen licht en donker gaat nu telkens met dezelfde soort knop.
+- **Invoervelden hebben een donkerdere rand**, zodat je beter ziet waar je kan typen.
+- **Links in de uitleg hebben dezelfde kleur als elders.** Ze waren grijs.
+
 "Jullie keuze" is weg, en dus ook de volgorde die het uit jullie gewichten berekende. Schoolschrift
 geeft geen score, en je schrijft je kind er niet mee in. Een onthaaljaar voor anderstalige nieuwkomers en hoger beroepsonderwijs gaan niet
 mee. Je schrift staat op één toestel; naar een ander toestel gaat het met een kopie als bestand.

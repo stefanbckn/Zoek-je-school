@@ -421,27 +421,26 @@ function App() {
     <>
       {/* De matrix staat vooraan: het is de enige knop hier die iets aan de resultaten doet
           in plaats van uit te leggen. */}
-      <button type="button" onClick={() => update({ matrix: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+      <button type="button" onClick={() => update({ matrix: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-left text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Alle richtingen
       </button>
       {/* De uitleg staat vóór "Over deze site": wie hier klikt zit meestal vast in het zoeken
           zelf, niet in de vraag waar de gegevens vandaan komen. */}
-      <button type="button" onClick={() => update({ help: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+      <button type="button" onClick={() => update({ help: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-left text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Hoe werkt deze site?
       </button>
-      {/* Een link en geen knop, want dit item verlaat de pagina in
-          plaats van een paneel te openen. Het pijltje maakt dat verschil zichtbaar vóór de
-          klik. Bewust géén target="_blank": de browserknop terug brengt de bezoeker op zijn
-          zoekopdracht terug, want die staat volledig in de querystring. */}
+      {/* Een link en geen knop, want dit item verlaat de pagina. Bewust géén target="_blank": de
+          browserknop terug brengt de bezoeker op zijn zoekopdracht terug, want die staat volledig
+          in de querystring. */}
       <a href="/uitleg/" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
-        Uitleg voor ouders <span aria-hidden="true">&#8599;</span>
+        Uitleg voor ouders
       </a>
       {/* Wie later terugkomt, moet zijn notities vinden zonder eerst opnieuw te vergelijken.
           referrerPolicy: zie NaarSchoolschrift.tsx. */}
       <a href="/schoolschrift/" referrerPolicy="origin" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
-        Schoolschrift <span aria-hidden="true">&#8599;</span>
+        Schoolschrift
       </a>
-      <button type="button" onClick={() => update({ over: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+      <button type="button" onClick={() => update({ over: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-left text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Over deze site
       </button>
       <ThemaToggle />
@@ -603,7 +602,7 @@ function App() {
               <button
                 type="button"
                 onClick={sluitFilters}
-                className="flex min-h-11 items-center rounded-md border border-rand px-3 text-sm"
+                className="knop px-3"
               >
                 Klaar
               </button>
@@ -646,7 +645,7 @@ function App() {
               <button
                 type="button"
                 onClick={sluitFilters}
-                className="flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-inkt"
+                className="knop hoofdknop w-full"
               >
                 Toon {zichtbareCampussen.length} resultaten
               </button>
@@ -672,7 +671,7 @@ function App() {
                   ref={balkRef}
                   className="sticky top-0 z-20 flex h-[var(--h-resultatenbalk)] items-center justify-between gap-2 border-b border-rand bg-grond px-4 md:static md:z-auto md:border-b-0"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 min-[375px]:gap-3">
                     <p className="text-sm text-zacht shrink-0">
                       {zichtbareCampussen.length} resultaten
                     </p>
@@ -680,23 +679,23 @@ function App() {
                       type="button"
                       onClick={() => setFiltersOpen(true)}
                       aria-expanded={filtersOpen}
-                      className="md:hidden flex min-h-11 items-center rounded-md border border-rand px-3 text-sm"
+                      className="knop px-2 min-[375px]:px-3 md:hidden"
                     >
                       Filters{actieveFilters > 0 ? ` (${actieveFilters})` : ''}
                     </button>
                   </div>
-                  <div className="flex overflow-hidden rounded-full border border-rand text-sm">
+                  <div className="keuzeknop *:px-2.5 min-[375px]:*:px-3.5" role="group" aria-label="Weergave">
                     <button
                       type="button"
                       onClick={() => setWeergave('lijst')}
-                      className={`flex min-h-11 items-center px-4 md:min-h-0 md:py-1 ${weergave === 'lijst' ? 'bg-accent text-accent-inkt' : 'bg-kaart text-inkt'}`}
+                      aria-pressed={weergave === 'lijst'}
                     >
                       Lijst
                     </button>
                     <button
                       type="button"
                       onClick={() => setWeergave('kaart')}
-                      className={`flex min-h-11 items-center px-4 md:min-h-0 md:py-1 ${weergave === 'kaart' ? 'bg-accent text-accent-inkt' : 'bg-kaart text-inkt'}`}
+                      aria-pressed={weergave === 'kaart'}
                     >
                       Kaart
                     </button>

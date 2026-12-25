@@ -54,7 +54,7 @@
     <!-- De kopbalk komt hier uit scripts/paginakop.ts, via de plugin gedeeldeKop in
          vite.config.ts. Niet met de hand invullen. -->
     <!--kop-->
-    <div class="mx-auto max-w-3xl px-4 py-8">
+    <div class="mx-auto max-w-3xl px-4 pt-6 pb-8">
       <nav class="text-sm text-zacht" aria-label="Kruimelpad">
         <a href="/" class="text-accent underline underline-offset-2">Zoek je school</a>
         <span aria-hidden="true"> &rsaquo; </span>
@@ -65,28 +65,25 @@
            pagina houdt zo een eigen adres, titel en socialkaart, en ze werkt zonder script.
            Géén role="tablist": die rol belooft aan een schermlezer dat er panelen wisselen
            zonder navigatie, en dat klopt hier niet. aria-current markeert de actieve pagina.
-           flex-wrap: drie tabs passen niet naast elkaar op een telefoon. -->
-      <nav class="mt-4 inline-flex flex-wrap rounded-lg border border-rand bg-kaart p-1 text-sm" aria-label="Uitleg voor ouders">
+           keuzeknop-stapel: drie tabs passen niet naast elkaar op een telefoon. -->
+      <nav class="keuzeknop keuzeknop-stapel mt-4" aria-label="Uitleg voor ouders">
         <a
           href="../"
-          class="rounded-md px-3 py-1.5 font-medium text-zacht transition-colors hover:text-inkt"
           >De terminologie</a
         >
         <a
           href="./"
           aria-current="page"
-          class="rounded-md bg-accent px-3 py-1.5 font-medium text-accent-inkt"
           >Aanmelden en inschrijven</a
         >
         <a
           href="../scholen/"
-          class="rounded-md px-3 py-1.5 font-medium text-zacht transition-colors hover:text-inkt"
           >Scholen en nummers</a
         >
       </nav>
 
       <article class="mt-4 rounded-lg border border-rand bg-kaart p-5 sm:p-8">
-        <h1 class="text-2xl font-semibold text-inkt">Aanmelden en inschrijven</h1>
+        <h1 class="paginatitel">Aanmelden en inschrijven</h1>
         <p class="mt-3 text-zacht">
           Na de schoolkeuze moet je kind er nog een plaats krijgen. Voor het eerste jaar secundair
           loopt dat bij veel scholen via een aanmeldingssysteem. Hieronder staan de stappen in
@@ -94,13 +91,13 @@
           of van je gemeente.
         </p>
 
-        <h2 class="mt-8 text-lg font-semibold text-inkt">Nog geen idee wat je kind wil?</h2>
+        <h2 class="tussentitel mt-8">Nog geen idee wat je kind wil?</h2>
         <p class="mt-2 text-zacht">
           Dat hoeft nog niet. In 1A en 1B ligt het grootste deel van de week voor iedereen vast.
           De echte keuze komt na het tweede jaar. Wat er dan te kiezen valt, staat op
-          <a href="../" class="underline">de pagina met de terminologie</a>, en welke richtingen er in
+          <a href="../" class="text-accent underline underline-offset-2">de pagina met de terminologie</a>, en welke richtingen er in
           jouw buurt bestaan, zie je in
-          <a href="../../?matrix=1" class="underline">het overzicht van alle richtingen</a>.
+          <a href="../../?matrix=1" class="text-accent underline underline-offset-2">het overzicht van alle richtingen</a>.
         </p>
         <p class="mt-3 text-zacht">
           Wil je kind zelf eens nadenken over wat het graag doet, dan zijn de twee tests van
@@ -113,7 +110,7 @@
               href="https://www.onderwijskiezer.be/ilike_basic/"
               target="_blank"
               rel="noreferrer"
-              class="underline"
+              class="text-accent underline underline-offset-2"
               >I-Like Basic</a
             >
             laat je 54 activiteiten scoren, met foto's erbij, en zet het resultaat uit over acht
@@ -124,22 +121,22 @@
               href="https://www.onderwijskiezer.be/istudy_basic/"
               target="_blank"
               rel="noreferrer"
-              class="underline"
+              class="text-accent underline underline-offset-2"
               >I-Study Basic</a
             >
             peilt naar motivatie en studiemethode.
           </li>
         </ul>
 
-        <h2 class="mt-8 text-lg font-semibold text-inkt">Eerst 1A of 1B</h2>
+        <h2 class="tussentitel mt-8">Eerst 1A of 1B</h2>
         <p class="mt-2 text-zacht">
           Wie het getuigschrift basisonderwijs haalt, start in 1A. Wie dat niet haalt, start in 1B.
           Dat staat los van de school die je kiest. Het bepaalt met welk pakket je kind begint.
           Wat het verschil precies inhoudt, staat bij
-          <a href="../" class="underline">de terminologie</a>.
+          <a href="../" class="text-accent underline underline-offset-2">de terminologie</a>.
         </p>
 
-        <h2 class="mt-8 text-lg font-semibold text-inkt">Aanmelden: niet overal, niet altijd</h2>
+        <h2 class="tussentitel mt-8">Aanmelden: niet overal, niet altijd</h2>
         <p class="mt-2 text-zacht">
           Sommige scholen vragen je eerst aan te melden voor je kan inschrijven. Scholen kiezen zelf
           of ze dat doen en met wie ze samenwerken. In de ene gemeente meld je in één keer aan voor
@@ -169,7 +166,7 @@
           periode die op je ticket staat. Wacht je te lang, dan ben je de plaats kwijt.
         </p>
 
-        <h2 class="mt-8 text-lg font-semibold text-inkt">Wie krijgt voorrang?</h2>
+        <h2 class="tussentitel mt-8">Wie krijgt voorrang?</h2>
         <p class="mt-2 text-zacht">
           Heeft je kind een broer of zus op de school, ook een stief- of halfbroer of -zus, dan
           krijgt het altijd voorrang. Dat geldt ook voor kinderen van personeelsleden. In Brussel
@@ -182,7 +179,7 @@
           niet mee.
         </p>
 
-        <h2 class="mt-8 text-lg font-semibold text-inkt">Wanneer moet dit gebeuren?</h2>
+        <h2 class="tussentitel mt-8">Wanneer moet dit gebeuren?</h2>
         <p class="mt-2 text-zacht">
           De aanmeldingsperiode valt in het voorjaar, en het inschrijven volgt in mei. De precieze
           data veranderen elk schooljaar. Ze staan bij Onderwijs en Vorming onder
@@ -190,13 +187,13 @@
             href="https://www.vlaanderen.be/onderwijs-en-vorming/inschrijving-en-toelating-in-onderwijs/basis-en-secundair-onderwijs/gewoon-onderwijs/wanneer-inschrijven"
             target="_blank"
             rel="noreferrer"
-            class="underline"
+            class="text-accent underline underline-offset-2"
             >wanneer inschrijven</a
           >, telkens voor de eerstvolgende schooljaren. Scholen zonder aanmelding starten met
           inschrijven op dezelfde dag als de scholen met een ticket.
         </p>
 
-        <h2 class="mt-8 text-lg font-semibold text-inkt">Wat wij niet kunnen tonen</h2>
+        <h2 class="tussentitel mt-8">Wat wij niet kunnen tonen</h2>
         <p class="mt-2 text-zacht">
           Bij welke school je moet aanmelden en via welk systeem, staat in geen enkele databron
           die wij mogen ophalen. Wij tonen dus geen aanmeldknop per school. Kijk op de website van
@@ -208,7 +205,7 @@
             href="https://www.vlaanderen.be/onderwijs-en-vorming/inschrijving-en-toelating-in-onderwijs/basis-en-secundair-onderwijs/gewoon-onderwijs/aanmelden"
             target="_blank"
             rel="noreferrer"
-            class="underline"
+            class="text-accent underline underline-offset-2"
             >aanmelden</a
           >
           en
@@ -216,7 +213,7 @@
             href="https://www.vlaanderen.be/onderwijs-en-vorming/inschrijving-en-toelating-in-onderwijs/basis-en-secundair-onderwijs/gewoon-onderwijs/voorrang-en-ordening"
             target="_blank"
             rel="noreferrer"
-            class="underline"
+            class="text-accent underline underline-offset-2"
             >voorrang en ordening</a
           >.
         </p>
@@ -246,7 +243,7 @@
           href="https://www.vlaanderen.be/onderwijs-en-vorming"
           target="_blank"
           rel="noreferrer"
-          class="underline"
+          class="underline underline-offset-2"
           >Onderwijs en Vorming</a
         >.
       </p>
@@ -255,12 +252,12 @@
       </p>
       <p class="mt-1">
         Vragen of een fout gezien?
-        <a href="mailto:info@zoekjeschool.be" class="underline">info@zoekjeschool.be</a> ·
+        <a href="mailto:info@zoekjeschool.be" class="underline underline-offset-2">info@zoekjeschool.be</a> ·
         <a
           href="https://github.com/stefanbckn/Zoek-je-school"
           target="_blank"
           rel="noreferrer"
-          class="underline"
+          class="underline underline-offset-2"
           >Broncode</a
         >
         onder AGPL-3.0 · © 2026 Stefan Bocken
@@ -273,7 +270,7 @@
           href="https://ko-fi.com/n7b826hces"
           target="_blank"
           rel="noreferrer"
-          class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt hover:opacity-90"
+          class="knop hoofdknop gap-2"
         >
           <img src="/kofi-symbool.svg" alt="" aria-hidden="true" class="h-4 w-auto" />
           Steun deze site op Ko-fi

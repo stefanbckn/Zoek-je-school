@@ -163,7 +163,7 @@ export function SearchBar({
               setActief(-1)
             }}
             placeholder="Typ je gemeente of adres…"
-            className="h-12 w-full rounded-lg border border-rand px-3.5 text-base focus:border-accent md:h-13"
+            className="h-12 w-full rounded-lg border border-veldrand px-3.5 text-base focus:border-accent md:h-13"
           />
           {/* z-30 en niet lager: de resultatenbalk eronder is sticky met z-20, en schoof op een
               telefoon over het midden van deze lijst heen. Het filterpaneel (z-40) blijft erboven. */}
@@ -200,7 +200,7 @@ export function SearchBar({
               setInvoer('')
               onWissen()
             }}
-            className="text-sm text-zacht underline"
+            className="text-sm text-accent underline underline-offset-2"
           >
             Wissen
           </button>
@@ -214,7 +214,7 @@ export function SearchBar({
             id="straal"
             value={straalKm === null ? 'alles' : straalKm}
             onChange={(e) => onStraalChange(e.target.value === 'alles' ? null : Number(e.target.value))}
-            className="rounded-lg border border-rand px-2 py-1.5 text-base md:text-sm"
+            className="min-h-11 rounded-lg border border-veldrand px-2 py-1.5 text-base md:text-sm"
           >
             {straalOpties(straalKm).map((o) => (
               <option key={o.label} value={o.waarde === null ? 'alles' : o.waarde}>

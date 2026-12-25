@@ -225,7 +225,7 @@ export function DetailPanel({
           <div className="flex items-start justify-between gap-4">
             <h2
               id="detail-titel"
-              className="max-w-[24ch] text-[1.625rem] leading-tight font-bold tracking-tight text-inkt lg:text-2xl"
+              className="max-w-[24ch] text-[1.625rem] leading-tight font-extrabold tracking-tight text-inkt lg:text-2xl"
             >
               {school.naam}
             </h2>
@@ -312,7 +312,7 @@ export function DetailPanel({
                             <button
                               type="button"
                               onClick={() => setFietskaartOpen(true)}
-                              className="text-left text-inkt underline"
+                              className="text-left text-accent underline underline-offset-2"
                             >
                               Bekijk de fietsroute
                             </button>
@@ -367,7 +367,7 @@ export function DetailPanel({
                               href={plannerUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-inkt underline"
+                              className="text-accent underline underline-offset-2"
                             >
                               Bekijk de rit stap voor stap ↗
                             </a>
@@ -447,7 +447,7 @@ export function DetailPanel({
               href={school.linkFiche}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 flex min-h-12 items-center justify-center rounded-lg bg-accent px-4 py-2 text-center text-sm font-medium text-accent-inkt hover:bg-accent"
+              className="knop hoofdknop mt-4 w-full text-center"
             >
               Officiële fiche bij Onderwijs Vlaanderen ↗
             </a>
@@ -793,7 +793,7 @@ function AdressenPerSchool({
             <button
               type="button"
               onClick={() => onOpenAdres(a.campusId, a.schoolnummer)}
-              className="min-h-12 text-left text-inkt underline lg:min-h-0"
+              className="min-h-12 text-left text-accent underline underline-offset-2 lg:min-h-0"
             >
               {a.straat} {huisnummerLabel(a.huisnummer)}, {a.gemeente}
             </button>

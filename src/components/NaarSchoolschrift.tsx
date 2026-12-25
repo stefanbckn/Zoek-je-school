@@ -13,9 +13,6 @@ interface NaarSchoolschriftProps {
   bron: SchriftBron
 }
 
-const KNOP =
-  'inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-inkt hover:opacity-90'
-
 /**
  * De stap van vergelijken naar kiezen: de scholen gaan mee naar Schoolschrift, waar het gezin
  * zelf noteert en beslist. Vervangt sinds 3.0.0 het blad "Jullie keuze".
@@ -62,7 +59,7 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
                     onChange={(e) => onKiesNaam(campus.id, e.target.value)}
                     aria-invalid={toonFout && nogOpen}
                     aria-describedby={toonFout && nogOpen ? 'schoolschrift-fout' : undefined}
-                    className="min-h-11 w-full rounded-md border border-rand bg-kaart px-2 text-base text-inkt aria-invalid:border-2 aria-invalid:border-inkt sm:text-sm"
+                    className="min-h-11 w-full rounded-lg border border-veldrand bg-kaart px-2 text-base text-inkt aria-invalid:border-2 aria-invalid:border-inkt sm:text-sm"
                   >
                     <option value="">Nog niet gekozen</option>
                     {schoolNamen(campus).map((naam) => (
@@ -88,14 +85,14 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
             // Anders stuurt de browser onze server het adres van deze pagina mee, met de
             // zoeklocatie erin. Het Over-paneel belooft dat die niet meegaat.
             referrerPolicy="origin"
-            className={KNOP}
+            className="knop hoofdknop"
           >
             Verder in Schoolschrift
           </a>
         ) : (
           <button
             type="button"
-            className={KNOP}
+            className="knop hoofdknop"
             onClick={() => {
               setGevraagd(true)
               eersteOpen.current?.focus()

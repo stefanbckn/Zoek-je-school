@@ -62,7 +62,7 @@ export function VergelijkBalk({ gekozen, onVerwijder, onWisAlles, onOpen }: Verg
             type="button"
             onClick={onOpen}
             disabled={!genoeg}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt disabled:cursor-not-allowed disabled:opacity-50"
+            className="knop hoofdknop"
           >
             Vergelijk {gekozen.length}
           </button>

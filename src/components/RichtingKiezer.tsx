@@ -124,7 +124,7 @@ export function RichtingKiezer({
             setActief(-1)
           }}
           placeholder="bv. Latijn, sport, verzorging"
-          className="w-full rounded-lg border border-rand px-3 py-2 text-base md:text-sm focus:border-accent"
+          className="min-h-11 w-full rounded-lg border border-veldrand px-3 py-2 text-base md:text-sm focus:border-accent"
         />
         {open && invoer.trim() !== '' && (
           <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-rand bg-kaart shadow-lg md:w-80">
@@ -170,7 +170,7 @@ export function RichtingKiezer({
                   >
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-sm border text-[10px] leading-none ${gekozen ? 'border-accent bg-accent text-accent-inkt' : 'border-rand'}`}
+                      className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-sm border text-[10px] leading-none ${gekozen ? 'border-accent bg-accent text-accent-inkt' : 'border-veldrand'}`}
                     >
                       {gekozen ? '✓' : ''}
                     </span>
@@ -203,7 +203,7 @@ export function RichtingKiezer({
                   setActief(-1)
                   invoerRef.current?.blur()
                 }}
-                className="w-full rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-inkt"
+                className="knop hoofdknop w-full"
               >
                 Klaar
               </button>

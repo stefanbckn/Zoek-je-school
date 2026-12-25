@@ -77,7 +77,7 @@ export function ResultList({
           <button
             type="button"
             onClick={() => setStaat((s) => ({ ...s, zichtbaar: s.zichtbaar + PAGINA }))}
-            className="rounded-md border border-rand px-4 py-2 text-sm font-medium text-inkt hover:bg-hover"
+            className="knop"
           >
             Toon {Math.min(PAGINA, rest)} scholen meer
           </button>

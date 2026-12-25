@@ -54,7 +54,7 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
         aria-labelledby="help-titel"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="help-titel" className="text-lg font-semibold text-inkt">
+          <h2 id="help-titel" className="tussentitel text-inkt">
             Hoe werkt deze site?
           </h2>
           <button
@@ -212,7 +212,7 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
                 <strong className="font-medium text-inkt">Aanmelden en inschrijven.</strong> Dat
                 loopt via de school of het aanmeldsysteem van je gemeente. Hoe die procedure
                 verloopt, staat op{' '}
-                <a href="/uitleg/inschrijven/" className="underline">
+                <a href="/uitleg/inschrijven/" className="text-accent underline underline-offset-2">
                   Aanmelden en inschrijven
                 </a>
                 . Vanuit elke school link je door naar de officiële fiche van Onderwijs en
@@ -229,11 +229,11 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
           <section>
             <p className="text-zacht">
               Waar de gegevens vandaan komen en hoe recent ze zijn, staat bij{' '}
-              <button type="button" onClick={onOverOpen} className="underline">
+              <button type="button" onClick={onOverOpen} className="text-accent underline underline-offset-2">
                 Over deze site
               </button>
               . Wat de termen zelf betekenen, staat op{' '}
-              <a href="/uitleg/" className="underline">
+              <a href="/uitleg/" className="text-accent underline underline-offset-2">
                 Het secundair onderwijs uitgelegd
               </a>
               .
@@ -244,7 +244,7 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt hover:opacity-90"
+          className="knop hoofdknop mt-6"
         >
           Sluiten
         </button>

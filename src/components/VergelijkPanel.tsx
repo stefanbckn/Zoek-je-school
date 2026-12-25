@@ -293,7 +293,7 @@ export function VergelijkPanel({
               href={school.website}
               target="_blank"
               rel="noreferrer"
-              className="break-words text-inkt underline"
+              className="break-words text-accent underline underline-offset-2"
             >
               {toonUrl(school.website)}
             </a>
@@ -311,7 +311,7 @@ export function VergelijkPanel({
             href={school.linkFiche}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center text-inkt underline sm:min-h-0"
+            className="inline-flex min-h-11 items-center text-accent underline underline-offset-2 sm:min-h-0"
           >
             Bekijk de fiche ↗<span className="sr-only"> van {school.naam}</span>
           </a>
@@ -401,7 +401,7 @@ export function VergelijkPanel({
                   // vaak twee nodig. De focusrand komt dan op het vak zelf.
                   <label
                     key={kant}
-                    className="relative block min-h-11 rounded-lg border border-rand px-2.5 py-1.5 has-[select:focus-visible]:outline-[3px] has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[var(--c-signaal)] has-[select:focus-visible]:outline-solid"
+                    className="relative block min-h-11 rounded-lg border border-veldrand px-2.5 py-1.5 has-[select:focus-visible]:outline-[3px] has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[var(--c-signaal)] has-[select:focus-visible]:outline-solid"
                   >
                     <span aria-hidden="true" className="block min-w-0">
                       <span className="line-clamp-3 text-[0.8125rem] leading-snug font-bold text-inkt hyphens-auto [overflow-wrap:anywhere]">
@@ -461,7 +461,7 @@ export function VergelijkPanel({
             <div>
               <h2
                 id="vergelijk-titel"
-                className="text-[1.625rem] leading-tight font-bold tracking-tight text-inkt sm:text-[1.875rem]"
+                className="text-[1.625rem] leading-tight font-extrabold tracking-tight text-inkt lg:text-2xl"
               >
                 {campussen.length} scholen naast elkaar
               </h2>
@@ -474,7 +474,7 @@ export function VergelijkPanel({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="hidden rounded-lg border border-rand px-3.5 py-2 text-sm font-medium text-inkt hover:bg-hover sm:block"
+                className="knop hidden sm:inline-flex"
               >
                 Afdrukken
               </button>

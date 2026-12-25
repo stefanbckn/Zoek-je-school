@@ -79,7 +79,7 @@ export function FietsrouteVenster({
       >
         <div className="flex items-start justify-between gap-4 px-4 pt-4 pb-3 sm:px-6">
           <div>
-            <h2 id="fietsroute-titel" className="text-lg font-semibold text-inkt">
+            <h2 id="fietsroute-titel" className="tussentitel text-inkt">
               Fietsroute naar {schoolNaam}
             </h2>
             <p className="text-sm text-zacht">

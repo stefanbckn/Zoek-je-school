@@ -43,7 +43,7 @@ export function Footer({
       {meta && (
         <p className="mt-1">
           Data opgehaald op {datum} · Bron:{' '}
-          <a href={meta.bron[0]} target="_blank" rel="noreferrer" className="underline">
+          <a href={meta.bron[0]} target="_blank" rel="noreferrer" className="underline underline-offset-2">
             Onderwijs en Vorming
           </a>{' '}
           · {meta.aantalVestigingen} vestigingen op {meta.aantalCampussen} adressen in
@@ -56,7 +56,7 @@ export function Footer({
           deze niet. Zie CLAUDE.md. */}
       <p className="mt-1">
         Fietsroutes ©{' '}
-        <a href="https://openrouteservice.org/" target="_blank" rel="noreferrer" className="underline">
+        <a href="https://openrouteservice.org/" target="_blank" rel="noreferrer" className="underline underline-offset-2">
           openrouteservice
         </a>{' '}
         by HeiGIT · Kaart en routes op basis van data van{' '}
@@ -64,7 +64,7 @@ export function Footer({
           href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noreferrer"
-          className="underline"
+          className="underline underline-offset-2"
         >
           OpenStreetMap
         </a>
@@ -73,7 +73,7 @@ export function Footer({
           hun bronnenpagina. Zie CLAUDE.md. */}
       <p className="mt-1">
         Reisadvies openbaar vervoer via{' '}
-        <a href="https://transitous.org/" target="_blank" rel="noreferrer" className="underline">
+        <a href="https://transitous.org/" target="_blank" rel="noreferrer" className="underline underline-offset-2">
           Transitous
         </a>{' '}
         ·{' '}
@@ -81,7 +81,7 @@ export function Footer({
           href="https://transitous.org/sources/"
           target="_blank"
           rel="noreferrer"
-          className="underline"
+          className="underline underline-offset-2"
         >
           Bronnen van de dienstregelingen
         </a>
@@ -93,7 +93,7 @@ export function Footer({
           niet weghalen. Zie CLAUDE.md. */}
       <p className="mt-1">
         Vragen of een fout gezien?{' '}
-        <a href="mailto:info@zoekjeschool.be" className="underline">
+        <a href="mailto:info@zoekjeschool.be" className="underline underline-offset-2">
           info@zoekjeschool.be
         </a>{' '}
         ·{' '}
@@ -101,7 +101,7 @@ export function Footer({
           href="https://github.com/stefanbckn/Zoek-je-school"
           target="_blank"
           rel="noreferrer"
-          className="underline"
+          className="underline underline-offset-2"
         >
           Broncode
         </a>{' '}
@@ -115,7 +115,7 @@ export function Footer({
           href="https://github.com/stefanbckn/Zoek-je-school/blob/main/CHANGELOG.md"
           target="_blank"
           rel="noreferrer"
-          className="underline"
+          className="underline underline-offset-2"
         >
           Wat er veranderde
         </a>

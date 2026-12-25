@@ -168,7 +168,7 @@ export function MapView({ campussen, onSelect }: MapViewProps) {
                       <button
                         type="button"
                         onClick={() => onSelect(c, school)}
-                        className="text-inkt underline"
+                        className="text-accent underline underline-offset-2"
                       >
                         {school.naam}
                       </button>
