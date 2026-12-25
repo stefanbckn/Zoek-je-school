@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0 (25/12/2026)
+
+Eerste versie.
+
+- Vul per school in wat je hoort op opendeurdagen en infoavonden, voor maximaal 4 scholen.
+- Vergelijk de scholen in één tabel. Je kunt enkel de verschillen tonen, of wat belangrijk is
+  bovenaan zetten.
+- Zie de totale kost per jaar, met erbij welke bedragen nog ontbreken.
+- Voeg eigen criteria toe en verberg wat voor jullie niet telt.
+- Alles wordt vanzelf bewaard in je browser. Met een export maak je een back-up.
+- Druk de vergelijking af op A4 liggend.
+- Bekijk een voorbeeld met verzonnen scholen.

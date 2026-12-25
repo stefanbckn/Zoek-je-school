@@ -133,6 +133,9 @@ input.kort { max-width: 12rem; }
 textarea { resize: vertical; }
 [aria-invalid="true"] { border-color: var(--fout) !important; border-width: 2px !important; }
 
+.veld > legend { max-width: 100%; }
+.keuze span, .tags span, .criterium { min-width: 0; }
+
 .keuzes { display: flex; flex-wrap: wrap; gap: .5rem; }
 .keuze { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; min-width: 44px; cursor: pointer; }
 .keuzes .keuze { padding: .25rem .8rem .25rem .6rem; border: 1px solid var(--rand); border-radius: 6px; }
@@ -273,3 +276,24 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
   /* Zodat een knop met focus niet onder de plakkende schoolnamen verdwijnt. */
   html[data-weergave="vergelijken"] { scroll-padding-top: 6rem; }
 }
+
+/* ---------- Voorbeeld: een balk die onderaan blijft staan ---------- */
+
+.kop .knop { margin-top: .75rem; }
+.voorbeeldbalk {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem 1.25rem;
+  padding: .6rem 1rem;
+  border-top: 3px solid var(--accent);
+  background: var(--vlak-zacht);
+}
+.voorbeeldbalk p { margin: 0; }
+html[data-voorbeeld] { scroll-padding-bottom: 11rem; }
+html[data-voorbeeld] body { padding-bottom: 11rem; }
+html[data-voorbeeld] .tabelkader { max-height: calc(100dvh - 7rem); }

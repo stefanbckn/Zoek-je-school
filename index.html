@@ -18,7 +18,13 @@
   <header class="kop">
     <h1>Schoolschrift</h1>
     <p>Schrijf op wat je hoort op opendeurdagen en infoavonden, en leg tot 4 secundaire scholen naast elkaar.</p>
+    <button type="button" class="knop" id="toon-voorbeeld">Bekijk een voorbeeld</button>
   </header>
+
+  <div id="voorbeeldbalk" class="voorbeeldbalk" role="region" aria-label="Voorbeeld" hidden>
+    <p><strong>Dit is een voorbeeld met verzonnen scholen.</strong> Probeer gerust uit. Je eigen gegevens veranderen niet.</p>
+    <button type="button" class="knop" id="stop-voorbeeld">Terug naar mijn scholen</button>
+  </div>
 
   <div id="opslagmelding" class="opslagmelding" role="alert"></div>
 
@@ -42,6 +48,7 @@
       <button type="button" class="knop" id="importeer">Importeer een bestand</button>
       <button type="button" class="knop" id="wis">Alles wissen</button>
     </div>
+    <p id="bewaren-uit" class="hint" hidden>In het voorbeeld kun je niet exporteren, importeren of wissen.</p>
     <input type="file" id="bestand" accept=".json,application/json" aria-label="Kies een exportbestand" hidden>
   </section>
 

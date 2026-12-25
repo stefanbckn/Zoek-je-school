@@ -4,12 +4,14 @@ import { maakInvullen } from './invullen.js';
 import * as m from './model.js';
 import { controleerImport, exporteer, maakOpslag, MAX_IMPORT, ontleed, SLEUTEL } from './opslag.js';
 import { maakVergelijking } from './tabel.js';
+import { maakVoorbeeld } from './voorbeeld.js';
 
 const vind = (id) => document.getElementById(id);
 const opslag = maakOpslag(() => window.localStorage);
 const concepten = new Map(); // ongeldige invoer die nog verbeterd moet worden
 
 let staat = m.legeStaat();
+let eigen = null; // tijdens het voorbeeld: { staat, scherm, concepten } van de gebruiker zelf
 let probleem = null; // null, 'vol', 'onbeschikbaar', 'onleesbaar' of 'te-nieuw'
 
 /* ---------- Scherm: hoe je kijkt, los van de gegevens en nooit in de export ---------- */
@@ -42,6 +44,7 @@ let scherm = leesScherm();
 
 function zetScherm(deel) {
   scherm = { ...scherm, ...deel };
+  if (eigen) return;
   try {
     sessionStorage.setItem(SCHERMSLEUTEL, JSON.stringify(scherm));
   } catch { /* niet erg */ }
@@ -50,6 +53,7 @@ function zetScherm(deel) {
 /* ---------- Bewaren ---------- */
 
 function bewaar() {
+  if (eigen) return; // het voorbeeld bestaat enkel in het geheugen
   const r = opslag.bewaar(staat);
   if (r.ok) zetProbleem(null);
   else if (r.reden !== 'geblokkeerd') zetProbleem(r.reden);
@@ -84,6 +88,15 @@ function zetProbleem(nieuw) {
         el('button', { type: 'button', class: 'knop', onclick: beginOpnieuw }, 'Begin opnieuw'),
       ]),
   );
+  zetKnoppen();
+}
+
+/* In het voorbeeld werken export, import, wissen en de knoppen bij een opslagmelding niet. */
+function zetKnoppen() {
+  const uit = eigen !== null;
+  for (const id of ['exporteer', 'importeer', 'wis']) vind(id).disabled = uit;
+  for (const knop of vind('opslagmelding').querySelectorAll('button')) knop.disabled = uit;
+  vind('bewaren-uit').hidden = !uit;
 }
 
 async function beginOpnieuw() {
@@ -160,14 +173,14 @@ async function importeer(bestand) {
   if (!r.ok) return weigerImport(r.fouten);
 
   const vervangt = m.heeftInhoud(staat) || probleem === 'onleesbaar' || probleem === 'te-nieuw';
-  const eigen = r.staat.eigenCriteria.length;
+  const aantalEigen = r.staat.eigenCriteria.length;
   const zeker = await vraag({
     titel: vervangt ? 'Je gegevens vervangen?' : 'Dit bestand importeren?',
     inhoud: [
       'Dit staat in het bestand:',
       opsomming([
         ...r.staat.scholen.map((s, i) => `${m.schoolNaam(s, i)}: ${m.telIngevuld(r.staat, s).ingevuld} ingevuld`),
-        ...(eigen ? [eigen === 1 ? '1 eigen criterium' : `${eigen} eigen criteria`] : []),
+        ...(aantalEigen ? [aantalEigen === 1 ? '1 eigen criterium' : `${aantalEigen} eigen criteria`] : []),
       ]),
       ...(r.weggelaten.length ? ['Dit kennen we niet en laten we weg:', opsomming(r.weggelaten)] : []),
       ...(vervangt ? ['Alles wat nu in deze browser bewaard is, wordt vervangen. Je kunt dat niet ongedaan maken.'] : []),
@@ -212,6 +225,38 @@ vind('bestand').addEventListener('change', () => {
 });
 vind('wis').addEventListener('click', wisAlles);
 
+/* ---------- Voorbeeld ---------- */
+
+function wisselVoorbeeld(aan) {
+  concepten.clear();
+  if (aan) {
+    staat = maakVoorbeeld();
+    scherm = { ...beginScherm(), weergave: 'vergelijken' };
+  } else {
+    ({ staat, scherm } = eigen);
+    for (const [sleutel, concept] of eigen.concepten) concepten.set(sleutel, concept);
+    eigen = null;
+  }
+  vind('voorbeeldbalk').hidden = !aan;
+  vind('toon-voorbeeld').hidden = aan;
+  document.documentElement.toggleAttribute('data-voorbeeld', aan);
+  zetKnoppen();
+  teken();
+  window.scrollTo(0, 0);
+}
+
+vind('toon-voorbeeld').addEventListener('click', () => {
+  eigen = { staat, scherm, concepten: new Map(concepten) };
+  wisselVoorbeeld(true);
+  vind('toon-vergelijken').focus();
+  meld('Je bekijkt nu een voorbeeld met verzonnen scholen');
+});
+vind('stop-voorbeeld').addEventListener('click', () => {
+  wisselVoorbeeld(false);
+  vind('toon-voorbeeld').focus();
+  meld('Je bent terug bij je eigen scholen');
+});
+
 // Ook wie via het menu van de browser afdrukt, krijgt de vergelijking met de laatste gegevens.
 window.addEventListener('beforeprint', () => weergaven.vergelijken.tekenAfdruk());
 
@@ -223,8 +268,13 @@ function kijkElders() {
   const r = opslag.gewijzigdElders();
   if (!r) return;
   if (r.status === 'onleesbaar' || r.status === 'te-nieuw') return zetProbleem(r.status);
-  staat = r.status === 'ok' ? r.staat : m.legeStaat();
+  const nieuw = r.status === 'ok' ? r.staat : m.legeStaat();
   zetProbleem(null);
+  if (eigen) {
+    eigen.staat = nieuw;
+    return;
+  }
+  staat = nieuw;
   if (scherm.weergave === 'invullen') weergaven.invullen.ververs();
   else teken();
 }
