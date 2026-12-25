@@ -21,9 +21,15 @@
 
   <div id="opslagmelding" class="opslagmelding" role="alert"></div>
 
+  <nav id="weergaven" class="weergaven" aria-label="Weergave" hidden>
+    <button type="button" id="toon-invullen">Invullen</button>
+    <button type="button" id="toon-vergelijken">Vergelijken</button>
+  </nav>
+
   <main id="inhoud" tabindex="-1">
     <p id="laadmelding">De pagina wordt geladen. Blijft deze tekst staan? Dan staat JavaScript uit, of je opende het bestand rechtstreeks. Schoolschrift werkt enkel via een webserver.</p>
     <section id="invullen" aria-label="Invullen" hidden></section>
+    <section id="vergelijken" aria-label="Vergelijken" hidden></section>
   </main>
 
   <section id="bewaren" class="bewaren" aria-labelledby="bewaren-titel" hidden>

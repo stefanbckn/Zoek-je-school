@@ -207,3 +207,68 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 @media (prefers-reduced-motion: no-preference) {
   .blok > summary::before { transition: transform .12s; }
 }
+
+/* ---------- Wisselen tussen Invullen en Vergelijken ---------- */
+
+.weergaven { display: flex; gap: 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--lijn); }
+.weergaven button { min-height: 48px; padding: .5rem .25rem; border: 0; border-bottom: 4px solid transparent; background: none; font-size: 1.1rem; cursor: pointer; }
+.weergaven button[aria-current] { border-bottom-color: var(--accent); font-weight: 700; }
+
+/* ---------- Vergelijken ---------- */
+
+.gereedschap { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; margin: .5rem 0 .75rem; }
+.paar { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.paar .veld { margin-bottom: .75rem; }
+
+.vergelijking { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: left; }
+.vergelijking th, .vergelijking td { padding: .6rem .75rem; vertical-align: top; border-bottom: 1px solid var(--lijn); white-space: pre-line; }
+.vergelijking th { font-weight: 600; }
+.vergelijking td + td { border-left: 1px solid var(--lijn); }
+.vergelijking thead th { background: var(--vlak); border-bottom: 2px solid var(--rand); vertical-align: bottom; }
+.vergelijking thead th[data-kleur] { border-top: 6px solid var(--schoolkleur); }
+.vergelijking .categorie th { padding-top: 1.1rem; background: var(--vlak-zacht); font-size: 1.05rem; }
+.vergelijking .totaal th, .vergelijking .totaal td { border-top: 1px solid var(--rand); }
+
+.schoolkop { display: flex; align-items: baseline; gap: .5rem; }
+.schoolkop .school-naam { min-width: 0; }
+.gemeente { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--tekst-zacht); font-size: .9rem; font-weight: 400; }
+.vergelijking thead a { display: inline-block; padding: .3rem 0; font-size: .9rem; font-weight: 400; }
+.criterium { display: block; }
+.vergelijking .hint { display: block; margin: .2rem 0 0; font-weight: 400; }
+
+.leeg { color: var(--tekst-zacht); font-style: italic; }
+.onvolledig { display: block; font-size: .9rem; }
+.cellijst li + li { margin-top: .35rem; }
+.label { display: inline-block; padding: 0 .4rem; border: 1px solid var(--rand); border-radius: 4px; color: var(--tekst-zacht); font-size: .8rem; white-space: nowrap; }
+.label-enkel { border-style: dashed; }
+
+.belangrijk { min-height: 32px; margin-top: .35rem; padding: .1rem .6rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--vlak); font-size: .85rem; font-weight: 400; cursor: pointer; }
+.belangrijk[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--op-accent); font-weight: 600; }
+.belangrijk[aria-pressed="true"]::before { content: "✓ "; }
+
+/* Breed: de tabel scrolt in haar eigen kader. */
+.tabelkader { max-height: calc(100dvh - 2rem); overflow: auto; position: relative; border: 1px solid var(--lijn); scroll-padding-top: 9rem; }
+/* Zodat een link met focus niet onder de plakkende eerste kolom zit. */
+.breed thead a { scroll-margin-left: 14rem; }
+.breed .hoek, .breed tbody th[scope="row"] { position: sticky; left: 0; background: var(--vlak); border-right: 1px solid var(--rand); }
+.breed .hoek { width: 13rem; }
+.breed thead th { position: sticky; top: 0; z-index: 2; }
+.breed thead .hoek { z-index: 3; }
+.breed tbody th[scope="row"] { z-index: 1; }
+.breed .plak { display: inline-block; position: sticky; left: .75rem; }
+.breed[data-scholen="2"] { min-width: 37rem; }
+.breed[data-scholen="3"] { min-width: 49rem; }
+.breed[data-scholen="4"] { min-width: 61rem; }
+
+/* Smal: de pagina zelf scrolt, de schoolnamen blijven bovenaan plakken. */
+.smal thead th { position: sticky; top: 0; z-index: 2; }
+.smal th, .smal td { padding: .55rem .6rem; }
+.smal .categorie th { font-size: 1.1rem; }
+.smal .criteriumregel th { border-bottom: 0; padding-bottom: 0; }
+.criteriumkop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; white-space: normal; }
+.smal .belangrijk { min-height: 44px; margin-top: 0; }
+
+@media (max-width: 699.98px) {
+  /* Zodat een knop met focus niet onder de plakkende schoolnamen verdwijnt. */
+  html[data-weergave="vergelijken"] { scroll-padding-top: 6rem; }
+}

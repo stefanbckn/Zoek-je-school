@@ -3,6 +3,7 @@ import { download, el, metFocus, vraag } from './dom.js';
 import { maakInvullen } from './invullen.js';
 import * as m from './model.js';
 import { maakOpslag, ontleed, SLEUTEL } from './opslag.js';
+import { maakVergelijking } from './tabel.js';
 
 const vind = (id) => document.getElementById(id);
 const opslag = maakOpslag(() => window.localStorage);
@@ -14,7 +15,14 @@ let probleem = null; // null, 'vol', 'onbeschikbaar', 'onleesbaar' of 'te-nieuw'
 /* ---------- Scherm: hoe je kijkt, los van de gegevens en nooit in de export ---------- */
 
 const SCHERMSLEUTEL = 'schoolschrift-scherm';
-const beginScherm = () => ({ schoolId: null, open: ['gegevens', 'studieaanbod'] });
+const beginScherm = () => ({
+  weergave: 'invullen',
+  schoolId: null,
+  open: ['gegevens', 'studieaanbod'],
+  enkelVerschillen: false,
+  belangrijkBoven: false,
+  paar: [],
+});
 
 function leesScherm() {
   const scherm = beginScherm();
@@ -25,6 +33,7 @@ function leesScherm() {
       const past = Array.isArray(standaard) ? Array.isArray(w) : standaard === null ? typeof w === 'string' : typeof w === typeof standaard;
       if (past) scherm[sleutel] = w;
     }
+    if (scherm.weergave !== 'vergelijken') scherm.weergave = 'invullen';
   } catch { /* zonder sessionStorage begin je gewoon opnieuw */ }
   return scherm;
 }
@@ -91,12 +100,31 @@ async function beginOpnieuw() {
 
 /* ---------- Tekenen ---------- */
 
-const ctx = { staat: () => staat, scherm: () => scherm, zetScherm, wijzig, teken, concepten };
-const invullen = maakInvullen(vind('invullen'), ctx);
+const ctx = { staat: () => staat, scherm: () => scherm, zetScherm, wijzig, teken, toonWeergave, concepten };
+const weergaven = {
+  invullen: maakInvullen(vind('invullen'), ctx),
+  vergelijken: maakVergelijking(vind('vergelijken'), ctx),
+};
 
 function teken() {
-  metFocus(() => invullen.teken());
+  metFocus(() => {
+    for (const id of Object.keys(weergaven)) {
+      vind(id).hidden = id !== scherm.weergave;
+      if (id === scherm.weergave) vind(`toon-${id}`).setAttribute('aria-current', 'page');
+      else vind(`toon-${id}`).removeAttribute('aria-current');
+    }
+    document.documentElement.dataset.weergave = scherm.weergave;
+    weergaven[scherm.weergave].teken();
+  });
 }
+
+function toonWeergave(weergave) {
+  zetScherm({ weergave });
+  teken();
+  vind(`toon-${weergave}`).focus();
+}
+
+for (const id of Object.keys(weergaven)) vind(`toon-${id}`).addEventListener('click', () => toonWeergave(id));
 
 /* ---------- Andere tabbladen ---------- */
 
@@ -108,7 +136,8 @@ function kijkElders() {
   if (r.status === 'onleesbaar' || r.status === 'te-nieuw') return zetProbleem(r.status);
   staat = r.status === 'ok' ? r.staat : m.legeStaat();
   zetProbleem(null);
-  invullen.ververs();
+  if (scherm.weergave === 'invullen') weergaven.invullen.ververs();
+  else teken();
 }
 
 window.addEventListener('storage', (e) => { if (e.key === null || e.key === SLEUTEL) kijkElders(); });
@@ -128,6 +157,6 @@ if (begin.status === 'ok') staat = begin.staat;
 else if (begin.status !== 'leeg') zetProbleem(begin.status);
 if (begin.schrijffout && !probleem) zetProbleem(begin.schrijffout);
 vind('laadmelding').remove();
-vind('invullen').hidden = false;
+vind('weergaven').hidden = false;
 vind('bewaren').hidden = false;
 teken();

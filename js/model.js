@@ -228,7 +228,8 @@ export function veiligeLink(website) {
 
 /* ---------- Criteria ---------- */
 
-export const INGEBOUWDE_IDS = new Set(CATEGORIEEN.flatMap((c) => c.criteria.map((k) => k.id)));
+/* 'totaal' is de berekende rij in de vergelijking: dat id mag een eigen criterium niet hebben. */
+export const INGEBOUWDE_IDS = new Set(['totaal', ...CATEGORIEEN.flatMap((c) => c.criteria.map((k) => k.id))]);
 
 /* Alle categorieën met de ingebouwde en eigen criteria, ook de verborgen. */
 export function alleCategorieen(staat) {
