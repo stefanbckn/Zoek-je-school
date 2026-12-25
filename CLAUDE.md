@@ -21,6 +21,13 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   bijbehorende CSP-regels staan in `netlify.toml`. **Ruim dit niet op** als een schending van een
   privacyregel: het is een genomen beslissing (commit `0849547`), en het Over-paneel vertelt ze
   aan de bezoeker.
+- **Schoolschrift bewaart wel, op een eigen subdomein** (beslist door de gebruiker op 25/12/2026).
+  De map `schoolschrift/` is een aparte Netlify-site op `schoolschrift.zoekjeschool.be`, zonder build
+  en zonder framework. De notities van het gezin staan daar in `localStorage`. **Zet het niet onder
+  `zoekjeschool.be/...`**: dan kan elk script van deze site, ook dat van Simple Analytics, technisch
+  bij notities over een kind. Nagespeeld op 25/12/2026 met onze eigen CSP: op hetzelfde domein kon
+  een nagemaakt meetscript de notities lezen én versturen, op het subdomein niet. Om dezelfde reden
+  komt er geen meting op Schoolschrift.
 - **Geen backend.** De scholendata wordt build-time opgehaald en als statische JSON
   meegecommit. De enige live calls uit de browser zijn geolocatie, de reistijd met openbaar
   vervoer, onze eigen Netlify Function voor de fietsroute, en het telbericht van Simple
@@ -59,7 +66,7 @@ te bestaan: **zeg dat expliciet en stel een alternatief voor.** Verzin geen verv
 npm run dev          # dev-server, poort via process.env.PORT, standaard 5173
 npm run build        # tsc -b && vite build — moet slagen na elke afgeronde stap
 npm run lint         # oxlint
-npm test             # vitest; draait ook in CI bij elke push en PR
+npm test             # vitest, daarna node --test voor schoolschrift/; ook in CI bij elke push en PR
 npm run rooktest     # Playwright tegen de LIVE site; Simple Analytics wordt in de test geblokkeerd
                      # ROOKTEST_URL=<deploy preview> om een preview te testen
 npm run fetch-data   # data verversen; vraagt een API-key, hoort NIET bij elke build

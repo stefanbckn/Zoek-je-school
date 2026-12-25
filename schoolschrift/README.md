@@ -31,6 +31,13 @@ link. Dat deel gaat nooit naar een server. `js/overname.js` beschrijft de vorm e
 Bij Zoek je school staat de andere helft in `src/lib/schoolschrift.ts`. Verander je de vorm, pas dan
 de twee aan: aan beide kanten bewaakt een test dezelfde voorbeeldlink.
 
+## Online
+
+Deze map is een eigen Netlify-site op `schoolschrift.zoekjeschool.be`, naast de site van Zoek je
+school. Zet ze nooit onder `zoekjeschool.be/...`: waarom staat in [CLAUDE.md](../CLAUDE.md). In
+Netlify is de *package directory* `schoolschrift` en blijft de *base directory* leeg; de rest staat
+in `netlify.toml` hiernaast.
+
 ## Tests
 
     node --test
@@ -63,7 +70,7 @@ Gegevens die de pagina niet begrijpt, overschrijft ze nooit uit zichzelf.
 
 ## Licentie
 
-De code staat onder de GNU Affero General Public License v3.0 of later, zie [LICENSE](./LICENSE).
+De code staat onder de GNU Affero General Public License v3.0 of later, zie [LICENSE](../LICENSE).
 © 2026 Stefan Bocken. Wie de pagina voor anderen online zet, moet de broncode aanbieden. Daarom staat
 er onderaan een link naar deze repo. Haal die niet weg.
 
