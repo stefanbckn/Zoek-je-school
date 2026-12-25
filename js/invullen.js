@@ -223,11 +223,12 @@ export function maakInvullen(houder, ctx) {
     const tekenItems = () => {
       const tags = lees() ?? [];
       const nieuw = tags.map((tag) => getoond.find((g) => g.tag === tag) ?? { tag, node: maakItem(tag) });
-      for (const g of getoond) if (!nieuw.includes(g)) g.node.remove();
-      const over = getoond.filter((g) => nieuw.includes(g));
+      const oud = getoond;
+      getoond = nieuw; // eerst: een knop met focus weghalen geeft een focusout, en die komt hier opnieuw
+      for (const g of oud) if (!nieuw.includes(g)) g.node.remove();
+      const over = oud.filter((g) => nieuw.includes(g));
       if (over.every((g, i) => g === nieuw[i])) items.append(...nieuw.slice(over.length).map((g) => g.node));
       else items.replaceChildren(...nieuw.map((g) => g.node)); // andere volgorde, uit een ander tabblad
-      getoond = nieuw;
       items.hidden = tags.length === 0;
     };
     return {

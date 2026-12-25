@@ -82,7 +82,7 @@ function zetProbleem(nieuw) {
   plek.replaceChildren(
     el('p', {}, el('strong', {}, titel), ` ${uitleg}`),
     el('div', { class: 'knoppen' },
-      el('button', { type: 'button', class: 'knop', onclick: exporteerNu }, 'Bewaar een kopie'),
+      el('button', { type: 'button', class: 'knop', onclick: exporteerNu }, geblokkeerd ? 'Bewaar wat je nu ziet' : 'Bewaar een kopie'),
       geblokkeerd && [
         el('button', { type: 'button', class: 'knop', onclick: () => download('schoolschrift-oude-gegevens.txt', opslag.ruweTekst() ?? '', 'text/plain') }, 'Download de oude gegevens'),
         el('button', { type: 'button', class: 'knop', onclick: beginOpnieuw }, 'Begin opnieuw'),
