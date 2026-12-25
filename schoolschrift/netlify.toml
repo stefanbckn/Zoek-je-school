@@ -1,0 +1,14 @@
+# Schoolschrift is een map met gewone bestanden: er is geen buildstap.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Wat de pagina mag laden, staat in index.html. Dit deel kan enkel in een header: niemand
+    # mag de pagina in een frame zetten en er zo een klik op uitlokken.
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "geolocation=(), camera=(), microphone=(), interest-cohort=()"
