@@ -2,7 +2,7 @@
 <html lang="nl-BE">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://queue.simpleanalyticscdn.com; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://scripts.simpleanalyticscdn.com; connect-src https://queue.simpleanalyticscdn.com; style-src 'self'; img-src 'self' https://queue.simpleanalyticscdn.com; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="css/stijl.css">
   <link rel="stylesheet" href="css/print.css" media="print">
   <script type="module" src="js/app.js"></script>
+  <!-- Telt bezoeken. Vaste versie met controlecode, dezelfde als in scripts/meetscript.ts: een test houdt ze gelijk. -->
+  <script async src="https://scripts.simpleanalyticscdn.com/sri/v13.js" integrity="sha512-h0+xaRtVwpzKeKtd/hCt6CFvtkgeUfFxZwuulpwlBj+5T7SOWfhtI7lfVaEWPszf8/X2O9y5CYDPeUe+FEtIhw==" crossorigin="anonymous" data-ignore-metrics="querykeys"></script>
 </head>
 <body>
   <a class="naar-inhoud" href="#inhoud">Ga naar de inhoud</a>
@@ -69,7 +71,7 @@
 
   <footer class="voet">
     <p>Schoolschrift hoort bij <a href="https://zoekjeschool.be/">Zoek je school</a>. De code is vrij te gebruiken onder de AGPL-3.0: <a href="https://github.com/stefanbckn/Zoek-je-school">bekijk de broncode</a>.</p>
-    <p>We tellen hoe vaak Schoolschrift geopend wordt, met een plaatje van Simple Analytics. Dat kan niet zien wat je invult of welke scholen je kiest. Simple Analytics gebruikt geen cookies en bewaart je IP-adres niet.</p>
+    <p>We meten hoe vaak en hoelang Schoolschrift bezocht wordt, met Simple Analytics. Wat je invult en welke scholen je kiest, sturen we niet door. Simple Analytics gebruikt geen cookies en bewaart je IP-adres niet.</p>
     <a class="badge" href="https://www.simpleanalytics.com/?utm_source=schoolschrift.zoekjeschool.be&amp;utm_content=badge" target="_blank" rel="noopener noreferrer">
       <picture>
         <source srcset="img/simple-analytics-badge-donker.svg" media="(prefers-color-scheme: dark)">

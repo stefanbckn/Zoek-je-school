@@ -6,10 +6,11 @@ paths:
 # Schoolschrift
 
 - Gewone HTML, CSS en JavaScript-modules. **Geen build, geen framework, geen pakketten.**
-  De CSP in `index.html` staat enkel eigen bestanden toe, plus het telplaatje.
-- **Geen externe scripts**, ook niet dat van Simple Analytics; waarom staat in CLAUDE.md. Tellen gebeurt
-  met een plaatje met een vast adres (`js/teller.js`): voeg er nooit iets over de scholen of de
-  antwoorden aan toe.
+  De CSP in `index.html` staat enkel eigen bestanden toe, plus het meetscript.
+- **Eén extern script, en geen ander:** dat van Simple Analytics, op de vaste versie met controlecode
+  uit `scripts/meetscript.ts`. Verander je de versie, dan ook in `index.html`; een test bewaakt het.
+  Zet nooit `data-simple-event`, `data-mode` of eigen metadata: dan kunnen scholen of antwoorden
+  meegaan.
 - Invoer en geïmporteerde gegevens komen als tekst op de pagina (`js/dom.js`), nooit als HTML.
 - Alle criteria staan in `js/criteria.js`. Verander nooit het `id` of `type` van een bestaand criterium:
   dan zijn oude antwoorden niet meer te zien.

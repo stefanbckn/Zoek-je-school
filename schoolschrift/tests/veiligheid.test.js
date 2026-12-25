@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { MEETSCRIPT_CODE, MEETSCRIPT_URL } from '../../scripts/meetscript.ts';
 
 const map = new URL('../', import.meta.url);
 const lees = (pad) => readFileSync(new URL(pad, map), 'utf8');
@@ -13,10 +14,10 @@ test('geen enkel script zet HTML uit tekst op de pagina', () => {
   }
 });
 
-test('geen externe requests, cookies of inline code', () => {
+test('geen eigen requests, cookies of inline code', () => {
   for (const [f, bron] of js) assert.doesNotMatch(bron, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|document\.cookie/, f);
-  // Enkel deze gewone links mogen, want die halen niets op tot je klikt.
-  const mag = ["img-src 'self' https://queue.simpleanalyticscdn.com;", '<a class="badge" href="https://www.simpleanalytics.com/?utm_source=schoolschrift.zoekjeschool.be&amp;utm_content=badge"',
+  // Enkel dit mag: het tellen van bezoeken, en gewone links die niets ophalen tot je klikt.
+  const mag = ['https://queue.simpleanalyticscdn.com;', 'https://scripts.simpleanalyticscdn.com;', `src="${MEETSCRIPT_URL}"`, '<a class="badge" href="https://www.simpleanalytics.com/?utm_source=schoolschrift.zoekjeschool.be&amp;utm_content=badge"',
     '<a href="https://zoekjeschool.be/">', '<a href="https://github.com/stefanbckn/Zoek-je-school">'];
   assert.doesNotMatch(mag.reduce((h, link) => h.replaceAll(link, ''), html), /https?:\/\//);
   assert.doesNotMatch(html, /\sstyle=|\son\w+=|<style|<script(?![^>]*\bsrc=)/);
@@ -24,23 +25,13 @@ test('geen externe requests, cookies of inline code', () => {
 });
 
 test('de strikte CSP staat in de pagina', () => {
-  assert.ok(html.includes(`content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://queue.simpleanalyticscdn.com; font-src 'self'; base-uri 'none'; form-action 'none'"`));
+  assert.ok(html.includes(`content="default-src 'none'; script-src 'self' https://scripts.simpleanalyticscdn.com; connect-src https://queue.simpleanalyticscdn.com; style-src 'self'; img-src 'self' https://queue.simpleanalyticscdn.com; font-src 'self'; base-uri 'none'; form-action 'none'"`));
 });
 
-test('enkel een plaatje met een vast adres telt mee, en enkel op de echte site', async () => {
-  // Buiten teller.js mag geen enkel script een plaatje of een adres van een ander maken.
-  for (const [f, bron] of js) if (f !== 'teller.js') assert.doesNotMatch(bron, /new Image|createElement\('img'|simpleanalytics/, f);
-  const { tel, TELADRES } = await import('../js/teller.js');
-  assert.equal(TELADRES, 'https://queue.simpleanalyticscdn.com/noscript.gif?hostname=schoolschrift.zoekjeschool.be&path=%2F');
-  const geladen = [];
-  globalThis.Image = class { set src(adres) { geladen.push(adres); } };
-  try {
-    tel('127.0.0.1');
-    tel('deploy-preview-1--schoolschrift.netlify.app');
-    assert.deepEqual(geladen, []);
-    tel('schoolschrift.zoekjeschool.be');
-    assert.deepEqual(geladen, [TELADRES]);
-  } finally {
-    delete globalThis.Image;
-  }
+test('het enige externe script is de vaste versie van het meetscript, met controlecode', () => {
+  const extern = [...html.matchAll(/<script[^>]*src="https?:[^>]*>/g)].map((r) => r[0]);
+  // Exact deze tag: elk extra attribuut (mode, detect-404, auto-collect ...) kan meer laten versturen.
+  assert.deepEqual(extern, [`<script async src="${MEETSCRIPT_URL}" integrity="${MEETSCRIPT_CODE}" crossorigin="anonymous" data-ignore-metrics="querykeys">`]);
+  // Hiermee zou het script knopteksten, eigen gegevens of het deel achter het # kunnen doorsturen.
+  for (const [f, bron] of [...js, ['index.html', html]]) assert.doesNotMatch(bron, /simple-event|\bsa_\w+|data-mode/, f);
 });

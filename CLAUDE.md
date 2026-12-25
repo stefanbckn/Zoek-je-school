@@ -27,9 +27,10 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   en zonder framework. De notities van het gezin staan daar in `localStorage`. **Zet het niet onder
   `zoekjeschool.be/...`**: dan kan elk script van deze site, ook dat van Simple Analytics, technisch
   bij notities over een kind. Nagespeeld op 25/12/2026 met onze eigen CSP: op hetzelfde domein kon
-  een nagemaakt meetscript de notities lezen én versturen, op het subdomein niet. **Zet er om dezelfde
-  reden nooit een extern script op.** Bezoeken tellen gebeurt er met een plaatje, dat niets kan lezen
-  (`schoolschrift/js/teller.js`).
+  een nagemaakt meetscript de notities lezen én versturen, op het subdomein niet. Bezoeken tellen
+  gebeurt er met hetzelfde vastgezette script als hier (beslist door de gebruiker op 25/12/2026):
+  de controlecode houdt elke gewijzigde versie tegen. **Zet er nooit een ander extern script op, en
+  nooit dit script zonder controlecode.**
 - **Geen backend.** De scholendata wordt build-time opgehaald en als statische JSON
   meegecommit. De enige live calls uit de browser zijn geolocatie, de reistijd met openbaar
   vervoer, onze eigen Netlify Function voor de fietsroute, en het telbericht van Simple

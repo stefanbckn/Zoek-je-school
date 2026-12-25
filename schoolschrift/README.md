@@ -6,7 +6,7 @@ en geen winnaar.
 
 Alles komt van de gebruiker zelf, of uit een link van [Zoek je school](https://zoekjeschool.be/) die de
 gebruiker bevestigt. De pagina haalt zelf niets op. Er is geen account en geen server die
-gegevens krijgt. Enkel het openen van de pagina wordt geteld, met een plaatje (`js/teller.js`). De antwoorden staan in `localStorage`, enkel in die browser. De browser kan ze zelf
+gegevens krijgt. Enkel het bezoek zelf wordt gemeten, met Simple Analytics. De antwoorden staan in `localStorage`, enkel in die browser. De browser kan ze zelf
 wissen. Met "Bewaar een kopie" en "Zet een kopie terug" bewaar je ze als JSON-bestand.
 
 ## Openen
@@ -59,7 +59,6 @@ Er is niets te installeren. De tests kijken ook het contrast van de kleuren in `
 | `js/invullen.js`, `js/tabel.js` | De twee weergaven en de printtabel |
 | `js/dom.js` | Hulpjes om elementen te maken, vensters te tonen en de focus te bewaren |
 | `js/voorbeeld.js` | De verzonnen scholen |
-| `js/teller.js` | Telt een bezoek, met een plaatje in plaats van een script |
 | `js/app.js` | Verbindt alles |
 | `netlify.toml` | Hoe Netlify de map online zet, met de veiligheidsheaders |
 

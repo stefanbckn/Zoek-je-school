@@ -5,7 +5,6 @@ import * as m from './model.js';
 import { controleerImport, exporteer, maakOpslag, MAX_IMPORT, ontleed, SLEUTEL, TE_GROOT } from './opslag.js';
 import { bekijkOvername, isOvername, leesOvername, neemOver } from './overname.js';
 import { maakVergelijking } from './tabel.js';
-import { tel } from './teller.js';
 import { maakVoorbeeld } from './voorbeeld.js';
 
 const vind = (id) => document.getElementById(id);
@@ -384,4 +383,3 @@ vind('weergaven').hidden = false;
 vind('bewaren').hidden = false;
 teken();
 verwerkLink();
-tel(location.hostname);
