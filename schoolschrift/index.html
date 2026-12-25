@@ -2,7 +2,7 @@
 <html lang="nl-BE">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://queue.simpleanalyticscdn.com; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
@@ -69,6 +69,13 @@
 
   <footer class="voet">
     <p>Schoolschrift hoort bij <a href="https://zoekjeschool.be/">Zoek je school</a>. De code is vrij te gebruiken onder de AGPL-3.0: <a href="https://github.com/stefanbckn/Zoek-je-school">bekijk de broncode</a>.</p>
+    <p>We tellen hoe vaak Schoolschrift geopend wordt, met een plaatje van Simple Analytics. Dat kan niet zien wat je invult, welke scholen je kiest of wie je bent.</p>
+    <a class="badge" href="https://www.simpleanalytics.com/?utm_source=schoolschrift.zoekjeschool.be&amp;utm_content=badge" target="_blank" rel="noopener noreferrer">
+      <picture>
+        <source srcset="img/simple-analytics-badge-donker.svg" media="(prefers-color-scheme: dark)">
+        <img src="img/simple-analytics-badge.svg" alt="Bezoekers geteld met Simple Analytics, privacyvriendelijk" width="151" height="36">
+      </picture>
+    </a>
   </footer>
 
   <!-- Enkel zichtbaar op papier: altijd alle scholen, ook als je op een gsm er maar twee ziet. -->

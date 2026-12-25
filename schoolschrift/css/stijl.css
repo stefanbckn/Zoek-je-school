@@ -242,6 +242,8 @@ textarea { resize: vertical; }
 .melding-start { margin-bottom: 1.25rem; padding: .9rem 1.1rem; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--vlak-zacht); }
 .melding-start p + p { margin-top: .4rem; }
 .voet { margin: 1.5rem 0; color: var(--tekst-zacht); font-size: .9rem; }
+.badge { display: inline-block; margin-top: .75rem; }
+.badge img { display: block; }
 .kaartvoet { display: block; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--lijn); font-size: .8rem; font-weight: 600; color: var(--accent); }
 .school-naam { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; font-weight: 600; line-height: 1.25; }
 

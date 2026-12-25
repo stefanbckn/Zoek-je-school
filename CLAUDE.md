@@ -17,7 +17,8 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   geteld met Simple Analytics: zonder cookies, zonder IP-adressen, met respect voor Do Not Track.
   Dat is de enige meting op de site, en de voorwaarde blijft dat er niets bijkomt dat een
   bezoeker herkenbaar maakt. Verder bewaart de site niets, behalve de themakeuze in
-  `localStorage`. Het script staat in `index.html` en heeft bewust géén `data-collect-dnt`; de
+  `localStorage`. Het script komt uit `vite.config.ts`, op een **vaste versie met een
+  controlecode** (`scripts/meetscript.ts`), en heeft bewust géén `data-collect-dnt`; de
   bijbehorende CSP-regels staan in `netlify.toml`. **Ruim dit niet op** als een schending van een
   privacyregel: het is een genomen beslissing (commit `0849547`), en het Over-paneel vertelt ze
   aan de bezoeker.
@@ -26,8 +27,9 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   en zonder framework. De notities van het gezin staan daar in `localStorage`. **Zet het niet onder
   `zoekjeschool.be/...`**: dan kan elk script van deze site, ook dat van Simple Analytics, technisch
   bij notities over een kind. Nagespeeld op 25/12/2026 met onze eigen CSP: op hetzelfde domein kon
-  een nagemaakt meetscript de notities lezen én versturen, op het subdomein niet. Om dezelfde reden
-  komt er geen meting op Schoolschrift.
+  een nagemaakt meetscript de notities lezen én versturen, op het subdomein niet. **Zet er om dezelfde
+  reden nooit een extern script op.** Bezoeken tellen gebeurt er met een plaatje, dat niets kan lezen
+  (`schoolschrift/js/teller.js`).
 - **Geen backend.** De scholendata wordt build-time opgehaald en als statische JSON
   meegecommit. De enige live calls uit de browser zijn geolocatie, de reistijd met openbaar
   vervoer, onze eigen Netlify Function voor de fietsroute, en het telbericht van Simple
