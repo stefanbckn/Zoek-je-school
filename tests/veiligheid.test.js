@@ -17,9 +17,9 @@ test('geen externe requests, cookies of inline code', () => {
   for (const [f, bron] of js) assert.doesNotMatch(bron, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|document\.cookie/, f);
   assert.doesNotMatch(html, /https?:\/\//);
   assert.doesNotMatch(html, /\sstyle=|\son\w+=|<style|<script(?![^>]*\bsrc=)/);
-  for (const f of readdirSync(new URL('css/', map))) assert.doesNotMatch(lees(`css/${f}`), /@import|url\(/, f);
+  for (const f of readdirSync(new URL('css/', map))) assert.doesNotMatch(lees(`css/${f}`), /@import|url\((?!"\.\.\/fonts\/)/, f);
 });
 
 test('de strikte CSP staat in de pagina', () => {
-  assert.ok(html.includes(`content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"`));
+  assert.ok(html.includes(`content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"`));
 });

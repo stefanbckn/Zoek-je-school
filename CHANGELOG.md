@@ -13,3 +13,5 @@ Eerste versie.
   alles terugzetten, ook op een ander toestel.
 - Druk de vergelijking af op A4 liggend.
 - Bekijk een voorbeeld met verzonnen scholen.
+- Kleuren, lettertype en kopbalk in de stijl van Zoek je school, in licht en donker. De afdruk blijft
+  zwart-wit.

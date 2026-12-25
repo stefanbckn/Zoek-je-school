@@ -35,6 +35,7 @@ Er is niets te installeren. De tests kijken ook het contrast van de kleuren in `
 | --- | --- |
 | `index.html` | Het geraamte van de pagina, met de Content Security Policy |
 | `css/stijl.css`, `css/print.css` | Het scherm (licht en donker) en de afdruk op A4 liggend |
+| `fonts/` | Plus Jakarta Sans met zijn licentie (SIL OFL 1.1), zelf gehost |
 | `js/criteria.js` | Instellingen: categorieën, criteria, kleuren |
 | `js/model.js` | De gegevens en hun regels, zonder DOM |
 | `js/opslag.js` | localStorage, versies, en een kopie maken en controleren |

@@ -20,8 +20,8 @@ const contrast = (a, b) => {
 
 for (const [naam, k] of Object.entries(thema)) {
   test(`contrast in het ${naam} thema haalt AA`, () => {
-    const paren = [['op-accent', 'accent', 4.5]];
-    for (const vlak of ['vlak', 'vlak-zacht']) {
+    const paren = [['op-accent', 'accent', 4.5], ['kop-tekst', 'kop', 4.5], ['signaal', 'kop', 4.5], ['alle', 'alle-vlak', 4.5], ['enkel', 'enkel-vlak', 4.5]];
+    for (const vlak of ['grond', 'vlak', 'vlak-zacht']) {
       for (const t of ['tekst', 'tekst-zacht', 'accent', 'fout']) paren.push([t, vlak, 4.5]);
       for (const t of ['rand', ...KLEUREN.map((x) => `k-${x.id}`)]) paren.push([t, vlak, 3]);
     }
