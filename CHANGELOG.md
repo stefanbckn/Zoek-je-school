@@ -9,6 +9,19 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 2.23.2 — 25 december 2026
+
+Een onderhoudsversie. Op de site zelf verandert niets.
+
+**Achter de schermen**
+
+- **Het script dat de bezoeken telt, staat nu vast op één versie, met een controlecode.** Wordt
+  dat bestand bij Simple Analytics ooit gewijzigd, dan weigert je browser het. De site werkt dan
+  gewoon verder, enkel het tellen stopt.
+- **De code van Schoolschrift staat nu in deze repo.** Dat is een aparte pagina waarop een gezin
+  notities over scholen kan bijhouden. Ze staat nog niet online, en de site linkt er nog niet
+  naar.
+
 ## 2.23.1 — 23 december 2026
 
 Een onderhoudsversie. Op de site zelf verandert niets.
