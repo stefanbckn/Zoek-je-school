@@ -26,7 +26,7 @@ body > :not(#afdruk) { display: none !important; }
 .druk .hoek { width: 20%; }
 .vergelijking.druk th, .vergelijking.druk td { padding: 1.5mm 2mm; border: .25mm solid var(--lijn); }
 .vergelijking.druk thead th { border-bottom: .6mm solid #000; }
-.vergelijking.druk thead th[data-kleur] { border-top: 1.5mm solid #000; }
+.druk .chip { padding: 0 1.5mm; border: .4mm solid #000; background: none; color: #000; }
 .vergelijking.druk .categorie th { font-size: 10.5pt; }
 .druk .hint, .druk .label, .druk .onvolledig, .druk .gemeente { font-size: 8pt; }
 .druk .label { padding: 0 1mm; border-color: #000; background: none; color: #000; }

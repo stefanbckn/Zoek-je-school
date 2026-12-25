@@ -20,7 +20,7 @@ function schoolkop({ school, index }, vorm) {
   const naam = m.schoolNaam(school, index);
   const adres = vorm === 'breed' && m.veiligeLink(school.website);
   return [
-    el('span', { class: 'schoolkop' }, el('span', { class: 'letter' }, m.schoolLetter(index)), ' ', el('span', { class: 'school-naam' }, naam)),
+    el('span', { class: 'schoolkop' }, el('span', { class: 'chip letter' }, m.schoolLetter(index)), ' ', el('span', { class: 'school-naam' }, naam)),
     vorm !== 'smal' && school.gemeente.trim() && el('span', { class: 'gemeente' }, school.gemeente.trim()),
     adres && el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Website van ${naam}, opent in een nieuw tabblad` }, 'Website'),
     vorm === 'breed' && !adres && school.website.trim() && el('span', { class: 'gemeente' }, school.website.trim()),
