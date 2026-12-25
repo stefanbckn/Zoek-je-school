@@ -275,7 +275,7 @@ async function verwerkLink() {
   if (plan.vrij === 0 && nieuw === plan.scholen.length) {
     await vraag({
       titel: 'Je schrift is vol',
-      inhoud: [`Er staan al ${m.MAX_SCHOLEN} scholen in. Verwijder er eerst een bij "Gegevens van de school" en klik dan op Zoek je school opnieuw op "Verder in Schoolschrift".`, 'Er is niets veranderd aan je gegevens.'],
+      inhoud: [`Er staan al ${m.MAX_SCHOLEN} scholen in. Verwijder er eerst een bij "Gegevens van de school". Ga daarna met de terugknop naar je vergelijking en klik opnieuw op "Verder in Schoolschrift".`, 'Er is niets veranderd aan je gegevens.'],
       ja: 'Sluiten',
     });
     return;

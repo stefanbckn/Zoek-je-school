@@ -26,7 +26,7 @@ import { richtingInKeuzes, voegKeuzesToe } from './lib/richtingkeuze'
 import { NET_OPTIONS } from './lib/net'
 import { PROVINCIE_OPTIONS } from './lib/provincie'
 import { useSearchState } from './lib/useSearchState'
-import { leesTerugkeer } from './lib/terugkeer'
+import { leesTerugkeer, vergeetTerugkeer } from './lib/terugkeer'
 import { MAX_VERGELIJK, toggleVergelijking } from './lib/vergelijking'
 import { useVestigingen } from './lib/useVestigingen'
 import { bouwVervolgIndex } from './lib/vervolg'
@@ -59,6 +59,7 @@ function App() {
    */
   const [vergelijking, setVergelijking] = useState<string[]>(() => leesTerugkeer(window.history.state)?.ids ?? [])
   const [vergelijkOpen, setVergelijkOpen] = useState(() => leesTerugkeer(window.history.state) !== null)
+  useEffect(vergeetTerugkeer, [])
 
   function haalUitVergelijking(id: string) {
     setVergelijking((huidig) => huidig.filter((x) => x !== id))
@@ -412,7 +413,7 @@ function App() {
     kaartRef.current?.scrollIntoView({ block: 'start' })
   }, [weergave])
 
-  // De vier ingangen van de kopbalk staan hier één keer: ze verschijnen zowel in de rij op
+  // De vijf ingangen van de kopbalk staan hier één keer: ze verschijnen zowel in de rij op
   // een breed scherm als in het uitklapmenu op een telefoon, en die twee mogen niet uit
   // elkaar lopen. Slechts één van de twee staat ooit in de DOM-boom die zichtbaar is, dus
   // schermlezers krijgen ze niet dubbel te horen.
@@ -435,8 +436,9 @@ function App() {
       <a href="/uitleg/" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Uitleg voor ouders <span aria-hidden="true">&#8599;</span>
       </a>
-      {/* Wie later terugkomt, moet zijn notities vinden zonder eerst opnieuw te vergelijken. */}
-      <a href="/schoolschrift/" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+      {/* Wie later terugkomt, moet zijn notities vinden zonder eerst opnieuw te vergelijken.
+          referrerPolicy: zie NaarSchoolschrift.tsx. */}
+      <a href="/schoolschrift/" referrerPolicy="origin" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Schoolschrift <span aria-hidden="true">&#8599;</span>
       </a>
       <button type="button" onClick={() => update({ over: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">

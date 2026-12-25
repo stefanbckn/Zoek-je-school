@@ -42,7 +42,7 @@ test('een kapotte of aangepaste link neemt niets over', () => {
     assert.equal(r.ok, false, h.slice(0, 60));
     assert.match(r.fout, /Verder in Schoolschrift/);
   }
-  assert.match(leesOvername(link({ v: 2 })).fout, /nieuwere versie/);
+  assert.match(leesOvername(link({ v: 2 })).fout, /oudere versie/);
 });
 
 test('onbekende velden komen niet mee', () => {

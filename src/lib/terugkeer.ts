@@ -18,6 +18,15 @@ export function onthoudVergelijking(terugkeer: Terugkeer): void {
   window.history.replaceState({ vergelijking: terugkeer }, '')
 }
 
+/**
+ * Eén keer terugzetten volstaat. Bleef de stand staan, dan sprong een vergelijking die de ouder
+ * intussen sloot of leegmaakte weer open bij het herladen. Roep dit aan in een effect, dus nadat
+ * App en VergelijkPanel ze allebei gelezen hebben.
+ */
+export function vergeetTerugkeer(): void {
+  if (leesTerugkeer(window.history.state)) window.history.replaceState(null, '')
+}
+
 /** `stand` is `history.state`, dat ook van een andere versie van de site kan komen. */
 export function leesTerugkeer(stand: unknown): Terugkeer | null {
   const { ids, namen } = ((stand as { vergelijking?: Partial<Terugkeer> } | null)?.vergelijking ?? {})

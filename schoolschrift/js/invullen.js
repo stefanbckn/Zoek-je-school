@@ -398,7 +398,7 @@ export function maakInvullen(houder, ctx) {
     tellers.push(() => {
       const { adres, velden: overgenomen } = m.herkomstVan(school());
       bron.hidden = !adres;
-      bron.textContent = adres && `Overgenomen van Zoek je school. Het studieaanbod is dat van alle scholen op dit adres: ${adres}.${Object.hasOwn(overgenomen, 'leerlingen') ? ' Het aantal leerlingen telt alle adressen van de school samen.' : ''}`;
+      bron.textContent = adres && `Overgenomen uit je vergelijking. Het studieaanbod is dat van alle scholen op dit adres: ${adres}.${Object.hasOwn(overgenomen, 'leerlingen') ? ' Het aantal leerlingen telt alle adressen van de school samen.' : ''}`;
     });
     return blok('gegevens', 'Gegevens van de school', null,
       bron,
@@ -532,9 +532,12 @@ export function maakInvullen(houder, ctx) {
     const beheer = tekenBeheer();
     werkTellersBij();
     const start = m.isNetOvergenomen(ctx.staat()) && el('div', { class: 'melding-start', id: 'start' },
-      el('p', {}, el('strong', {}, 'Je scholen staan klaar.'), ' Tik op een onderwerp om te noteren wat je hoort op de infodag. Kies pas na je bezoek of een school overblijft.'),
+      el('p', {}, el('strong', {}, 'Je scholen staan klaar.'), ' Tik op een onderwerp om te noteren wat je hoort op de infodag. Kies pas na je bezoek of een school overblijft. Met de terugknop van je browser ga je terug naar je vergelijking.'),
       el('p', {}, 'Bij "Vergelijken" zie je alles naast elkaar. Daar druk je ook een blad af om mee te nemen naar de infodag.'));
-    houder.replaceChildren(kiezer, el('div', { class: 'formulier' }, start || '', titel, gegevens, categorieen, beheer));
+    const leeg = !m.heeftInhoud(ctx.staat()) && el('div', { class: 'melding-start', id: 'begin' },
+      el('p', {}, el('strong', {}, 'Begin met de naam van een school.'), ' Daarna noteer je per onderwerp wat je hoort of ziet.'),
+      el('p', {}, 'Nog geen scholen gevonden? ', el('a', { href: '/' }, 'Zoek ze eerst in je buurt'), ', vergelijk er minstens 2 en klik op "Verder in Schoolschrift". Dan staan de naam en het studieaanbod er al in.'));
+    houder.replaceChildren(kiezer, el('div', { class: 'formulier' }, start || leeg || '', titel, gegevens, categorieen, beheer));
   }
 
   /* Na een wijziging in een ander tabblad: laat het veld waarin iemand bezig is met rust. */

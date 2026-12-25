@@ -85,6 +85,9 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
           <a
             href={schriftLink(schriftScholen(campussen, namen, bron))}
             onClick={() => onthoudVergelijking({ ids: campussen.map((c) => c.id), namen })}
+            // Anders stuurt de browser onze server het adres van deze pagina mee, met de
+            // zoeklocatie erin. Het Over-paneel belooft dat die niet meegaat.
+            referrerPolicy="origin"
             className={KNOP}
           >
             Verder in Schoolschrift

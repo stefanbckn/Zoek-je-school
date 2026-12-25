@@ -17,7 +17,7 @@ import {
 
 const BEGIN = '#scholen=';
 const MAX_LINK = 100_000; // tekens
-const STUK = 'Deze link is niet volledig of beschadigd. Ga terug naar Zoek je school en klik daar opnieuw op "Verder in Schoolschrift".';
+const STUK = 'De link met je scholen is niet volledig of beschadigd. Ga met de terugknop naar je vergelijking en klik opnieuw op "Verder in Schoolschrift".';
 
 export const isOvername = (hash) => hash.startsWith(BEGIN);
 
@@ -71,7 +71,7 @@ export function leesOvername(hash) {
     return { ok: false, fout: STUK };
   }
   if (Number.isInteger(data?.v) && data.v > 1) {
-    return { ok: false, fout: 'Deze link komt uit een nieuwere versie van Zoek je school. Herlaad deze pagina en klik daar opnieuw op "Verder in Schoolschrift".' };
+    return { ok: false, fout: 'Deze pagina is nog een oudere versie. Herlaad ze, ga dan met de terugknop naar je vergelijking en klik opnieuw op "Verder in Schoolschrift".' };
   }
   if (data?.v !== 1 || !Array.isArray(data.scholen) || !data.scholen.length || data.scholen.length > MAX_SCHOLEN) return { ok: false, fout: STUK };
   const scholen = data.scholen.map(leesSchool);

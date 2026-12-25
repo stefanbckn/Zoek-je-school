@@ -38,7 +38,8 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   - **Kiezen doet het gezin in Schoolschrift, zonder punten** (beslist door de gebruiker op
     25/12/2026, bij 3.0.0). Het beslisblad "Jullie keuze", dat wel punten optelde, is toen
     weggehaald. Kind en ouders kiezen er elk apart "blijft over", "twijfel" of "valt af". Bouw
-    geen score, volgorde of winnaar terug, hier niet en daar niet.
+    geen score, volgorde of winnaar terug, hier niet en daar niet. Eén ding mag wel, het zat in de
+    opdracht: kind en ouders geven per school elk een eigen indruk van 1 tot 5. Tel die nooit op.
 - **Geen advertenties en geen betaalmuur.** Een donatieknop kan; commercieel worden kost ons de
   toegang tot Transitous. Eén bewuste uitzondering: de **Simple Analytics-badge** in de footer.
   Die is de prijs voor hun gratis plan (zonder badge sluiten ze het dashboard af) en is dus geen
@@ -49,7 +50,8 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   (voorwaarde van Transitous). Ook de attributie van openrouteservice en Transitous moet
   zichtbaar blijven.
 - De data in `public/data/` valt **niet** onder de AGPL: die blijft van Onderwijs en Vorming.
-- **Geen enkele hardgecodeerde schoolnaam of richting in de code.** Alles komt uit de dataset.
+- **Geen enkele hardgecodeerde schoolnaam of richting in de code.** Alles komt uit de dataset. Enige
+  uitzondering: het voorbeeld in `schoolschrift/js/voorbeeld.js`, met scholen die duidelijk verzonnen zijn.
 - **Ouders bereiken ons via de mailto-link in de footer**, niet via een formulier: dat vraagt een
   backend en een verwerking van persoonsgegevens.
 
