@@ -189,9 +189,10 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
             <p className="mt-2 text-zacht">
               Met "Verder in Schoolschrift" neem je die adressen mee naar een eigen schrift. Daar
               noteer je per school wat jullie opviel, en kiezen ouder en kind elk apart of een school
-              overblijft, twijfel is of afvalt. Er komt geen score uit: jullie beslissen. Je kan er
-              ook een blad afdrukken om mee te nemen naar de infodag. Alles blijft bewaard in je
-              eigen browser, tot je het wist.
+              overblijft, twijfel is of afvalt. Er komt geen score uit: jullie beslissen. Je
+              schrijft je kind er niet mee in. Bij "Vergelijken" in Schoolschrift druk je een blad af
+              om mee te nemen naar de infodag. Je notities staan enkel in je eigen browser. Die kan ze
+              ook zelf wissen, op een iPhone soms al na een week. Bewaar dus na elk bezoek een kopie.
             </p>
             <p className="mt-2 text-zacht">
               Je selectie zit niet in de link die je deelt. Wil je iemand hetzelfde laten zien,

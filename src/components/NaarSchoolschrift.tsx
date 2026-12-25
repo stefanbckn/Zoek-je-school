@@ -40,7 +40,8 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
       </h3>
       <p className="mt-0.5 max-w-[70ch] text-sm text-zacht">
         Schrijf per school op wat je hoort op de infodag, en kies samen met je kind welke school
-        overblijft. De naam, de website en het studieaanbod van deze scholen vullen we al in.
+        overblijft. De naam, het studieaanbod en meestal de website vullen we al in. Staan er meerdere
+        scholen op een adres, dan is dat het aanbod van allemaal samen.
       </p>
       {vragen.length > 0 && (
         <fieldset className="mt-3">
@@ -101,8 +102,9 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
           </button>
         )}
         <p className="min-w-0 flex-1 basis-60 text-xs text-zacht">
-          Opent in een nieuw tabblad. Wat jullie daar invullen, wordt enkel in jullie eigen browser
-          bewaard.
+          Opent in een nieuw tabblad. Dit is enkel voor jullie zelf: je schrijft je kind hiermee niet
+          in. Jullie notities staan enkel in deze browser, en die kan ze ook zelf wissen. Bewaar dus
+          na elk bezoek een kopie.
         </p>
       </div>
     </section>
