@@ -18,13 +18,35 @@
  *   lang      (mag weg) true geeft bij tekst een groot invulvak.
  *   opties    Verplicht bij keuze en meerkeuze: een lijst van { id, label }.
  *             Ook hier: het label mag veranderen, het id niet.
+ *   knoppen   (mag weg) true toont een keuze als knoppen naast elkaar in plaats van een lijst.
  *   teltMee   (mag weg) true bij een bedrag dat meetelt in de totale kost per jaar.
  *
  * Toevoegen:   zet een nieuwe regel in de juiste categorie, met een nieuw id.
  * Weghalen:    verwijder de regel. Oude antwoorden blijven bewaard maar zijn onzichtbaar.
  * Volgorde:    verplaats de regels. De volgorde hier is de volgorde op de pagina.
  */
+
+/* Ook een categorie kan een `hulp` hebben: korte uitleg bovenaan bij het invullen. */
+
+/* Kind en ouders kiezen elk apart. Het id 'valt-af' gebruikt js/model.js om een school te verbergen. */
+const KEUZES = [
+  { id: 'blijft', label: 'Blijft over' },
+  { id: 'twijfel', label: 'Twijfel' },
+  { id: 'valt-af', label: 'Valt af' },
+];
+
 export const CATEGORIEEN = [
+  {
+    id: 'keuze',
+    naam: 'Blijft deze school over?',
+    hulp: 'Nog niet op bezoek geweest? Sla dit dan nog even over. Dit is enkel voor jullie zelf: je schrijft je kind hiermee niet in.',
+    criteria: [
+      { id: 'keuze-kind', label: 'Keuze van het kind', type: 'keuze', knoppen: true, opties: KEUZES },
+      { id: 'reden-kind', label: 'Reden van het kind', type: 'tekst', lang: true },
+      { id: 'keuze-ouders', label: 'Keuze van de ouders', type: 'keuze', knoppen: true, opties: KEUZES },
+      { id: 'reden-ouders', label: 'Reden van de ouders', type: 'tekst', lang: true },
+    ],
+  },
   {
     id: 'studieaanbod',
     naam: 'Studieaanbod',

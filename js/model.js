@@ -10,7 +10,7 @@ export const MAX_EIGEN_CRITERIA = 50;
 export const MAX_OPTIES = 20;
 export const MAX_TEKST = 2000;
 export const MAX_TAG = 200;
-export const MAX_TAGS = 50;
+export const MAX_TAGS = 100;
 export const MAX_LABEL = 100;
 export const MAX_SCHOOLVELD = { naam: 200, gemeente: 200, website: 500 };
 const MAX_GETAL = 1e9;
@@ -92,17 +92,54 @@ export function verplaatsSchool(staat, id, stap) {
 
 const metSchool = (staat, id, fn) => ({ ...staat, scholen: staat.scholen.map((s) => (s.id === id ? fn(s) : s)) });
 
-export const wijzigSchool = (staat, id, veld, waarde) => metSchool(staat, id, (s) => ({ ...s, [veld]: waarde }));
+/* Een andere naam of gemeente kan een andere school zijn. Dan klopt het overgenomen adres misschien niet meer. */
+export const wijzigSchool = (staat, id, veld, waarde) => metSchool(staat, id, (s) => {
+  const nieuw = { ...s, [veld]: waarde };
+  const anders = ['naam', 'gemeente'].includes(veld) && normaliseer(s[veld]) !== normaliseer(waarde);
+  return anders && s.herkomst ? { ...nieuw, herkomst: { ...herkomstVan(s), adres: '' } } : nieuw;
+});
 
 /* ---------- Antwoorden ---------- */
 
 export const isLeeg = (w) => w === undefined || w === null || (typeof w === 'string' && w.trim() === '') || (Array.isArray(w) && w.length === 0);
 
+export const isSchooljaar = (x) => typeof x === 'string' && /^20\d\d-20\d\d$/.test(x);
+
+/*
+ * Wat van Zoek je school komt: { adres, velden } met per criterium het schooljaar ('' als dat niet
+ * gekend is). Altijd bruikbaar, ook als er niets of iets vreemds bewaard staat.
+ */
+export function herkomstVan(school) {
+  const h = school.herkomst;
+  const isObject = (x) => typeof x === 'object' && x !== null && !Array.isArray(x);
+  if (!isObject(h)) return { adres: '', velden: {} };
+  const velden = isObject(h.velden) ? Object.entries(h.velden) : [];
+  return {
+    adres: typeof h.adres === 'string' && h.adres.length <= MAX_SCHOOLVELD.naam ? h.adres : '',
+    velden: Object.fromEntries(velden.filter(([id, jaar]) => Object.hasOwn(school.waarden, id) && (jaar === '' || isSchooljaar(jaar)))),
+  };
+}
+
+/* 'Dorpstraat 1, Testdorp', of enkel de gemeente als we het adres niet kennen. */
+export const schoolPlaats = (school) => [herkomstVan(school).adres, school.gemeente.trim()].filter(Boolean).join(', ');
+
+/* 'Van Zoek je school, schooljaar 2026-2027', of null als het gezin dit zelf invulde. */
+export function herkomstTekst(school, criteriumId) {
+  const { velden } = herkomstVan(school);
+  if (!Object.hasOwn(velden, criteriumId)) return null;
+  return `Van Zoek je school${velden[criteriumId] && `, schooljaar ${velden[criteriumId]}`}`;
+}
+
 /* Een leeg antwoord heeft geen sleutel. 0 en false zijn wel antwoorden. */
 export function zetWaarde(staat, schoolId, criteriumId, waarde) {
   return metSchool(staat, schoolId, (s) => {
     const { [criteriumId]: _oud, ...rest } = s.waarden;
-    return { ...s, waarden: isLeeg(waarde) ? rest : { ...rest, [criteriumId]: waarde } };
+    const nieuw = { ...s, waarden: isLeeg(waarde) ? rest : { ...rest, [criteriumId]: waarde } };
+    if (!s.herkomst) return nieuw;
+    // Wie een antwoord aanpast, maakt het zijn eigen antwoord.
+    const { adres, velden } = herkomstVan(s);
+    const { [criteriumId]: _weg, ...over } = velden;
+    return { ...nieuw, herkomst: { adres, velden: over } };
   });
 }
 
@@ -239,6 +276,7 @@ export function alleCategorieen(staat) {
   const lijst = CATEGORIEEN.map((c) => ({
     id: c.id,
     naam: c.naam,
+    hulp: c.hulp,
     criteria: [...c.criteria, ...staat.eigenCriteria.filter((e) => e.categorie === c.id)],
   }));
   const wezen = staat.eigenCriteria.filter((e) => !CATEGORIEEN.some((c) => c.id === e.categorie));
@@ -260,6 +298,27 @@ export function telIngevuld(staat, school, categorieId) {
     .filter((c) => categorieId === undefined || c.id === categorieId)
     .flatMap((c) => c.criteria);
   return { ingevuld: criteria.filter((k) => antwoord(school, k) !== undefined).length, totaal: criteria.length };
+}
+
+/* ---------- Doorselecteren ---------- */
+
+/* Overgenomen scholen waar het gezin nog niets bij schreef: dan leggen we uit wat de volgende stap is. */
+export const isNetOvergenomen = (staat) => staat.scholen.some((s) => s.herkomst)
+  && staat.scholen.every((s) => Object.keys(s.waarden).every((id) => Object.hasOwn(herkomstVan(s).velden, id)));
+
+/* Wat kind en ouders over een school kozen, zonder wat verborgen is: [{ wie, id, label }]. */
+export function keuzes(staat, school) {
+  const criteria = new Map(zichtbareCategorieen(staat).flatMap((c) => c.criteria).map((c) => [c.id, c]));
+  return [['Kind', 'keuze-kind'], ['Ouders', 'keuze-ouders']].filter(([, id]) => criteria.has(id)).map(([wie, id]) => {
+    const w = antwoord(school, criteria.get(id));
+    return { wie, id: w ?? null, label: w === undefined ? 'nog niet gekozen' : toonWaarde(criteria.get(id), w).toLowerCase() };
+  });
+}
+
+/* Pas als iedereen "valt af" koos. Zijn ze het niet eens, dan blijft de school gewoon staan. */
+export function valtAf(staat, school) {
+  const lijst = keuzes(staat, school);
+  return lijst.length > 0 && lijst.every((k) => k.id === 'valt-af');
 }
 
 /* Staat er iets in dat verloren kan gaan? */

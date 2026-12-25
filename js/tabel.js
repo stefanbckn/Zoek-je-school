@@ -3,11 +3,12 @@ import { el, meld } from './dom.js';
 import * as m from './model.js';
 import { kiesPaar, maakGroepen, nietMeegeteld, wijzigPaar } from './vergelijk.js';
 
-function celInhoud(cel) {
+function celInhoud(cel, invulblad, ruim) {
+  if (cel.leeg && invulblad) return [el('span', { class: ruim ? 'schrijflijn ruim' : 'schrijflijn' }), el('span', { class: 'onzichtbaar' }, 'Nog niet ingevuld')];
   if (cel.leeg) return el('span', { class: 'leeg' }, 'Nog niet ingevuld');
   if (cel.items) {
     return el('ul', { class: 'cellijst' }, cel.items.map((x) => el('li', {}, x.tekst,
-      x.label && [' ', el('span', { class: `label label-${x.label}` }, x.label === 'alle' ? 'bij alle scholen opgeschreven' : 'alleen hier opgeschreven')])));
+      x.label && !invulblad && [' ', el('span', { class: `label label-${x.label}` }, x.label === 'alle' ? 'bij alle scholen opgeschreven' : 'alleen hier opgeschreven')])));
   }
   if (cel.ontbreekt?.length) {
     return [el('strong', {}, cel.tekst), el('span', { class: 'onvolledig' }, `Nog niet alles ingevuld. Dit ontbreekt: ${cel.ontbreekt.join(', ')}.`)];
@@ -15,20 +16,23 @@ function celInhoud(cel) {
   return cel.ontbreekt ? el('strong', {}, cel.tekst) : cel.tekst;
 }
 
+const metHerkomst = (school, rij, inhoud) => [inhoud, !rij.totaal && m.herkomstTekst(school, rij.id) && el('span', { class: 'hint herkomst' }, m.herkomstTekst(school, rij.id))];
+
 /* scholen: [{ school, index }] met de plaats in de volledige lijst, want die bepaalt de letter. */
-function schoolkop({ school, index }, vorm) {
+function schoolkop({ school, index, keuzes, dubbel }, vorm) {
   const naam = m.schoolNaam(school, index);
   const adres = vorm === 'breed' && m.veiligeLink(school.website);
   return [
     el('span', { class: 'schoolkop' }, el('span', { class: 'chip letter' }, m.schoolLetter(index)), ' ', el('span', { class: 'school-naam' }, naam)),
-    vorm !== 'smal' && school.gemeente.trim() && el('span', { class: 'gemeente' }, school.gemeente.trim()),
+    (vorm !== 'smal' || dubbel) && m.schoolPlaats(school) && el('span', { class: 'gemeente' }, m.schoolPlaats(school)),
+    keuzes.some((k) => k.id) && el('span', { class: 'stand' }, keuzes.map((k) => `${k.wie}: ${k.label}`).join('. ')),
     adres && el('a', { href: adres, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Website van ${naam}, opent in een nieuw tabblad` }, 'Website'),
     vorm === 'breed' && !adres && school.website.trim() && el('span', { class: 'gemeente' }, school.website.trim()),
   ];
 }
 
 /* vorm: 'breed', 'smal' of 'druk'. wisselBelangrijk ontbreekt op papier. */
-function bouwTabel({ groepen, scholen, vorm, uitleg, wisselBelangrijk }) {
+function bouwTabel({ groepen, scholen, vorm, uitleg, wisselBelangrijk, invulblad }) {
   const smal = vorm === 'smal';
   const criteriumkop = (rij) => [
     el('span', { class: 'criterium' }, rij.label),
@@ -50,7 +54,7 @@ function bouwTabel({ groepen, scholen, vorm, uitleg, wisselBelangrijk }) {
 
   const cellen = (rij, hoofding) => rij.cellen.map((cel, i) => el('td', {
     headers: hoofding && `${hoofding} kolom-${scholen[i].school.id}`,
-  }, celInhoud(cel)));
+  }, metHerkomst(scholen[i].school, rij, celInhoud(cel, invulblad, rij.ruim))));
   const klasse = (rij) => rij.totaal && 'totaal';
 
   let lijven;
@@ -78,8 +82,20 @@ export function maakVergelijking(houder, afdruk, ctx) {
   // Dezelfde grens als in css/stijl.css.
   const smalScherm = window.matchMedia('(max-width: 699.98px)');
   let kader = null;
+  let invulblad = false; // drukken we een blad om op te schrijven?
 
-  const genummerd = () => ctx.staat().scholen.map((school, index) => ({ school, index }));
+  /* dubbel: een andere school heeft dezelfde naam. Dan staat de plaats er ook op een smal scherm bij. */
+  const alleScholen = () => {
+    const { scholen } = ctx.staat();
+    const zelfde = (a, b) => m.normaliseer(a.naam) === m.normaliseer(b.naam);
+    return scholen.map((school, index) => ({
+      school, index, keuzes: m.keuzes(ctx.staat(), school), dubbel: scholen.some((s) => s !== school && zelfde(s, school)),
+    }));
+  };
+  const afgevallen = () => ctx.staat().scholen.filter((s) => m.valtAf(ctx.staat(), s)).length;
+  /* Vallen ze allemaal af, dan tonen we ze toch: een lege tabel helpt niemand. */
+  const verbergt = () => ctx.scherm().zonderAfgevallen && afgevallen() > 0 && afgevallen() < ctx.staat().scholen.length;
+  const genummerd = () => (verbergt() ? alleScholen().filter((s) => !m.valtAf(ctx.staat(), s.school)) : alleScholen());
   const isLeeg = () => ctx.staat().scholen.every((s) => m.telIngevuld(ctx.staat(), s).ingevuld === 0);
   const reken = (scholen) => maakGroepen(ctx.staat(), scholen.map((s) => s.school), ctx.scherm());
 
@@ -108,7 +124,7 @@ export function maakVergelijking(houder, afdruk, ctx) {
         onchange: () => {
           ctx.zetScherm({ paar: wijzigPaar(paar, plaats, invoer.value) });
           ctx.teken();
-          const namen = kiesPaar(ctx.staat().scholen, ctx.scherm().paar)
+          const namen = kiesPaar(alle.map((s) => s.school), ctx.scherm().paar)
             .map((x) => alle.find((s) => s.school.id === x)).map((s) => m.schoolNaam(s.school, s.index));
           meld(`Je ziet nu ${namen.join(' en ')}`);
         },
@@ -122,7 +138,9 @@ export function maakVergelijking(houder, afdruk, ctx) {
   function standTekst({ weggelaten }) {
     const { enkelVerschillen, belangrijkBoven } = ctx.scherm();
     const delen = [];
-    if (enkelVerschillen && ctx.staat().scholen.length > 1) {
+    if (verbergt()) delen.push(afgevallen() === 1 ? '1 school die afvalt, is verborgen.' : `${afgevallen()} scholen die afvallen, zijn verborgen.`);
+    else if (ctx.scherm().zonderAfgevallen && afgevallen() > 0) delen.push('Alle scholen vallen af. Daarom zie je ze hier toch.');
+    if (enkelVerschillen && genummerd().length > 1) {
       delen.push(weggelaten === 0 ? 'Er is niets verborgen: elke rij heeft een verschil of een leeg antwoord.'
         : weggelaten === 1 ? '1 rij met overal hetzelfde antwoord is verborgen.'
           : `${weggelaten} rijen met overal hetzelfde antwoord zijn verborgen.`);
@@ -133,8 +151,9 @@ export function maakVergelijking(houder, afdruk, ctx) {
 
   const GEEN_RIJEN = 'Er zijn geen verschillen: bij alles wat je toont, hebben de scholen hetzelfde antwoord.';
 
-  /* De afdruk toont altijd alle scholen, met dezelfde schakelaars als op het scherm. */
+  /* De afdruk volgt de schakelaars op het scherm. Het invulblad niet: daar moet alles op staan. */
   function tekenAfdruk() {
+    if (invulblad) return tekenInvulblad();
     const kop = el('h1', {}, 'Schoolschrift: vergelijking van secundaire scholen');
     if (isLeeg()) {
       afdruk.replaceChildren(kop, el('p', {}, 'Er is nog niets ingevuld om te vergelijken.'));
@@ -153,6 +172,25 @@ export function maakVergelijking(houder, afdruk, ctx) {
     );
   }
 
+  /* Alle vragen voor alle scholen, met lijnen om op te schrijven waar nog niets staat. */
+  function tekenInvulblad() {
+    const scholen = alleScholen();
+    afdruk.replaceChildren(
+      el('h1', {}, 'Schoolschrift: blad voor de infodag'),
+      el('p', {}, 'Wat je al weet, staat ingevuld. Schrijf de rest op de lijnen.'),
+      bouwTabel({ groepen: maakGroepen(ctx.staat(), scholen.map((s) => s.school)).groepen.map((g) => ({ ...g, rijen: g.rijen.filter((r) => !r.totaal) })).filter((g) => g.rijen.length), scholen, vorm: 'druk', invulblad: true }),
+    );
+  }
+
+  function drukAf(alsInvulblad) {
+    invulblad = alsInvulblad;
+    tekenAfdruk();
+    window.print();
+  }
+  window.addEventListener('afterprint', () => { invulblad = false; });
+
+  const bladknop = () => el('button', { type: 'button', id: 'invulblad', class: 'knop', onclick: () => drukAf(true) }, 'Blad voor de infodag afdrukken');
+
   function teken() {
     const scroll = kader && [kader.scrollLeft, kader.scrollTop];
     kader = null;
@@ -160,20 +198,23 @@ export function maakVergelijking(houder, afdruk, ctx) {
     if (isLeeg()) {
       houder.replaceChildren(titel,
         el('p', {}, 'Er is nog niets om te vergelijken. Vul bij minstens één school een antwoord in, dan verschijnt hier de tabel.'),
-        el('button', { type: 'button', class: 'knop hoofdknop', onclick: () => ctx.toonWeergave('invullen') }, 'Naar invullen'));
+        el('div', { class: 'knoppen' },
+          el('button', { type: 'button', class: 'knop hoofdknop', onclick: () => ctx.toonWeergave('invullen') }, 'Naar invullen'), bladknop()));
       return;
     }
     const alle = genummerd();
     const smal = smalScherm.matches;
-    const paar = kiesPaar(ctx.staat().scholen, ctx.scherm().paar);
+    const paar = kiesPaar(alle.map((s) => s.school), ctx.scherm().paar);
     const scholen = smal ? paar.map((id) => alle.find((s) => s.school.id === id)) : alle;
     const resultaat = reken(scholen);
     const stand = standTekst(resultaat);
 
     const balk = el('div', { class: 'gereedschap' },
       schakelaar('enkel-verschillen', 'enkelVerschillen', 'Toon enkel verschillen'),
+      (afgevallen() > 0 || ctx.scherm().zonderAfgevallen) && schakelaar('zonder-afgevallen', 'zonderAfgevallen', 'Verberg scholen die afvallen'),
       schakelaar('belangrijk-boven', 'belangrijkBoven', 'Zet wat belangrijk is bovenaan'),
-      el('button', { type: 'button', id: 'afdrukken', class: 'knop', onclick: () => { tekenAfdruk(); window.print(); } }, 'Afdrukken'));
+      el('button', { type: 'button', id: 'afdrukken', class: 'knop', onclick: () => drukAf(false) }, 'Afdrukken'),
+      bladknop());
 
     const tabel = resultaat.groepen.length > 0 && bouwTabel({
       groepen: resultaat.groepen,
@@ -191,7 +232,7 @@ export function maakVergelijking(houder, afdruk, ctx) {
 
     houder.replaceChildren(...[
       titel,
-      alle.length === 1 && el('p', {}, 'Je hebt nu één school. Voeg bij Invullen een tweede school toe om te vergelijken.'),
+      ctx.staat().scholen.length === 1 && el('p', {}, 'Je hebt nu één school. Voeg bij Invullen een tweede school toe om te vergelijken.'),
       balk,
       smal && alle.length > 2 && paarkiezer(alle, paar),
       smal && alle.length > 2 && el('p', { class: 'hint' }, '"Bij alle scholen opgeschreven", "alleen hier opgeschreven" en de verschillen gaan enkel over de twee scholen die je nu ziet.'),

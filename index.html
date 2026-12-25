@@ -28,7 +28,7 @@
       </svg>
       <div>
         <h1>school<span class="geel">schrift</span></h1>
-        <p>Schrijf op wat je hoort op opendeurdagen en infoavonden, en leg tot 4 secundaire scholen naast elkaar.</p>
+        <p>Schrijf op wat je hoort op opendeurdagen en infoavonden, en leg tot 4 secundaire scholen naast elkaar. Nog scholen zoeken? Dat kan op <a href="https://zoekjeschool.be/">Zoek je school</a>.</p>
       </div>
     </div>
     <button type="button" class="knop" id="toon-voorbeeld">Bekijk een voorbeeld</button>
@@ -45,6 +45,7 @@
     <button type="button" id="toon-invullen">Invullen</button>
     <button type="button" id="toon-vergelijken">Vergelijken</button>
   </nav>
+  <p class="hint plek">Alles blijft in deze browser. <a href="#bewaren">Kopie bewaren of alles wissen</a></p>
 
   <main id="inhoud" tabindex="-1">
     <p id="laadmelding">Even geduld. Blijft deze tekst staan? Herlaad dan de pagina of probeer een andere browser.</p>
@@ -65,6 +66,10 @@
     <p id="bewaren-uit" class="hint" hidden>In het voorbeeld kun je geen kopie bewaren of terugzetten, en niets wissen.</p>
     <input type="file" id="bestand" accept=".json,application/json" aria-label="Kies je kopie" hidden>
   </section>
+
+  <footer class="voet">
+    <p>Schoolschrift hoort bij <a href="https://zoekjeschool.be/">Zoek je school</a>. De code is vrij te gebruiken onder de AGPL-3.0: <a href="https://github.com/stefanbckn/schoolschrift">bekijk de broncode</a>.</p>
+  </footer>
 
   <!-- Enkel zichtbaar op papier: altijd alle scholen, ook als je op een gsm er maar twee ziet. -->
   <div id="afdruk" class="enkel-print"></div>

@@ -50,13 +50,21 @@ export function maakInvullen(houder, ctx) {
       if (tekst) invoer.setAttribute('aria-invalid', 'true');
       else invoer.removeAttribute('aria-invalid');
     };
-    const maker = { janee: rondjes, score: rondjes, keuze: keuzelijst, meerkeuze: vakjes, tags: lijst }[criterium.type] ?? invulvak;
+    const maker = criterium.knoppen ? rondjes : { janee: rondjes, score: rondjes, keuze: keuzelijst, meerkeuze: vakjes, tags: lijst }[criterium.type] ?? invulvak;
     const veld = maker(basis);
     veld.node.addEventListener('focusout', (e) => {
       if (isHertekenen() || veld.node.contains(e.relatedTarget)) return;
       naKlik(() => { if (veld.node.isConnected && !veld.node.contains(document.activeElement)) veld.ververs(); });
     });
     veld.ververs(true);
+    const bron = el('p', { class: 'hint herkomst' });
+    veld.node.append(bron);
+    tellers.push(() => {
+      const s = ctx.staat().scholen.find((x) => x.id === schoolId);
+      const tekst = s && m.herkomstTekst(s, criterium.id);
+      bron.textContent = tekst || '';
+      bron.hidden = !tekst;
+    });
     return veld;
   }
 
@@ -113,7 +121,8 @@ export function maakInvullen(houder, ctx) {
   function rondjes({ criterium, id, hint, lees, zet }) {
     const keuzes = criterium.type === 'janee'
       ? [[true, 'Ja'], [false, 'Nee']]
-      : [1, 2, 3, 4, 5].map((n) => [n, String(n)]);
+      : criterium.type === 'keuze' ? criterium.opties.map((o) => [o.id, o.label])
+        : [1, 2, 3, 4, 5].map((n) => [n, String(n)]);
     const rondje = keuzes.map(([w, tekst], i) => {
       const invoer = el('input', { type: 'radio', name: id, id: `${id}-${i}`, value: String(w), onchange: () => { zet(w); ververs(); } });
       return { w, invoer, node: el('label', { class: 'keuze' }, invoer, el('span', {}, tekst)) };
@@ -264,13 +273,18 @@ export function maakInvullen(houder, ctx) {
       const naamPlek = el('span', { class: 'school-naam' });
       const gemeentePlek = el('span', { class: 'gemeente' });
       const telPlek = el('span', { class: 'teller' });
+      const keuzePlek = el('span', { class: 'stand' });
       tellers.push(() => {
         const nu = ctx.staat().scholen[i];
         naamPlek.textContent = m.schoolNaam(nu, i);
-        gemeentePlek.textContent = nu.gemeente.trim();
-        gemeentePlek.hidden = !nu.gemeente.trim();
+        gemeentePlek.textContent = m.schoolPlaats(nu);
+        gemeentePlek.hidden = !m.schoolPlaats(nu);
         telPlek.textContent = telTekst(m.telIngevuld(ctx.staat(), nu));
+        const gekozen = m.keuzes(ctx.staat(), nu).filter((k) => k.id);
+        keuzePlek.textContent = gekozen.map((k) => `${k.wie}: ${k.label}`).join('. ');
+        keuzePlek.hidden = !gekozen.length;
         knop.dataset.kleur = m.schoolKleur(nu);
+        knop.toggleAttribute('data-valt-af', m.valtAf(ctx.staat(), nu));
       });
       const knop = el('button', {
         type: 'button',
@@ -283,7 +297,7 @@ export function maakInvullen(houder, ctx) {
           meld(`Je vult nu ${naam()} in`);
         },
       },
-      el('span', { class: 'kaartkop' }, naamPlek, ' ', el('span', { class: 'chip letter' }, m.schoolLetter(i))), ' ', gemeentePlek, ' ', telPlek,
+      el('span', { class: 'kaartkop' }, naamPlek, ' ', el('span', { class: 'chip letter' }, m.schoolLetter(i))), ' ', gemeentePlek, ' ', telPlek, ' ', keuzePlek,
       i === index() && el('span', { class: 'kaartvoet', 'aria-hidden': 'true' }, '✓ Deze school vul je nu in'));
       return el('li', {}, knop);
     });
@@ -380,7 +394,14 @@ export function maakInvullen(houder, ctx) {
       meld(plaats >= 0 ? `${wie} is verwijderd` : `${wie} was al verwijderd`);
     };
 
+    const bron = el('p', { class: 'hint' });
+    tellers.push(() => {
+      const { adres, velden: overgenomen } = m.herkomstVan(school());
+      bron.hidden = !adres;
+      bron.textContent = adres && `Overgenomen van Zoek je school. Het studieaanbod is dat van alle scholen op dit adres: ${adres}.${Object.hasOwn(overgenomen, 'leerlingen') ? ' Het aantal leerlingen telt alle adressen van de school samen.' : ''}`;
+    });
     return blok('gegevens', 'Gegevens van de school', null,
+      bron,
       schoolveld('naam', 'Naam van de school'),
       schoolveld('gemeente', 'Gemeente'),
       schoolveld('website', 'Website', { inputmode: 'url', autocapitalize: 'off', spellcheck: 'false' }),
@@ -506,11 +527,14 @@ export function maakInvullen(houder, ctx) {
       tellers.push(() => { teller.textContent = telTekst(m.telIngevuld(ctx.staat(), school(), c.id)); });
       const eigenVelden = c.criteria.map(maakVeld);
       velden.push(...eigenVelden);
-      return blok(c.id, c.naam, teller, eigenVelden.map((v) => v.node));
+      return blok(c.id, c.naam, teller, c.hulp && el('p', { class: 'hint' }, c.hulp), eigenVelden.map((v) => v.node));
     });
     const beheer = tekenBeheer();
     werkTellersBij();
-    houder.replaceChildren(kiezer, el('div', { class: 'formulier' }, titel, gegevens, categorieen, beheer));
+    const start = m.isNetOvergenomen(ctx.staat()) && el('div', { class: 'melding-start', id: 'start' },
+      el('p', {}, el('strong', {}, 'Je scholen staan klaar.'), ' Tik op een onderwerp om te noteren wat je hoort op de infodag. Kies pas na je bezoek of een school overblijft.'),
+      el('p', {}, 'Bij "Vergelijken" zie je alles naast elkaar. Daar druk je ook een blad af om mee te nemen naar de infodag.'));
+    houder.replaceChildren(kiezer, el('div', { class: 'formulier' }, start || '', titel, gegevens, categorieen, beheer));
   }
 
   /* Na een wijziging in een ander tabblad: laat het veld waarin iemand bezig is met rust. */

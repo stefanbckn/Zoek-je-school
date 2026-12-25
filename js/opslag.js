@@ -6,7 +6,7 @@
 import { KLEUREN } from './criteria.js';
 import {
   alleCriteria, heeftJuistType, heeftOpties, INGEBOUWDE_IDS, isLeeg, isVeiligId, MAX_EIGEN_CRITERIA, MAX_LABEL,
-  MAX_OPTIES, MAX_SCHOLEN, MAX_SCHOOLVELD, MAX_TAG, TYPES, schoolNaam, VERBODEN_IDS, VERSIE, vrijeKleur,
+  MAX_OPTIES, MAX_SCHOLEN, MAX_SCHOOLVELD, MAX_TAG, TYPES, herkomstVan, schoolNaam, VERBODEN_IDS, VERSIE, vrijeKleur,
 } from './model.js';
 
 export const SLEUTEL = 'schoolschrift';
@@ -150,7 +150,7 @@ export function controleerImport(ruw) {
   const scholen = [];
   bron.scholen.forEach((s, i) => {
     const wie = schoolNaam(s, i).slice(0, 60);
-    zoekOnbekend(s, ['id', 'naam', 'gemeente', 'website', 'kleur', 'waarden']);
+    zoekOnbekend(s, ['id', 'naam', 'gemeente', 'website', 'kleur', 'waarden', 'herkomst']);
     for (const [veld, max] of Object.entries(MAX_SCHOOLVELD)) {
       if (s[veld].length > max) fouten.push(`${wie}: de ${veld} is te lang.`);
     }
@@ -171,7 +171,9 @@ export function controleerImport(ruw) {
         if (bekend.length) waarden[id] = c.type === 'keuze' ? bekend[0] : bekend;
       } else if (!isLeeg(w)) waarden[id] = w;
     }
-    scholen.push({ id: s.id, naam: s.naam, gemeente: s.gemeente, website: s.website, kleur, waarden });
+    const school = { id: s.id, naam: s.naam, gemeente: s.gemeente, website: s.website, kleur, waarden };
+    if (s.herkomst !== undefined) school.herkomst = herkomstVan({ waarden, herkomst: s.herkomst });
+    scholen.push(school);
   });
 
   const kiesIds = (lijst) => [...new Set(lijst)].filter((id) => {
