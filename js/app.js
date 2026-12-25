@@ -1,8 +1,8 @@
 /* Houdt de stand bij en verbindt de weergaven, de opslag en de knoppen. */
-import { download, el, metFocus, vraag } from './dom.js';
+import { download, el, meld, metFocus, vraag } from './dom.js';
 import { maakInvullen } from './invullen.js';
 import * as m from './model.js';
-import { maakOpslag, ontleed, SLEUTEL } from './opslag.js';
+import { controleerImport, exporteer, maakOpslag, MAX_IMPORT, ontleed, SLEUTEL } from './opslag.js';
 import { maakVergelijking } from './tabel.js';
 
 const vind = (id) => document.getElementById(id);
@@ -62,8 +62,8 @@ function wijzig(fn) {
 }
 
 const PROBLEMEN = {
-  onbeschikbaar: ['Je gegevens worden niet bewaard.', 'Deze browser laat niet toe dat we iets bewaren. Misschien staat privémodus aan. Sluit je de pagina, dan is alles weg.'],
-  vol: ['Je laatste wijzigingen zijn niet bewaard.', 'De opslagruimte van deze browser is vol. Sluit je de pagina, dan zijn je laatste wijzigingen weg.'],
+  onbeschikbaar: ['Je gegevens worden niet bewaard.', 'Deze browser laat niet toe dat we iets bewaren. Misschien staat privémodus aan. Sluit je de pagina, dan is alles weg. Maak dus een export voor je stopt.'],
+  vol: ['Je laatste wijzigingen zijn niet bewaard.', 'De opslagruimte van deze browser is vol. Sluit je de pagina, dan zijn je laatste wijzigingen weg. Maak dus een export.'],
   onleesbaar: ['We kunnen je bewaarde gegevens niet lezen.', 'Er staan gegevens in deze browser, maar ze zijn beschadigd. We laten ze staan. Wat je nu invult, wordt niet bewaard tot je hieronder kiest.'],
   'te-nieuw': ['Je bewaarde gegevens komen uit een nieuwere versie.', 'Herlaad de pagina, misschien krijg je dan de nieuwste versie. We laten de gegevens staan. Wat je nu invult, wordt niet bewaard tot je hieronder kiest.'],
 };
@@ -78,6 +78,7 @@ function zetProbleem(nieuw) {
   plek.replaceChildren(
     el('p', {}, el('strong', {}, titel), ` ${uitleg}`),
     el('div', { class: 'knoppen' },
+      el('button', { type: 'button', class: 'knop', onclick: exporteerNu }, 'Exporteer wat je nu ziet'),
       geblokkeerd && [
         el('button', { type: 'button', class: 'knop', onclick: () => download('schoolschrift-oude-gegevens.txt', opslag.ruweTekst() ?? '', 'text/plain') }, 'Download de oude gegevens'),
         el('button', { type: 'button', class: 'knop', onclick: beginOpnieuw }, 'Begin opnieuw'),
@@ -125,6 +126,91 @@ function toonWeergave(weergave) {
 }
 
 for (const id of Object.keys(weergaven)) vind(`toon-${id}`).addEventListener('click', () => toonWeergave(id));
+
+/* ---------- Export, import en wissen ---------- */
+
+function exporteerNu() {
+  const nu = new Date();
+  const dag = [nu.getFullYear(), nu.getMonth() + 1, nu.getDate()].map((x) => String(x).padStart(2, '0')).join('-');
+  download(`schoolschrift-${dag}.json`, exporteer(staat), 'application/json');
+  meld('Je export is gemaakt');
+}
+
+/* Toont hoogstens tien regels, zodat het venster leesbaar blijft. */
+function opsomming(regels) {
+  const rest = regels.length - 10;
+  return el('ul', {}, regels.slice(0, 10).map((r) => el('li', {}, r)), rest > 0 && el('li', {}, `en nog ${rest}`));
+}
+
+const weigerImport = (fouten) => vraag({
+  titel: 'Dit bestand kunnen we niet gebruiken',
+  inhoud: [opsomming(fouten), 'Er is niets veranderd aan je gegevens. Kies een bestand dat je met Schoolschrift exporteerde.'],
+  ja: 'Sluiten',
+});
+
+async function importeer(bestand) {
+  if (bestand.size > MAX_IMPORT) return weigerImport(['Dit bestand is te groot. Een export van Schoolschrift is veel kleiner.']);
+  let tekst;
+  try {
+    tekst = await bestand.text();
+  } catch {
+    return weigerImport(['Het bestand kon niet gelezen worden.']);
+  }
+  const r = controleerImport(tekst);
+  if (!r.ok) return weigerImport(r.fouten);
+
+  const vervangt = m.heeftInhoud(staat) || probleem === 'onleesbaar' || probleem === 'te-nieuw';
+  const eigen = r.staat.eigenCriteria.length;
+  const zeker = await vraag({
+    titel: vervangt ? 'Je gegevens vervangen?' : 'Dit bestand importeren?',
+    inhoud: [
+      'Dit staat in het bestand:',
+      opsomming([
+        ...r.staat.scholen.map((s, i) => `${m.schoolNaam(s, i)}: ${m.telIngevuld(r.staat, s).ingevuld} ingevuld`),
+        ...(eigen ? [eigen === 1 ? '1 eigen criterium' : `${eigen} eigen criteria`] : []),
+      ]),
+      ...(r.weggelaten.length ? ['Dit kennen we niet en laten we weg:', opsomming(r.weggelaten)] : []),
+      ...(vervangt ? ['Alles wat nu in deze browser bewaard is, wordt vervangen. Je kunt dat niet ongedaan maken.'] : []),
+    ],
+    ja: vervangt ? 'Vervang mijn gegevens' : 'Importeer',
+    nee: 'Niets veranderen',
+  });
+  if (!zeker) return;
+  staat = r.staat;
+  concepten.clear();
+  zetScherm({ schoolId: null, paar: [] });
+  opslag.geefVrij();
+  bewaar();
+  toonWeergave(scherm.weergave);
+  meld('Het bestand is geïmporteerd');
+}
+
+async function wisAlles() {
+  const zeker = await vraag({
+    titel: 'Alles wissen?',
+    inhoud: ['Alle scholen, antwoorden en eigen criteria verdwijnen uit deze browser. Je kunt dat niet ongedaan maken. Maak eerst een export als je iets wilt bijhouden.'],
+    ja: 'Wis alles',
+    nee: 'Niets wissen',
+  });
+  if (!zeker) return;
+  const r = opslag.wis();
+  staat = m.legeStaat();
+  concepten.clear();
+  weergaven.invullen.maakFormulierLeeg();
+  zetScherm(beginScherm());
+  zetProbleem(r.ok ? null : r.reden);
+  toonWeergave('invullen');
+  meld('Alles is gewist');
+}
+
+vind('exporteer').addEventListener('click', exporteerNu);
+vind('importeer').addEventListener('click', () => vind('bestand').click());
+vind('bestand').addEventListener('change', () => {
+  const [bestand] = vind('bestand').files;
+  if (bestand) importeer(bestand);
+  vind('bestand').value = ''; // zo kun je hetzelfde bestand nog eens kiezen
+});
+vind('wis').addEventListener('click', wisAlles);
 
 /* ---------- Andere tabbladen ---------- */
 

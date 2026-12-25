@@ -3,9 +3,14 @@
  *
  * Belangrijkste regel: gegevens die we niet begrijpen, overschrijven we nooit uit onszelf.
  */
-import { heeftOpties, INGEBOUWDE_IDS, isVeiligId, MAX_SCHOLEN, TYPES, VERSIE } from './model.js';
+import { KLEUREN } from './criteria.js';
+import {
+  alleCriteria, heeftJuistType, heeftOpties, INGEBOUWDE_IDS, isLeeg, isVeiligId, MAX_EIGEN_CRITERIA, MAX_LABEL,
+  MAX_OPTIES, MAX_SCHOLEN, MAX_SCHOOLVELD, MAX_TAG, TYPES, VERBODEN_IDS, VERSIE, vrijeKleur,
+} from './model.js';
 
 export const SLEUTEL = 'schoolschrift';
+export const MAX_IMPORT = 5_000_000; // tekens
 const PROEFSLEUTEL = 'schoolschrift-proef';
 
 /*
@@ -88,6 +93,111 @@ export function ontleed(tekst) {
   const fouten = controleerVorm(data);
   return fouten.length ? { status: 'onleesbaar', fouten } : { status: 'ok', staat: data };
 }
+
+/* ---------- Export en import ---------- */
+
+export const exporteer = (staat) => JSON.stringify(staat, null, 2);
+
+/* Zoekt in het hele bestand, ook diep vanbinnen, zonder recursie. */
+function heeftVerbodenNaam(data) {
+  const teDoen = [data];
+  while (teDoen.length) {
+    const x = teDoen.pop();
+    if (typeof x !== 'object' || x === null) continue;
+    for (const sleutel of Object.keys(x)) {
+      if (VERBODEN_IDS.has(sleutel)) return true;
+      teDoen.push(x[sleutel]);
+    }
+  }
+  return false;
+}
+
+/*
+ * Controleert een importbestand volledig, zonder iets te veranderen.
+ * Een fout type maakt het hele bestand ongeldig: { ok: false, fouten }.
+ * Wat we niet kennen, laten we weg en melden we: { ok: true, staat, weggelaten }.
+ */
+export function controleerImport(ruw) {
+  const nee = (...fouten) => ({ ok: false, fouten });
+  if (ruw.length > MAX_IMPORT) return nee('Dit bestand is te groot. Een export van Schoolschrift is veel kleiner.');
+  const tekst = ruw.replace(/^\uFEFF/, '');
+  const gelezen = ontleed(tekst);
+  if (gelezen.status === 'te-nieuw') return nee('Dit bestand komt uit een nieuwere versie van Schoolschrift. Herlaad de pagina en probeer het opnieuw.');
+  if (gelezen.status !== 'ok') return nee(...gelezen.fouten);
+  if (heeftVerbodenNaam(JSON.parse(tekst))) return nee('Er staat een naam in die om veiligheidsredenen niet mag.');
+
+  const bron = gelezen.staat;
+  const fouten = [];
+  const weggelaten = [];
+  const laatWeg = (object, bekend, waar) => {
+    for (const k of Object.keys(object)) if (!bekend.includes(k)) weggelaten.push(`Onbekend veld "${k.slice(0, 60)}" ${waar}`);
+  };
+
+  laatWeg(bron, ['versie', 'scholen', 'eigenCriteria', 'verborgen', 'belangrijk'], 'in het bestand');
+
+  if (bron.eigenCriteria.length > MAX_EIGEN_CRITERIA) fouten.push(`Er staan meer dan ${MAX_EIGEN_CRITERIA} eigen criteria in.`);
+  const eigenCriteria = bron.eigenCriteria.map((c) => {
+    const kort = c.label.slice(0, 60);
+    if (c.label.length > MAX_LABEL) fouten.push(`De naam van het eigen criterium "${kort}" is te lang.`);
+    if (c.teltMee !== undefined && typeof c.teltMee !== 'boolean') fouten.push(`Bij "${kort}" klopt "telt mee" niet.`);
+    const bekend = ['id', 'categorie', 'label', 'type'];
+    const nieuw = { id: c.id, categorie: c.categorie, label: c.label, type: c.type };
+    if (heeftOpties(c.type)) {
+      bekend.push('opties');
+      if (c.opties.length > MAX_OPTIES || c.opties.some((o) => o.label.length > MAX_TAG)) fouten.push(`De keuzes bij "${kort}" zijn te lang of met te veel.`);
+      nieuw.opties = c.opties.map((o) => {
+        laatWeg(o, ['id', 'label'], `bij een keuze van "${kort}"`);
+        return { id: o.id, label: o.label };
+      });
+    }
+    if (c.type === 'bedrag') {
+      bekend.push('teltMee');
+      if (c.teltMee === true) nieuw.teltMee = true;
+    }
+    laatWeg(c, bekend, `bij het eigen criterium "${kort}"`);
+    return nieuw;
+  });
+
+  const criteria = new Map(alleCriteria({ eigenCriteria }).map((c) => [c.id, c]));
+  const scholen = [];
+  bron.scholen.forEach((s, i) => {
+    const wie = s.naam.trim().slice(0, 60) || `School ${i + 1}`;
+    laatWeg(s, ['id', 'naam', 'gemeente', 'website', 'kleur', 'waarden'], `bij ${wie}`);
+    for (const [veld, max] of Object.entries(MAX_SCHOOLVELD)) {
+      if (s[veld].length > max) fouten.push(`${wie}: "${veld}" is te lang.`);
+    }
+    let { kleur } = s;
+    if (!KLEUREN.some((k) => k.id === kleur)) {
+      kleur = vrijeKleur([...scholen, ...bron.scholen.slice(i + 1)]);
+      weggelaten.push(`Onbekende kleur bij ${wie}`);
+    }
+    const waarden = {};
+    for (const [id, w] of Object.entries(s.waarden)) {
+      const c = criteria.get(id);
+      if (!c) weggelaten.push(`Antwoord op een onbekend criterium "${id.slice(0, 60)}" bij ${wie}`);
+      else if (!heeftJuistType(c, w)) fouten.push(`${wie}: het antwoord bij "${c.label}" klopt niet.`);
+      else if (heeftOpties(c.type)) {
+        const gekozen = [w].flat();
+        const bekend = c.opties.map((o) => o.id).filter((o) => gekozen.includes(o));
+        if (gekozen.some((o) => !bekend.includes(o))) weggelaten.push(`Onbekende keuze bij "${c.label}" van ${wie}`);
+        if (bekend.length) waarden[id] = c.type === 'keuze' ? bekend[0] : bekend;
+      } else if (!isLeeg(w)) waarden[id] = w;
+    }
+    scholen.push({ id: s.id, naam: s.naam, gemeente: s.gemeente, website: s.website, kleur, waarden });
+  });
+
+  const kiesIds = (lijst, naam) => [...new Set(lijst)].filter((id) => {
+    if (!criteria.has(id)) weggelaten.push(`Onbekend criterium "${id.slice(0, 60)}" in de lijst met ${naam} criteria`);
+    return criteria.has(id);
+  });
+  const verborgen = kiesIds(bron.verborgen, 'verborgen');
+  const belangrijk = kiesIds(bron.belangrijk, 'belangrijke');
+
+  if (fouten.length) return nee(...fouten);
+  return { ok: true, weggelaten, staat: { versie: VERSIE, scholen, eigenCriteria, verborgen, belangrijk } };
+}
+
+/* ---------- localStorage ---------- */
 
 const schrijffout = (e) => (e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED' ? 'vol' : 'onbeschikbaar');
 

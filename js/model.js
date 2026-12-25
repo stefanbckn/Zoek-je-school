@@ -30,7 +30,7 @@ export const TYPES = [
 
 export const heeftOpties = (type) => type === 'keuze' || type === 'meerkeuze';
 
-const VERBODEN_IDS = new Set(['__proto__', 'constructor', 'prototype']);
+export const VERBODEN_IDS = new Set(['__proto__', 'constructor', 'prototype']);
 export const isVeiligId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) && !VERBODEN_IDS.has(id);
 
 /* crypto.randomUUID bestaat niet op een gewone http-pagina, getRandomValues wel. */

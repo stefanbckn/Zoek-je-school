@@ -35,6 +35,13 @@
   <section id="bewaren" class="bewaren" aria-labelledby="bewaren-titel" hidden>
     <h2 id="bewaren-titel">Bewaren en delen</h2>
     <p>Alles wat je invult, wordt vanzelf bewaard, maar enkel in deze browser op dit toestel. Wie dezelfde computer en browser gebruikt, kan het lezen.</p>
+    <p>Maak af en toe een export. Dat bestand is je back-up, en je kunt het op een ander toestel weer importeren.</p>
+    <div class="knoppen">
+      <button type="button" class="knop" id="exporteer">Exporteer mijn gegevens</button>
+      <button type="button" class="knop" id="importeer">Importeer een bestand</button>
+      <button type="button" class="knop" id="wis">Alles wissen</button>
+    </div>
+    <input type="file" id="bestand" accept=".json,application/json" aria-label="Kies een exportbestand" hidden>
   </section>
 
   <div id="melding" class="onzichtbaar" role="status"></div>

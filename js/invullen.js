@@ -423,6 +423,7 @@ export function maakInvullen(houder, ctx) {
       optiesVeld,
       teltMeeVeld,
       el('button', { type: 'submit', class: 'knop hoofdknop' }, 'Voeg criterium toe'));
+    form.addEventListener('leeg', () => { pasAan(); toonFout(null); });
     pasAan();
     return form;
   }
@@ -494,5 +495,11 @@ export function maakInvullen(houder, ctx) {
     werkTellersBij();
   }
 
-  return { teken, ververs };
+  /* Ook wat nog half in het formulier staat, moet weg bij 'Alles wissen'. */
+  const maakFormulierLeeg = () => {
+    formulier.reset();
+    formulier.dispatchEvent(new Event('leeg'));
+  };
+
+  return { teken, ververs, maakFormulierLeeg };
 }
