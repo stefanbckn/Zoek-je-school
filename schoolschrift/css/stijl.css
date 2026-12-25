@@ -197,6 +197,7 @@ input.kort { max-width: 12rem; }
 .herkomst { margin: .35rem 0 0; font-size: .8rem; }
 .melding-start { margin-bottom: 1.25rem; padding: .9rem 1.1rem; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--vlak-zacht); }
 .melding-start p + p { margin-top: .4rem; }
+@media (max-width: 959.98px) { .melding-start { margin-top: 1.5rem; } }
 .kaartvoet { display: block; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--lijn); font-size: .8rem; font-weight: 600; color: var(--accent); }
 .school-naam { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; font-weight: 600; line-height: 1.25; }
 
@@ -249,10 +250,16 @@ input.kort { max-width: 12rem; }
 /* ---------- Wisselen tussen Invullen en Vergelijken ---------- */
 
 .plek { margin: -.75rem 0 1.5rem; }
-.weergaven { display: flex; width: fit-content; margin-bottom: 1.5rem; border: 1px solid var(--rand); border-radius: 99px; background: var(--vlak); }
-.weergaven button { min-height: 46px; padding: .5rem 1.4rem; border: 0; border-radius: 99px; background: none; font-weight: 600; cursor: pointer; }
-.weergaven button:hover { background: var(--vlak-zacht); }
+/* Dezelfde knop als "Voor welk jaar zoek je?" op een gemeentepagina (scripts/gemeentepagina-html.ts). */
+.weergaven { display: flex; overflow: hidden; margin-bottom: 1.5rem; border: 1px solid var(--accent); border-radius: var(--radius-lg, 10px); }
+.weergaven button { flex: 1; min-height: 44px; padding: 0 .25rem; border: 0; background: var(--vlak); color: var(--accent); font-size: .875rem; font-weight: 600; line-height: 1.5; white-space: nowrap; cursor: pointer; }
+.weergaven button + button { border-left: 1px solid var(--accent); }
+.weergaven button:focus-visible { outline-offset: -4px; }
 .weergaven button[aria-current] { background: var(--accent); color: var(--op-accent); }
+@media (min-width: 640px) {
+  .weergaven { width: fit-content; }
+  .weergaven button { padding: 0 .875rem; }
+}
 
 /* ---------- Vergelijken ---------- */
 
