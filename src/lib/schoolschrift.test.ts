@@ -89,11 +89,12 @@ describe('de link naar Schoolschrift', () => {
     expect(nogTeKiezen(campussen, namen)).toEqual([])
   })
 
-  it('zet het adres erbij als dezelfde naam twee keer voorkomt', () => {
+  it('geeft twee adressen van dezelfde school elk hun eigen adres mee', () => {
     const eerste = campussen.find((c) => campussen.some((x) => x !== c && namen[x.id] === namen[c.id]))!
     const paar = campussen.filter((c) => namen[c.id] === namen[eerste.id]).slice(0, 2)
     const [a, b] = schriftScholen(paar, namen, bron)
-    expect(a.naam).not.toBe(b.naam)
-    expect(a.naam).toContain(a.adres)
+    // Schoolschrift toont het adres onder de naam, en herkent een school aan naam plus adres.
+    expect(a.naam).toBe(b.naam)
+    expect(`${a.adres} ${a.gemeente}`).not.toBe(`${b.adres} ${b.gemeente}`)
   })
 })

@@ -89,11 +89,7 @@ export function schriftScholen(
   namen: Record<string, string>,
   bron: SchriftBron,
 ): SchriftSchool[] {
-  const scholen = campussen.map((c) => naarSchool(c, namen[c.id], bron))
-  // Eén school op twee adressen: zonder het adres erbij zijn de twee niet uit elkaar te houden.
-  return scholen.map((s) =>
-    scholen.filter((x) => x.naam === s.naam).length > 1 ? { ...s, naam: `${s.naam} (${s.adres})` } : s,
-  )
+  return campussen.map((c) => naarSchool(c, namen[c.id], bron))
 }
 
 export function schriftLink(scholen: SchriftSchool[]): string {
