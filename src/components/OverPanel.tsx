@@ -247,8 +247,8 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
             <p className="mt-2 text-zacht">
               Klik je in de vergelijking op "Verder in Schoolschrift", dan gaan de openbare gegevens
               van die scholen mee in de link, in een deel dat je browser niet naar een server stuurt.
-              Je adres en de afstanden gaan niet mee. Schoolschrift is een aparte pagina, zonder
-              bezoekersteller. Wat je daar invult, staat enkel in je eigen browser, tot jij of je
+              Je adres en de afstanden gaan niet mee. Schoolschrift is een aparte pagina. We tellen er
+              enkel hoe vaak ze geopend wordt, met een plaatje dat niet kan zien wat je invult. Wat je daar invult, staat enkel in je eigen browser, tot jij of je
               browser het wist. Wij krijgen het nooit te zien, maar wie dezelfde computer en browser
               gebruikt wel.
             </p>

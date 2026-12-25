@@ -24,8 +24,8 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
 - **Schoolschrift bewaart wel, op een eigen subdomein** (beslist door de gebruiker op 25/12/2026).
   `schoolschrift.zoekjeschool.be` is een aparte site met een eigen repo. De notities van het gezin
   staan daar in `localStorage`. **Zet het niet onder `zoekjeschool.be/...`**: dan kan elk script
-  van deze site, ook dat van Simple Analytics, technisch bij notities over een kind. Om dezelfde
-  reden komt er geen meting op Schoolschrift. In de link gaan enkel gegevens uit de dataset mee,
+  van deze site, ook dat van Simple Analytics, technisch bij notities over een kind. Zet er om
+  dezelfde reden nooit een extern script op; bezoeken tellen gebeurt er met een plaatje. In de link gaan enkel gegevens uit de dataset mee,
   achter het `#`, dus nooit naar een server; zie `src/lib/schoolschrift.ts`.
 - **Geen backend.** De scholendata wordt build-time opgehaald en als statische JSON
   meegecommit. De enige live calls uit de browser zijn geolocatie, de reistijd met openbaar
