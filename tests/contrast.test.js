@@ -23,8 +23,9 @@ for (const [naam, k] of Object.entries(thema)) {
     const paren = [['op-accent', 'accent', 4.5], ['kop-tekst', 'kop', 4.5], ['signaal', 'kop', 4.5], ['alle', 'alle-vlak', 4.5], ['enkel', 'enkel-vlak', 4.5]];
     for (const vlak of ['grond', 'vlak', 'vlak-zacht']) {
       for (const t of ['tekst', 'tekst-zacht', 'accent', 'fout']) paren.push([t, vlak, 4.5]);
-      for (const t of ['rand', ...KLEUREN.map((x) => `k-${x.id}`)]) paren.push([t, vlak, 3]);
+      paren.push(['rand', vlak, 3]);
     }
+    for (const { id } of KLEUREN) paren.push([`k-${id}`, `k-${id}-vlak`, 4.5]);
     for (const [a, b, min] of paren) {
       const c = contrast(k[a], k[b]);
       assert.ok(c >= min, `${a} op ${b}: ${c.toFixed(2)}`);

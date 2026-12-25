@@ -262,10 +262,13 @@ export function maakInvullen(houder, ctx) {
     const { scholen } = ctx.staat();
     const knoppen = scholen.map((s, i) => {
       const naamPlek = el('span', { class: 'school-naam' });
+      const gemeentePlek = el('span', { class: 'gemeente' });
       const telPlek = el('span', { class: 'teller' });
       tellers.push(() => {
         const nu = ctx.staat().scholen[i];
         naamPlek.textContent = m.schoolNaam(nu, i);
+        gemeentePlek.textContent = nu.gemeente.trim();
+        gemeentePlek.hidden = !nu.gemeente.trim();
         telPlek.textContent = telTekst(m.telIngevuld(ctx.staat(), nu));
         knop.dataset.kleur = m.schoolKleur(nu);
       });
@@ -279,7 +282,9 @@ export function maakInvullen(houder, ctx) {
           ctx.teken();
           meld(`Je vult nu ${naam()} in`);
         },
-      }, el('span', { class: 'letter' }, m.schoolLetter(i)), el('span', { class: 'school-tekst' }, naamPlek, telPlek));
+      },
+      el('span', { class: 'kaartkop' }, naamPlek, ' ', el('span', { class: 'chip letter' }, m.schoolLetter(i))), ' ', gemeentePlek, ' ', telPlek,
+      i === index() && el('span', { class: 'kaartvoet', 'aria-hidden': 'true' }, '✓ Deze school vul je nu in'));
       return el('li', {}, knop);
     });
     const voegToe = scholen.length < m.MAX_SCHOLEN && el('button', {
@@ -334,7 +339,7 @@ export function maakInvullen(houder, ctx) {
           werkTellersBij();
         },
       });
-      return { k, invoer, node: el('label', { class: 'keuze', 'data-kleur': k.id }, invoer, el('span', { class: 'staal' }), el('span', {}, k.label)) };
+      return { k, invoer, node: el('label', { class: 'keuze', 'data-kleur': k.id }, invoer, el('span', { class: 'chip' }, k.label)) };
     });
     const kleurveld = el('fieldset', { class: 'veld' }, el('legend', {}, 'Kleur'), el('div', { class: 'keuzes' }, kleuren.map((x) => x.node)));
     const zetKleur = () => { for (const x of kleuren) x.invoer.checked = x.k.id === m.schoolKleur(school()); };
@@ -505,7 +510,7 @@ export function maakInvullen(houder, ctx) {
     });
     const beheer = tekenBeheer();
     werkTellersBij();
-    houder.replaceChildren(kiezer, titel, gegevens, ...categorieen, beheer);
+    houder.replaceChildren(kiezer, el('div', { class: 'formulier' }, titel, gegevens, categorieen, beheer));
   }
 
   /* Na een wijziging in een ander tabblad: laat het veld waarin iemand bezig is met rust. */

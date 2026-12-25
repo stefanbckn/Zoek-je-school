@@ -1,5 +1,11 @@
 # Changelog
 
+## Nog niet uitgebracht
+
+- De scholen staan als kaarten zoals op Zoek je school, met een gekleurd label. Op een breed scherm
+  staan ze links en het formulier rechts.
+- De kleurkeuze toont de naam van elke kleur in de kleur zelf.
+
 ## 1.0.0 (25/12/2026)
 
 Eerste versie.

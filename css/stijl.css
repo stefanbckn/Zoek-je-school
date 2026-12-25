@@ -27,12 +27,18 @@
   --enkel-vlak: #dbeafe;
   --enkel: #1155a3;
 
-  --k-blauw: #2f6fb3;
-  --k-oranje: #c05c0c;
-  --k-paars: #7a4fb0;
-  --k-turkoois: #147d80;
-  --k-roze: #b83a78;
-  --k-oker: #8a6a00;
+  --k-blauw: #0b4a7d;
+  --k-blauw-vlak: #d5e7f8;
+  --k-oranje: #7d4700;
+  --k-oranje-vlak: #fde5c8;
+  --k-paars: #453077;
+  --k-paars-vlak: #e4dff5;
+  --k-turkoois: #00665d;
+  --k-turkoois-vlak: #cfeae4;
+  --k-roze: #7a2665;
+  --k-roze-vlak: #f3dcef;
+  --k-oker: #5c4a00;
+  --k-oker-vlak: #f3eaae;
 
   color-scheme: light dark;
 }
@@ -57,21 +63,27 @@
     --enkel-vlak: #102b46;
     --enkel: #8ec5f5;
 
-    --k-blauw: #6fa8e6;
-    --k-oranje: #ee9a55;
-    --k-paars: #b592e8;
-    --k-turkoois: #4fbabd;
-    --k-roze: #ec83b3;
-    --k-oker: #cda83a;
+    --k-blauw: #a3caec;
+    --k-blauw-vlak: #0d3050;
+    --k-oranje: #f2c37c;
+    --k-oranje-vlak: #4b3311;
+    --k-paars: #c3b3e8;
+    --k-paars-vlak: #2a2247;
+    --k-turkoois: #5fd3bd;
+    --k-turkoois-vlak: #06322c;
+    --k-roze: #efaad3;
+    --k-roze-vlak: #481d38;
+    --k-oker: #e3d06a;
+    --k-oker-vlak: #38310a;
   }
 }
 
-[data-kleur="blauw"] { --schoolkleur: var(--k-blauw); }
-[data-kleur="oranje"] { --schoolkleur: var(--k-oranje); }
-[data-kleur="paars"] { --schoolkleur: var(--k-paars); }
-[data-kleur="turkoois"] { --schoolkleur: var(--k-turkoois); }
-[data-kleur="roze"] { --schoolkleur: var(--k-roze); }
-[data-kleur="oker"] { --schoolkleur: var(--k-oker); }
+[data-kleur="blauw"] { --schoolkleur: var(--k-blauw); --schoolvlak: var(--k-blauw-vlak); }
+[data-kleur="oranje"] { --schoolkleur: var(--k-oranje); --schoolvlak: var(--k-oranje-vlak); }
+[data-kleur="paars"] { --schoolkleur: var(--k-paars); --schoolvlak: var(--k-paars-vlak); }
+[data-kleur="turkoois"] { --schoolkleur: var(--k-turkoois); --schoolvlak: var(--k-turkoois-vlak); }
+[data-kleur="roze"] { --schoolkleur: var(--k-roze); --schoolvlak: var(--k-roze-vlak); }
+[data-kleur="oker"] { --schoolkleur: var(--k-oker); --schoolvlak: var(--k-oker-vlak); }
 
 /* ---------- Basis ---------- */
 
@@ -171,7 +183,7 @@ input[type="text"], input[type="time"], input[type="date"], select, textarea {
   min-height: 44px;
   padding: .5rem .65rem;
   border: 1px solid var(--rand);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--vlak);
 }
 input.kort { max-width: 12rem; }
@@ -181,12 +193,9 @@ textarea { resize: vertical; }
 .veld > legend { max-width: 100%; }
 .keuze span, .tags span, .criterium { min-width: 0; }
 
-.keuzes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.keuzes { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .keuze { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; min-width: 44px; cursor: pointer; }
-.keuzes .keuze { padding: .25rem .8rem .25rem .6rem; border: 1px solid var(--rand); border-radius: 6px; }
-.keuzes .keuze:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.keuze input { width: 1.2rem; height: 1.2rem; margin: 0; flex: none; accent-color: var(--accent); }
-.staal { width: .5rem; height: 1.4rem; background: var(--schoolkleur); }
+.keuze input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: var(--accent); }
 
 .tag-invoer { display: flex; gap: .5rem; }
 .tag-invoer .knop { flex: none; }
@@ -196,31 +205,43 @@ textarea { resize: vertical; }
 
 /* ---------- Invullen ---------- */
 
-#invullen { max-width: 46rem; }
-#invullen > h2 { margin: 1.5rem 0 .5rem; }
+.formulier { min-width: 0; }
+.formulier > h2 { margin: 1.5rem 0 .75rem; }
 
-.scholen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: .5rem; margin: .5rem 0 .75rem; }
+/* Breed: de scholen links, het formulier rechts. */
+@media (min-width: 960px) {
+  #invullen { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .formulier > h2 { margin-top: 0; }
+  .kiezer h2 { font-size: 1.15rem; line-height: 1.9rem; }
+}
+/* Enkel als vier kaarten op het scherm passen, anders is de onderste niet te bereiken. */
+@media (min-width: 960px) and (min-height: 860px) {
+  html:not([data-voorbeeld]) .kiezer { position: sticky; top: 1rem; }
+}
+
+.scholen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin: .75rem 0; }
 .scholen li { display: flex; min-width: 0; }
 .school-knop {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
+  display: block;
   width: 100%;
-  min-height: 56px;
-  padding: .4rem .6rem;
-  border: 1px solid var(--rand);
-  border-left: 6px solid var(--schoolkleur);
-  border-radius: 6px;
+  padding: 1rem;
+  border: 1px solid var(--lijn);
+  border-radius: 12px;
   background: var(--vlak);
   text-align: left;
   cursor: pointer;
 }
-.school-knop[aria-current] { background: var(--vlak-zacht); box-shadow: inset 0 0 0 2px var(--accent); }
-.school-knop[aria-current] .school-naam { text-decoration: underline; text-underline-offset: .2em; }
-.school-tekst { min-width: 0; }
-.school-naam { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; line-height: 1.25; }
-.school-tekst .teller { display: block; font-size: .8rem; }
-.letter { flex: none; font-weight: 700; font-size: 1.2rem; }
+.school-knop:hover { background: var(--vlak-zacht); }
+.school-knop[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.kaartkop { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.kaartkop .school-naam { font-size: 1.125rem; font-weight: 700; }
+.school-knop .gemeente, .school-knop .teller { display: block; margin-top: .25rem; }
+.kaartvoet { display: block; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--lijn); font-size: .8rem; font-weight: 600; color: var(--accent); }
+.school-naam { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; font-weight: 600; line-height: 1.25; }
+
+/* Het gekleurde label van een school: de letter in de tabel en op de kaart, de naam bij de kleurkeuze. */
+.chip { flex: none; display: inline-block; padding: .1rem .55rem; border-radius: 6px; background: var(--schoolvlak); color: var(--schoolkleur); font-size: .85rem; font-weight: 600; line-height: 1.45; }
+.letter { font-weight: 700; }
 
 .blok { margin-bottom: .75rem; border: 1px solid var(--lijn); border-radius: 12px; background: var(--vlak); }
 .blok > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; min-height: 56px; padding: .5rem 1rem; border-radius: 12px; cursor: pointer; list-style: none; }
@@ -275,8 +296,7 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .vergelijking th, .vergelijking td { padding: .6rem .75rem; vertical-align: top; border-bottom: 1px solid var(--lijn); white-space: pre-line; }
 .vergelijking th { font-weight: 600; }
 .vergelijking td + td { border-left: 1px solid var(--lijn); }
-.vergelijking thead th { background: var(--vlak); border-bottom: 2px solid var(--rand); vertical-align: bottom; }
-.vergelijking thead th[data-kleur] { border-top: 6px solid var(--schoolkleur); }
+.vergelijking thead th { background: var(--vlak); border-bottom: 2px solid var(--tekst); vertical-align: bottom; }
 .vergelijking .categorie th { padding-top: 1.1rem; background: var(--vlak-zacht); font-size: 1.05rem; }
 .vergelijking .totaal th, .vergelijking .totaal td { border-top: 1px solid var(--rand); }
 
@@ -312,8 +332,10 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .breed[data-scholen="4"] { min-width: 61rem; }
 
 /* Smal: de pagina zelf scrolt, de schoolnamen blijven bovenaan plakken. */
-.smal { border: 1px solid var(--lijn); border-top: 0; border-radius: 0 0 12px 12px; background: var(--vlak); }
+.smal { border: 1px solid var(--lijn); border-radius: 12px; background: var(--vlak); }
 .smal thead th { position: sticky; top: 0; z-index: 2; }
+.smal thead th:first-child { border-top-left-radius: 11px; }
+.smal thead th:last-child { border-top-right-radius: 11px; }
 .smal th, .smal td { padding: .55rem .6rem; }
 .smal .categorie th { font-size: 1.1rem; }
 .smal .criteriumregel th { border-bottom: 0; padding-bottom: 0; }
