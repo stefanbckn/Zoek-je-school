@@ -19,6 +19,29 @@ describe('paginakop', () => {
     },
   )
 
+  it.each([
+    ['uitleg', 'Uitleg voor ouders', 'Schoolschrift'],
+    ['schoolschrift', 'Schoolschrift', 'Uitleg voor ouders'],
+  ] as const)('zet op %s geen pijl achter de eigen ingang', (huidige, eigen, andere) => {
+    const html = paginakop(huidige)
+    expect(links(html, eigen)).toHaveLength(2)
+    for (const a of links(html, eigen)) {
+      expect(a).toContain('aria-current="page"')
+      expect(a).not.toContain('→')
+    }
+    for (const a of links(html, andere)) expect(a).toContain(PIJL)
+  })
+
+  // /uitleg/scholen/ en /uitleg/inschrijven/: de ingang is gemarkeerd, maar gaat naar /uitleg/.
+  it('houdt de pijl op een pagina onder de uitleg', () => {
+    const gevonden = links(paginakop('uitleg-onderdeel'), 'Uitleg voor ouders')
+    expect(gevonden).toHaveLength(2)
+    for (const a of gevonden) {
+      expect(a).toContain('aria-current="page"')
+      expect(a).toContain(PIJL)
+    }
+  })
+
   it.each(['Hoe werkt deze site?', 'Over deze site'])('zet geen pijl achter "%s"', (label) => {
     const gevonden = links(paginakop(), label)
     expect(gevonden).toHaveLength(2)

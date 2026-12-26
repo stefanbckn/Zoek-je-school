@@ -20,8 +20,11 @@
  * Wijzigt de balk in App.tsx, pas hem hier dan mee aan. De klassen zijn letterlijk overgenomen.
  */
 
-/** Welke ingang de huidige pagina is, zodat die `aria-current` krijgt. */
-export type KopIngang = 'uitleg' | 'schoolschrift' | null
+/**
+ * Welke ingang bij de huidige pagina hoort, zodat die `aria-current` krijgt. `uitleg-onderdeel` is een
+ * pagina onder /uitleg/: daar brengt de ingang je nog wel naar een andere pagina.
+ */
+export type KopIngang = 'uitleg' | 'uitleg-onderdeel' | 'schoolschrift' | null
 
 export function paginakop(huidige: KopIngang = null, ref: string | null = null): string {
   const naarZoeker = (params: string) => zoekerLink(params, ref)
@@ -68,15 +71,21 @@ function ingangen(huidige: KopIngang, naarZoeker: (params: string) => string): s
   return [
     ingang(naarZoeker('matrix=1'), 'Alle richtingen', { pijl: true }),
     ingang(naarZoeker('help=1'), 'Hoe werkt deze site?', { paneel: 'help' }),
-    ingang('/uitleg/', 'Uitleg voor ouders', { pijl: true, actief: huidige === 'uitleg' }),
-    ingang('/schoolschrift/', 'Schoolschrift', { pijl: true, actief: huidige === 'schoolschrift' }),
+    ingang('/uitleg/', 'Uitleg voor ouders', {
+      pijl: huidige !== 'uitleg',
+      actief: huidige === 'uitleg' || huidige === 'uitleg-onderdeel',
+    }),
+    ingang('/schoolschrift/', 'Schoolschrift', {
+      pijl: huidige !== 'schoolschrift',
+      actief: huidige === 'schoolschrift',
+    }),
     ingang(naarZoeker('over=1'), 'Over deze site', { paneel: 'over' }),
     themaknop(),
   ].join('\n')
 }
 
 interface IngangOpties {
-  /** De pagina waar je nu bent. */
+  /** De ingang waar de huidige pagina bij hoort. */
   actief?: boolean
   /** "→": deze ingang brengt je naar een andere pagina van de site. "↗" betekent bij ons een andere site. */
   pijl?: boolean

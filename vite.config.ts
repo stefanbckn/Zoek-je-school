@@ -122,11 +122,13 @@ function gedeeldeKop(): Plugin {
       handler: (html, ctx) => {
         if (!html.includes(MARKERING)) return html
         // De uitlegpagina's en Schoolschrift markeren hun eigen ingang in de balk.
-        const huidige: KopIngang = ctx.path.startsWith('/uitleg/')
+        const huidige: KopIngang = /^\/uitleg\/(index\.html)?$/.test(ctx.path)
           ? 'uitleg'
-          : ctx.path.startsWith('/schoolschrift/')
-            ? 'schoolschrift'
-            : null
+          : ctx.path.startsWith('/uitleg/')
+            ? 'uitleg-onderdeel'
+            : ctx.path.startsWith('/schoolschrift/')
+              ? 'schoolschrift'
+              : null
         // Een stadspagina geeft haar ref mee aan de kopbalk, net als aan haar eigen links naar de
         // zoeker. Zie ref() in scripts/gemeentepagina-html.ts.
         const slug = /^\/gemeente\/([^/]+)\//.exec(ctx.path)?.[1]
