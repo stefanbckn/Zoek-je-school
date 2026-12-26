@@ -9,6 +9,21 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 3.1.0 — 26 december 2026
+
+**Je ziet nu vooraf welke knop in de balk bovenaan je naar een andere pagina brengt, en je raakt je
+pagina niet meer kwijt.**
+
+- **"Uitleg voor ouders" en "Schoolschrift" hebben een pijltje (→).** Die knoppen brengen je naar
+  een andere pagina van de site. Een knop zonder pijltje opent een venster waar je bent.
+- **"Hoe werkt deze site?" en "Over deze site" openen nu boven de pagina die je leest**, ook bij de
+  uitleg, in Schoolschrift en op de pagina's per gemeente. Sluit je het venster, dan sta je nog op
+  dezelfde plek. Vroeger kwam je op de startpagina terecht.
+
+"Alle richtingen" opent nog altijd op de startpagina, want daar staan de scholen waarop je
+kan zoeken. Op de andere pagina's heeft die knop daarom ook een pijltje. Zonder JavaScript brengen de
+twee vensters je zoals vroeger naar de startpagina.
+
 ## 3.0.0 — 25 december 2026
 
 **Van vergelijken naar kiezen: neem je scholen mee naar Schoolschrift.** Dat is een nieuwe pagina
