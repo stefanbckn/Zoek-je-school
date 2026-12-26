@@ -121,6 +121,12 @@ via Transitous. De Lijn zelf heeft nog steeds geen routeplanner-API — niet opn
 Losse wensen, te klein voor een eigen regel in de tabel hierboven. Ze zijn hier bewaard omdat ze
 anders begraven bleven in secties over versies die al uit zijn.
 
+- **Nieuwe versie van het meetscript zichtbaar maken** (gevraagd door de gebruiker op
+  26/12/2026). `controles.yml` draait `scripts/meetscript-check.mjs` al per kwartaal, maar een
+  nieuwere versie van Simple Analytics is daar enkel een `::notice` in het logboek van een groene
+  run. Kijk op regelmatige tijdstippen en meld een nieuwe versie waar iemand ze ziet, bijvoorbeeld
+  in het maandelijkse onderhoudsrapport. Niet automatisch overnemen: eerst nalezen wat de nieuwe
+  versie verstuurt, zie `scripts/meetscript.ts`.
 - **Filterkolom sticky met één scrollgebied (desktop).** Nu is het het slechtste van twee
   werelden: de `<aside>` scrollt weg bij lange resultatenlijsten, terwijl de gemeentelijst erin
   wél een eigen scrollbalk heeft (`max-h-48 overflow-auto`). Doe het als één scrollgebied: aside
