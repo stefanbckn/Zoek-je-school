@@ -7,8 +7,10 @@
  * in App.tsx, maar met links in plaats van knoppen.
  *
  * Dat kan omdat de drie panelen van de zoeker elk al een eigen URL hebben (`?matrix=1`,
- * `?help=1`, `?over=1`, zie useSearchState.ts). Een klik hier opent dus de zoeker mét dat
- * paneel open, in plaats van een paneel dat op een statische pagina niet bestaat.
+ * `?help=1`, `?over=1`, zie useSearchState.ts). "Hoe werkt deze site?" en "Over deze site" opent
+ * src/paginapanelen.ts ter plaatse, via `data-paneel`; zonder JavaScript brengt de link je naar de
+ * zoeker mét dat paneel open. "Alle richtingen" is altijd een link naar de zoeker: dat paneel heeft
+ * de hele dataset nodig.
  *
  * **Eén ding is bewust anders dan op de zoeker: het woordmerk is hier geen `<h1>`.** Daar is
  * het de enige kop van de pagina; hier heeft elke pagina haar eigen h1 ("Middelbare scholen in
@@ -65,10 +67,10 @@ ${ingangen(huidige, naarZoeker)}
 function ingangen(huidige: KopIngang, naarZoeker: (params: string) => string): string {
   return [
     ingang(naarZoeker('matrix=1'), 'Alle richtingen', { pijl: true }),
-    ingang(naarZoeker('help=1'), 'Hoe werkt deze site?'),
+    ingang(naarZoeker('help=1'), 'Hoe werkt deze site?', { paneel: 'help' }),
     ingang('/uitleg/', 'Uitleg voor ouders', { pijl: true, actief: huidige === 'uitleg' }),
     ingang('/schoolschrift/', 'Schoolschrift', { pijl: true, actief: huidige === 'schoolschrift' }),
-    ingang(naarZoeker('over=1'), 'Over deze site'),
+    ingang(naarZoeker('over=1'), 'Over deze site', { paneel: 'over' }),
     themaknop(),
   ].join('\n')
 }
@@ -78,10 +80,16 @@ interface IngangOpties {
   actief?: boolean
   /** "→": deze ingang brengt je naar een andere pagina van de site. "↗" betekent bij ons een andere site. */
   pijl?: boolean
+  /** Het paneel dat src/paginapanelen.ts bij een klik opent in plaats van de link te volgen. */
+  paneel?: 'help' | 'over'
 }
 
-function ingang(href: string, label: string, { actief = false, pijl = false }: IngangOpties = {}): string {
-  return `        <a href="${href}"${actief ? ' aria-current="page"' : ''} class="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15${
+function ingang(
+  href: string,
+  label: string,
+  { actief = false, pijl = false, paneel }: IngangOpties = {},
+): string {
+  return `        <a href="${href}"${paneel ? ` data-paneel="${paneel}"` : ''}${actief ? ' aria-current="page"' : ''} class="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15${
     actief ? ' bg-kop-inkt/15' : ''
   }">${label}${pijl ? '<span aria-hidden="true"> →</span>' : ''}</a>`
 }

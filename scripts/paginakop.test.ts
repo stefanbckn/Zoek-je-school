@@ -24,4 +24,25 @@ describe('paginakop', () => {
     expect(gevonden).toHaveLength(2)
     for (const a of gevonden) expect(a).not.toContain('→')
   })
+
+  // src/paginapanelen.ts zoekt op data-paneel. De href is de terugval zonder JavaScript.
+  it.each([
+    ['Hoe werkt deze site?', 'help'],
+    ['Over deze site', 'over'],
+  ])('geeft "%s" een paneel én een link naar de zoeker', (label, paneel) => {
+    for (const a of links(paginakop(), label)) {
+      expect(a).toContain(`href="/?${paneel}=1"`)
+      expect(a).toContain(`data-paneel="${paneel}"`)
+    }
+    for (const a of links(paginakop(null, 'gemeente-x'), label)) {
+      expect(a).toContain(`href="/?${paneel}=1&ref=gemeente-x"`)
+    }
+  })
+
+  it('laat "Alle richtingen" een gewone link naar de zoeker', () => {
+    for (const a of links(paginakop(), 'Alle richtingen')) {
+      expect(a).toContain('href="/?matrix=1"')
+      expect(a).not.toContain('data-paneel')
+    }
+  })
 })

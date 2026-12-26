@@ -51,7 +51,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/30 p-4"
+      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/30 p-4"
       onClick={onClose}
       role="presentation"
     >

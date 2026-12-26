@@ -16,7 +16,9 @@ import { statischeHomepage } from './scripts/statische-homepage.ts'
 // createRequire in plaats van een gewone import, zodat we geen resolveJsonModule nodig hebben.
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-const { version } = createRequire(import.meta.url)('./package.json') as { version: string }
+const vraag = createRequire(import.meta.url)
+const { version } = vraag('./package.json') as { version: string }
+const meta: unknown = vraag('./public/data/meta.json')
 
 /**
  * Bootst de Netlify Function /api/fietsroute na tijdens `npm run dev`, zodat de fietsafstand
@@ -105,7 +107,8 @@ function gedeeldeScripts(): Plugin {
  * is dat al bijna gebeurd (zie het commentaar in uitleg/index.html).
  *
  * `index.html` draagt de markering niet: daar tekent React de echte balk, met knoppen die de
- * panelen ter plaatse openen in plaats van links naar `?matrix=1` en co.
+ * panelen ter plaatse openen. Op de andere pagina's doet src/paginapanelen.ts dat voor "Hoe werkt
+ * deze site?" en "Over deze site".
  *
  * Een string-transform en geen tag-injectie: de balk is een stuk opmaak met een SVG erin, en
  * dat in de tagbeschrijvingen van Vite gieten levert onleesbare code op.
@@ -132,7 +135,15 @@ function gedeeldeKop(): Plugin {
           // Enkel op de pagina's mét de balk: dit script zet de themaknop in de juiste stand
           // en bewaart een klik. Mag defer zijn — thema.js in de head heeft het thema dan al
           // toegepast, dus er flitst niets op; dit gaat alleen over de knop zelf.
-          tags: [{ tag: 'script', attrs: { defer: true, src: '/thema-knop.js' }, injectTo: 'body' as const }],
+          tags: [
+            { tag: 'script', attrs: { defer: true, src: '/thema-knop.js' }, injectTo: 'body' as const },
+            // Opent de twee tekstpanelen boven deze pagina. Zonder dit script blijven het links.
+            {
+              tag: 'script',
+              attrs: { type: 'module', src: '/src/paginapanelen.ts' },
+              injectTo: 'body' as const,
+            },
+          ],
         }
       },
     },
@@ -215,6 +226,7 @@ export default defineConfig(({ mode }) => {
     ],
     define: {
       __APP_VERSION__: JSON.stringify(version),
+      __DATASET_META__: JSON.stringify(meta),
     },
     base: './',
     build: {
