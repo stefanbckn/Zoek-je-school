@@ -64,19 +64,26 @@ ${ingangen(huidige, naarZoeker)}
 /** De vijf ingangen plus de themaknop, gedeeld door de rij en het uitklapmenu. */
 function ingangen(huidige: KopIngang, naarZoeker: (params: string) => string): string {
   return [
-    ingang(naarZoeker('matrix=1'), 'Alle richtingen', false),
-    ingang(naarZoeker('help=1'), 'Hoe werkt deze site?', false),
-    ingang('/uitleg/', 'Uitleg voor ouders', huidige === 'uitleg'),
-    ingang('/schoolschrift/', 'Schoolschrift', huidige === 'schoolschrift'),
-    ingang(naarZoeker('over=1'), 'Over deze site', false),
+    ingang(naarZoeker('matrix=1'), 'Alle richtingen', { pijl: true }),
+    ingang(naarZoeker('help=1'), 'Hoe werkt deze site?'),
+    ingang('/uitleg/', 'Uitleg voor ouders', { pijl: true, actief: huidige === 'uitleg' }),
+    ingang('/schoolschrift/', 'Schoolschrift', { pijl: true, actief: huidige === 'schoolschrift' }),
+    ingang(naarZoeker('over=1'), 'Over deze site'),
     themaknop(),
   ].join('\n')
 }
 
-function ingang(href: string, label: string, actief: boolean): string {
+interface IngangOpties {
+  /** De pagina waar je nu bent. */
+  actief?: boolean
+  /** "→": deze ingang brengt je naar een andere pagina van de site. "↗" betekent bij ons een andere site. */
+  pijl?: boolean
+}
+
+function ingang(href: string, label: string, { actief = false, pijl = false }: IngangOpties = {}): string {
   return `        <a href="${href}"${actief ? ' aria-current="page"' : ''} class="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15${
     actief ? ' bg-kop-inkt/15' : ''
-  }">${label}</a>`
+  }">${label}${pijl ? '<span aria-hidden="true"> →</span>' : ''}</a>`
 }
 
 /**
