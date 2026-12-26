@@ -131,3 +131,21 @@ test('zoeken, fiche, fietsroute en dieplink naar Transitous', async ({ page, con
 
   expect(cspMeldingen, 'de CSP blokkeerde iets op de site').toEqual([])
 })
+
+test('"Over deze site" opent boven Schoolschrift', async ({ page }) => {
+  const cspMeldingen = volgCspMeldingen(page)
+  await page.goto('/schoolschrift/')
+  const adres = page.url()
+
+  await page.getByRole('banner').getByRole('link', { name: 'Over deze site' }).click()
+  const venster = page.getByRole('dialog', { name: 'Over deze site' })
+  await expect(venster).toBeVisible()
+  expect(page.url()).toBe(adres)
+
+  await venster.getByRole('button', { name: 'Sluiten' }).first().click()
+  await expect(venster).toBeHidden()
+  expect(page.url()).toBe(adres)
+
+  // Schoolschrift heeft een strengere CSP dan de rest van de site.
+  expect(cspMeldingen, 'de CSP blokkeerde iets op Schoolschrift').toEqual([])
+})

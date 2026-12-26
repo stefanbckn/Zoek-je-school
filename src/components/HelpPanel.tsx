@@ -7,6 +7,8 @@ interface HelpPanelProps {
   onClose: () => void
   /** Opent "Over deze site" vanuit de laatste alinea, zodat de herkomst hier niet herhaald hoeft. */
   onOverOpen: () => void
+  /** Enkel buiten de zoeker: het adres van de startpagina, waar deze uitleg over gaat. */
+  startpagina?: string
 }
 
 /**
@@ -24,7 +26,7 @@ interface HelpPanelProps {
  * Het laatste blok ("Wat je hier niet vindt") is geen bijzaak: een helppaneel wordt zelden
  * uit nieuwsgierigheid geopend, meestal omdat iemand iets zoekt dat er niet is.
  */
-export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
+export function HelpPanel({ open, onClose, onOverOpen, startpagina }: HelpPanelProps) {
   const vensterRef = useDialoogFocus<HTMLDivElement>(open)
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/30 p-4"
+      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/30 p-4"
       onClick={onClose}
       role="presentation"
     >
@@ -66,6 +68,15 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
             ✕
           </button>
         </div>
+
+        {startpagina && (
+          <p className="mt-2 text-sm text-inkt">
+            Deze uitleg gaat over het zoeken op de startpagina.{' '}
+            <a href={startpagina} className="text-accent underline underline-offset-2">
+              Ga naar de startpagina
+            </a>
+          </p>
+        )}
 
         <p className="mt-2 text-sm text-zacht">
           Zoek middelbare scholen in Vlaanderen en Brussel, vergelijk ze op afstand en
@@ -147,9 +158,10 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
             <p className="mt-1 text-zacht">
               Klik bovenaan op "Alle richtingen". Daar staat de matrix: de indeling van het
               secundair onderwijs in acht studiedomeinen tegen drie finaliteiten, per graad.
-              Achter elke richting staat op hoeveel adressen ze te vinden is, geteld binnen de
-              gemeente of de straal die je al gekozen hebt. Staat er nul, dan bestaat de
-              richting wel maar niet daar. Klik op een richting en je krijgt meteen de adressen
+              Achter elke richting staat op hoeveel adressen ze te vinden is. Kies je op de
+              startpagina eerst een gemeente of een straal, dan telt de site enkel daarbinnen.
+              Anders telt ze heel Vlaanderen en Brussel. Staat er nul, dan bestaat de richting
+              wel maar niet daar. Klik op een richting en je krijgt meteen de adressen
               die ze aanbieden.
             </p>
             <p className="mt-2 text-zacht">
@@ -220,8 +232,7 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
               </li>
               <li>
                 <strong className="font-medium text-inkt">Een oordeel over kwaliteit.</strong>{' '}
-                Geen sterren, geen ranglijst, geen leerlingenaantallen. Deze site zegt welke
-                scholen er zijn en wat ze aanbieden, de rest beslis je zelf.
+                Geen sterren en geen ranglijst. Deze site zegt welke scholen er zijn en wat ze aanbieden, de rest beslis je zelf.
               </li>
             </ul>
           </section>

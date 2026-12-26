@@ -431,14 +431,15 @@ function App() {
       </button>
       {/* Een link en geen knop, want dit item verlaat de pagina. Bewust géén target="_blank": de
           browserknop terug brengt de bezoeker op zijn zoekopdracht terug, want die staat volledig
-          in de querystring. */}
+          in de querystring. De pijl zegt vóór de klik dat je de pagina verlaat; "↗" betekent bij
+          ons een andere site. */}
       <a href="/uitleg/" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
-        Uitleg voor ouders
+        Uitleg voor ouders<span aria-hidden="true"> →</span>
       </a>
       {/* Wie later terugkomt, moet zijn notities vinden zonder eerst opnieuw te vergelijken.
           referrerPolicy: zie NaarSchoolschrift.tsx. */}
       <a href="/schoolschrift/" referrerPolicy="origin" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
-        Schoolschrift
+        Schoolschrift<span aria-hidden="true"> →</span>
       </a>
       <button type="button" onClick={() => update({ over: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-left text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Over deze site

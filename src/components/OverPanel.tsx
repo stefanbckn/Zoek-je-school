@@ -51,7 +51,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto bg-black/30 p-4"
+      className="fixed inset-0 z-30 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/30 p-4"
       onClick={onClose}
       role="presentation"
     >
@@ -120,7 +120,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
             </p>
             {meta?.leerlingenkenmerken && (
               <p className="mt-2 text-zacht">
-                De leerlingenkenmerken in het detailpaneel komen uit de publicatie{' '}
+                De leerlingenkenmerken die je ziet als je een school opent, komen uit de publicatie{' '}
                 <a
                   href={meta.leerlingenkenmerken.bron}
                   target="_blank"
@@ -189,8 +189,9 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
               </li>
               <li>
                 <strong className="font-medium text-inkt">De afstand is in vogelvlucht.</strong>{' '}
-                Dat is de rechte lijn tussen twee punten, geen reisafstand. Voor de echte weg
-                staan de fiets- en OV-tijden in het detailpaneel.
+                Dat is de rechte lijn tussen twee punten, geen reisafstand. Vul je
+                op de startpagina je adres in en open je een school, dan zie je de tijd met de fiets
+                en met bus of trein.
               </li>
             </ul>
           </section>
@@ -205,7 +206,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
               <li>
                 Voor een inschrijving, een aanmelding of een beslissing telt altijd wat de school
                 zelf en de officiële fiche van Onderwijs en Vorming zeggen. De link naar die
-                fiche staat bij elke school in het detailpaneel.
+                fiche zie je als je een school opent.
               </li>
               <li>
                 Aan de gegevens op deze site kunnen geen rechten ontleend worden, en er wordt geen
@@ -248,7 +249,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
               Klik je in de vergelijking op "Verder in Schoolschrift", dan gaan de openbare gegevens
               van die scholen mee in de link, in een deel dat je browser niet naar een server stuurt.
               Je adres en de afstanden gaan niet mee. We meten het bezoek aan
-              Schoolschrift op dezelfde manier als hier. Wat je daar invult, sturen we niet door: het
+              Schoolschrift op dezelfde manier als op de rest van de site. Wat je daar invult, sturen we niet door: het
               staat enkel in je eigen browser, tot jij of je browser het wist. Wij krijgen het nooit te zien, maar wie dezelfde computer en browser
               gebruikt wel.
             </p>

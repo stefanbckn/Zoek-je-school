@@ -19,7 +19,8 @@ const FOCUSBAAR =
  * - **Tab blijft binnen het venster** en springt van de laatste knop terug naar de eerste.
  *   Onzichtbare elementen tellen niet mee: het vergelijkvenster tekent zijn rijen twee keer,
  *   als tabel en als stapel, en toont er maar één.
- * - **Bij sluiten** keert de focus terug naar wat het venster opende, als dat er nog is.
+ * - **Bij sluiten** keert de focus terug naar wat het venster opende, als dat er nog is. Zonder te
+ *   scrollen: een knop die half uit beeld stond, versprong anders de pagina.
  */
 export function useDialoogFocus<T extends HTMLElement>(open: boolean) {
   const ref = useRef<T>(null)
@@ -55,7 +56,7 @@ export function useDialoogFocus<T extends HTMLElement>(open: boolean) {
     venster.addEventListener('keydown', opToets)
     return () => {
       venster.removeEventListener('keydown', opToets)
-      if (vorige?.isConnected) vorige.focus()
+      if (vorige?.isConnected) vorige.focus({ preventScroll: true })
     }
   }, [open])
 
