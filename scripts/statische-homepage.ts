@@ -19,8 +19,8 @@ const LINK = 'inline-flex min-h-11 items-center text-accent underline underline-
 
 export function statischeHomepage(): string {
   const steden = [...CENTRUMSTEDEN].sort((a, b) => a.naam.localeCompare(b.naam, 'nl'))
-  return `<main class="statisch mx-auto max-w-3xl px-4 py-8">
-        <h1 class="text-2xl font-semibold">Middelbare scholen in de buurt, in Vlaanderen en Brussel</h1>
+  return `<main class="statisch mx-auto max-w-3xl px-4 pt-6 pb-8">
+        <h1 class="paginatitel">Middelbare scholen in de buurt, in Vlaanderen en Brussel</h1>
         <p class="mt-3">
           Geef je adres in en zie welke middelbare scholen er in de buurt liggen, hoe lang je
           erover doet met de fiets of het openbaar vervoer, en vergelijk tot vier scholen naast
@@ -33,7 +33,7 @@ export function statischeHomepage(): string {
           <li><a href="/gemeente/" class="${LINK}">Scholen per gemeente</a></li>
           <li><a href="/uitleg/" class="${LINK}">Het secundair onderwijs uitgelegd</a></li>
         </ul>
-        <h2 class="mt-8 text-lg font-semibold">Scholen in de grote steden</h2>
+        <h2 class="tussentitel mt-8">Scholen in de grote steden</h2>
         <ul class="mt-2 grid gap-x-4 sm:grid-cols-2 md:grid-cols-3">
 ${steden.map((s) => `          <li><a href="${stadPad(s)}" class="${LINK}">${esc(s.naam)}</a></li>`).join('\n')}
         </ul>

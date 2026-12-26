@@ -26,9 +26,8 @@ import { richtingInKeuzes, voegKeuzesToe } from './lib/richtingkeuze'
 import { NET_OPTIONS } from './lib/net'
 import { PROVINCIE_OPTIONS } from './lib/provincie'
 import { useSearchState } from './lib/useSearchState'
+import { leesTerugkeer, vergeetTerugkeer } from './lib/terugkeer'
 import { MAX_VERGELIJK, toggleVergelijking } from './lib/vergelijking'
-import { heeftInvoer, LEEG_BLAD, zonderCampus } from './lib/beslisblad'
-import type { Beslisblad } from './lib/beslisblad'
 import { useVestigingen } from './lib/useVestigingen'
 import { bouwVervolgIndex } from './lib/vervolg'
 import type { CampusMetAfstand, SchoolOpCampus } from './types'
@@ -56,55 +55,14 @@ function App() {
    * Bewust géén URL-state, in tegenstelling tot de filters. De querystring beschrijft wát er
    * gezocht wordt; een shortlist is een tussenstap in het kijken, net als hoe ver iemand
    * gescrold heeft. Wie de vergelijking wil bewaren, drukt ze af — dat is de gekozen
-   * exportvorm.
+   * exportvorm. Eén uitzondering: wie met de terugknop uit Schoolschrift komt, vindt ze terug.
    */
-  const [vergelijking, setVergelijking] = useState<string[]>([])
-  const [vergelijkOpen, setVergelijkOpen] = useState(false)
-  /**
-   * Het beslisblad uit het vergelijkingsvenster. Hier en niet in het venster zelf, zodat het
-   * sluiten en opnieuw openen van dat venster niets wist. Bewaard wordt het nergens: zie
-   * `lib/beslisblad.ts`. Wat er wél gebeurt, is waarschuwen voor het verloren gaat.
-   */
-  const [blad, setBlad] = useState<Beslisblad>(LEEG_BLAD)
-  const bladIngevuld = heeftInvoer(blad)
+  const [vergelijking, setVergelijking] = useState<string[]>(() => leesTerugkeer(window.history.state)?.ids ?? [])
+  const [vergelijkOpen, setVergelijkOpen] = useState(() => leesTerugkeer(window.history.state) !== null)
+  useEffect(vergeetTerugkeer, [])
 
-  // Herladen of de tab sluiten met iets ingevuld: dan vraagt de browser of je echt weg wil. De
-  // tekst van die vraag kiest de browser zelf; een eigen tekst negeren ze allemaal.
-  useEffect(() => {
-    if (!bladIngevuld) return
-    function voorVertrek(e: BeforeUnloadEvent) {
-      e.preventDefault()
-    }
-    window.addEventListener('beforeunload', voorVertrek)
-    return () => window.removeEventListener('beforeunload', voorVertrek)
-  }, [bladIngevuld])
-
-  /**
-   * Een adres uit de vergelijking halen, vanuit de balk of vanuit de lijst. Staan er notities of
-   * keuzes bij, dan eerst vragen: die gaan mee weg.
-   */
   function haalUitVergelijking(id: string) {
-    if (
-      heeftInvoer(blad, id) &&
-      !window.confirm(
-        'Bij dit adres staan notities of keuzes in "Jullie keuze". Haal je het uit de vergelijking, dan zijn die weg.',
-      )
-    ) {
-      return
-    }
     setVergelijking((huidig) => huidig.filter((x) => x !== id))
-    setBlad((b) => zonderCampus(b, id))
-  }
-
-  function wisVergelijking() {
-    if (
-      bladIngevuld &&
-      !window.confirm('Alle notities en keuzes in "Jullie keuze" gaan mee weg. Toch wissen?')
-    ) {
-      return
-    }
-    setVergelijking([])
-    setBlad(LEEG_BLAD)
   }
 
   const actieveFilters =
@@ -455,7 +413,7 @@ function App() {
     kaartRef.current?.scrollIntoView({ block: 'start' })
   }, [weergave])
 
-  // De vier ingangen van de kopbalk staan hier één keer: ze verschijnen zowel in de rij op
+  // De vijf ingangen van de kopbalk staan hier één keer: ze verschijnen zowel in de rij op
   // een breed scherm als in het uitklapmenu op een telefoon, en die twee mogen niet uit
   // elkaar lopen. Slechts één van de twee staat ooit in de DOM-boom die zichtbaar is, dus
   // schermlezers krijgen ze niet dubbel te horen.
@@ -463,22 +421,26 @@ function App() {
     <>
       {/* De matrix staat vooraan: het is de enige knop hier die iets aan de resultaten doet
           in plaats van uit te leggen. */}
-      <button type="button" onClick={() => update({ matrix: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+      <button type="button" onClick={() => update({ matrix: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-left text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Alle richtingen
       </button>
       {/* De uitleg staat vóór "Over deze site": wie hier klikt zit meestal vast in het zoeken
           zelf, niet in de vraag waar de gegevens vandaan komen. */}
-      <button type="button" onClick={() => update({ help: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+      <button type="button" onClick={() => update({ help: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-left text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Hoe werkt deze site?
       </button>
-      {/* Een link en geen knop, want dit is het enige item hier dat de pagina verlaat in
-          plaats van een paneel te openen. Het pijltje maakt dat verschil zichtbaar vóór de
-          klik. Bewust géén target="_blank": de browserknop terug brengt de bezoeker op zijn
-          zoekopdracht terug, want die staat volledig in de querystring. */}
+      {/* Een link en geen knop, want dit item verlaat de pagina. Bewust géén target="_blank": de
+          browserknop terug brengt de bezoeker op zijn zoekopdracht terug, want die staat volledig
+          in de querystring. */}
       <a href="/uitleg/" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
-        Uitleg voor ouders <span aria-hidden="true">&#8599;</span>
+        Uitleg voor ouders
       </a>
-      <button type="button" onClick={() => update({ over: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+      {/* Wie later terugkomt, moet zijn notities vinden zonder eerst opnieuw te vergelijken.
+          referrerPolicy: zie NaarSchoolschrift.tsx. */}
+      <a href="/schoolschrift/" referrerPolicy="origin" className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
+        Schoolschrift
+      </a>
+      <button type="button" onClick={() => update({ over: true })} className="rounded-lg border border-kop-inkt/30 px-2.5 py-1.5 text-left text-xs font-semibold text-kop-inkt transition-colors hover:bg-kop-inkt/15">
         Over deze site
       </button>
       <ThemaToggle />
@@ -529,7 +491,8 @@ function App() {
                   Op een telefoon valt hij weg: daar staat de zoekbalk meteen onder de kop, en
                   die zegt met "Typ je gemeente of adres" hetzelfde in minder ruimte. Doorgemeten
                   dat hij de knoppen nergens naar een tweede rij duwt: op 1024 px stond de balk
-                  ook zonder deze regel al op twee rijen, en op 1280 blijft ze op één.
+                  ook zonder deze regel al op twee rijen. Vanaf 1280 houdt xl:flex-nowrap de knoppen
+                  op één rij en loopt deze regel er desnoods over twee.
 
                   De spatie ervoor tekent niets in een flexkolom, maar zonder leest de kop als
                   "zoekjeschool.beMiddelbare". */}
@@ -543,8 +506,8 @@ function App() {
             </h1>
           </a>
 
-          {/* Vanaf een tablet staan de vier ingangen gewoon naast elkaar. */}
-          <div className="hidden min-w-0 flex-wrap items-center justify-end gap-3 md:flex">
+          {/* Vanaf een tablet staan de vijf ingangen gewoon naast elkaar. */}
+          <div className="hidden min-w-0 flex-wrap items-center justify-end gap-3 md:flex xl:shrink-0 xl:flex-nowrap">
             {kopIngangen}
           </div>
 
@@ -639,7 +602,7 @@ function App() {
               <button
                 type="button"
                 onClick={sluitFilters}
-                className="flex min-h-11 items-center rounded-md border border-rand px-3 text-sm"
+                className="knop px-3"
               >
                 Klaar
               </button>
@@ -682,7 +645,7 @@ function App() {
               <button
                 type="button"
                 onClick={sluitFilters}
-                className="flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-inkt"
+                className="knop hoofdknop w-full"
               >
                 Toon {zichtbareCampussen.length} resultaten
               </button>
@@ -716,23 +679,23 @@ function App() {
                       type="button"
                       onClick={() => setFiltersOpen(true)}
                       aria-expanded={filtersOpen}
-                      className="md:hidden flex min-h-11 items-center rounded-md border border-rand px-3 text-sm"
+                      className="knop px-3 md:hidden"
                     >
                       Filters{actieveFilters > 0 ? ` (${actieveFilters})` : ''}
                     </button>
                   </div>
-                  <div className="flex overflow-hidden rounded-full border border-rand text-sm">
+                  <div className="keuzeknop *:px-4" role="group" aria-label="Weergave">
                     <button
                       type="button"
                       onClick={() => setWeergave('lijst')}
-                      className={`flex min-h-11 items-center px-4 md:min-h-0 md:py-1 ${weergave === 'lijst' ? 'bg-accent text-accent-inkt' : 'bg-kaart text-inkt'}`}
+                      aria-pressed={weergave === 'lijst'}
                     >
                       Lijst
                     </button>
                     <button
                       type="button"
                       onClick={() => setWeergave('kaart')}
-                      className={`flex min-h-11 items-center px-4 md:min-h-0 md:py-1 ${weergave === 'kaart' ? 'bg-accent text-accent-inkt' : 'bg-kaart text-inkt'}`}
+                      aria-pressed={weergave === 'kaart'}
                     >
                       Kaart
                     </button>
@@ -806,7 +769,7 @@ function App() {
       <VergelijkBalk
         gekozen={vergelekenCampussen}
         onVerwijder={haalUitVergelijking}
-        onWisAlles={wisVergelijking}
+        onWisAlles={() => setVergelijking([])}
         onOpen={() => setVergelijkOpen(true)}
       />
 
@@ -832,8 +795,6 @@ function App() {
         schooljaarAanbod={meta?.schooljaarAanbod ?? null}
         kenmerkenMeta={meta?.leerlingenkenmerken ?? null}
         zevendeCodes={zevendeCodes}
-        blad={blad}
-        onBladChange={setBlad}
         onClose={() => setVergelijkOpen(false)}
       />
 

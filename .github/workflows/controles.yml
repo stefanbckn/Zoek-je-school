@@ -24,6 +24,8 @@ on:
     paths:
       - 'src/index.css'
       - 'scripts/kleurcheck.mjs'
+      - 'scripts/meetscript.ts'
+      - 'scripts/meetscript-check.mjs'
 
 # contents lezen is genoeg om te checkouten; issues schrijven is nodig voor het rapport van de
 # linkcheck. Geen write op contents: deze workflow past nooit iets aan in de repo.
@@ -52,6 +54,19 @@ jobs:
       # Geen npm ci: het script heeft geen enkele dependency, dat is met opzet zo gebouwd.
       - name: Contrast en kleurenblindheid
         run: node scripts/kleurcheck.mjs
+
+  meetscript:
+    # Hoort het script van Simple Analytics nog bij onze controlecode? Zo niet, dan weigert de browser
+    # het en telt de site niemand meer, zonder dat er iets zichtbaar stukgaat.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      # Geen npm ci: het script heeft geen enkele dependency.
+      - name: Controlecode van Simple Analytics
+        run: node scripts/meetscript-check.mjs
 
   links:
     # Bij een pull request slaan we dit over: de links zijn dan zelden gewijzigd, en de check

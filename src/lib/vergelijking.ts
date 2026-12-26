@@ -66,7 +66,7 @@ export function vraagtSchoolkeuze(campus: Campus): boolean {
 }
 
 /**
- * De naam waaronder een ouder een adres kent, voor het beslisblad. De vergelijking blijft per
+ * De naam waaronder een ouder een adres kent. De vergelijking blijft per
  * adres (zie `campusLabel`), maar kiezen doe je voor een school, niet voor een straat.
  *
  * Elke naam die hier verschijnt, staat letterlijk in de dataset; er wordt niets ingekort of
@@ -74,12 +74,12 @@ export function vraagtSchoolkeuze(campus: Campus): boolean {
  *
  * - **Eén school (611 adressen):** haar naam.
  * - **Eén naam waarmee alle andere beginnen (66):** die naam, zie `gedeeldeNaam`.
- * - **Echt verschillende namen (398):** de naam die de ouder koos in het beslisblad, of zolang
+ * - **Echt verschillende namen (398):** de naam die de ouder koos (`NaarSchoolschrift`), of zolang
  *   dat niet gebeurd is de eerste naam en hoeveel er nog zijn. Er zelf één kiezen zou de andere
  *   scholen wegmoffelen; bij OLVE in Edegem staat de naam van het college nergens los, enkel
  *   met "1", "2" of "Middenschool" erachter.
  *
- * Het adres staat in het blad altijd klein onder dit label.
+ * Het adres staat in de kolomkop altijd klein onder dit label.
  */
 export function schoolLabel(campus: Campus, gekozen?: string): string {
   const namen = schoolNamen(campus)

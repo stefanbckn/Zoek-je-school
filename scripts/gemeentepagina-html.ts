@@ -27,7 +27,7 @@ import type { Stad } from './steden.ts'
 
 const SITE = 'https://zoekjeschool.be'
 const LINK = 'text-accent underline underline-offset-2'
-const H2 = 'text-[1.375rem] font-bold leading-tight tracking-tight'
+const H2 = 'tussentitel'
 
 export function pagina(stad: Stad, p: Profiel, meta: DatasetMeta): string {
   const url = `${SITE}/gemeente/${stad.slug}/`
@@ -82,11 +82,11 @@ ${broodkruimel(esc(titel), ref(stad))}
       <article>
         <header class="mt-4 grid gap-6 md:grid-cols-[1fr_auto] md:items-end md:gap-12">
           <div class="max-w-[34rem]">
-            <h1 class="text-2xl font-extrabold tracking-tight">${esc(titel)}</h1>
+            <h1 class="paginatitel">${esc(titel)}</h1>
             <p class="mt-2.5">${intro(stad, p)}</p>${taal(stad)}${deelgemeenten(stad, p)}
           </div>
           <div>
-            <a href="../../?ref=${ref(stad)}" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-accent px-5 font-bold text-accent-inkt">Zoek vanaf je eigen adres</a>
+            <a href="../../?ref=${ref(stad)}" class="knop hoofdknop">Zoek vanaf je eigen adres</a>
             <p class="mt-1.5 max-w-80 text-sm text-zacht">
               Je ziet dan ook scholen buiten ${esc(stad.naam)}, met de afstand en de reistijd.
             </p>
@@ -116,7 +116,7 @@ export function voet(): string {
       <p>
         Geen officiële bron: de fiche van Onderwijs en Vorming gaat altijd voor. Gegevens over
         scholen en studieaanbod komen van
-        <a href="https://www.vlaanderen.be/onderwijs-en-vorming" target="_blank" rel="noreferrer" class="underline"
+        <a href="https://www.vlaanderen.be/onderwijs-en-vorming" target="_blank" rel="noreferrer" class="underline underline-offset-2"
           >Onderwijs en Vorming</a
         >.
       </p>
@@ -125,8 +125,8 @@ export function voet(): string {
       </p>
       <p class="mt-1">
         Vragen of een fout gezien?
-        <a href="mailto:info@zoekjeschool.be" class="underline">info@zoekjeschool.be</a> ·
-        <a href="https://github.com/stefanbckn/Zoek-je-school" target="_blank" rel="noreferrer" class="underline"
+        <a href="mailto:info@zoekjeschool.be" class="underline underline-offset-2">info@zoekjeschool.be</a> ·
+        <a href="https://github.com/stefanbckn/Zoek-je-school" target="_blank" rel="noreferrer" class="underline underline-offset-2"
           >Broncode</a
         >
         onder AGPL-3.0 · © 2026 Stefan Bocken
@@ -208,10 +208,10 @@ function scholen(stad: Stad, p: Profiel): string {
         <section class="mt-12">
           <div class="flex flex-wrap items-center gap-x-5 gap-y-3 noscript:hidden">
             <h2 id="jaarkeuze-kop" class="${H2}">Voor welk jaar zoek je?</h2>
-            <div data-jaarkeuze role="group" aria-labelledby="jaarkeuze-kop" class="flex w-full overflow-hidden rounded-lg border border-accent sm:w-auto">
+            <div data-jaarkeuze role="group" aria-labelledby="jaarkeuze-kop" class="keuzeknop w-full sm:w-fit">
 ${JAARKEUZES.map(
   (k) =>
-    `              <button type="button" data-kies="${k}" aria-pressed="${k === 0}" class="min-h-11 flex-1 cursor-pointer border-l border-accent bg-kaart px-1 text-sm font-semibold whitespace-nowrap text-accent first:border-l-0 focus-visible:-outline-offset-4 aria-pressed:bg-accent aria-pressed:text-accent-inkt sm:px-3.5">${k === 0 ? 'Alle jaren' : `${rang(k)} jaar`}</button>`,
+    `              <button type="button" data-kies="${k}" aria-pressed="${k === 0}">${k === 0 ? 'Alle jaren' : `${rang(k)} jaar`}</button>`,
 ).join('\n')}
             </div>
           </div>

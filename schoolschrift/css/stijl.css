@@ -1,0 +1,321 @@
+/*
+ * De eigen stijl van Schoolschrift, bovenop src/index.css. Die brengt het palet, het lettertype en de
+ * kopbalk en voettekst van de site mee. Regels op een kaal element (a, p, h2 ...) gelden daarom enkel
+ * binnen .schrift: anders veranderen ze ook de kopbalk en de voettekst.
+ */
+
+/* Hier en niet als aparte <link>: de build houdt de volgorde van losse stylesheets niet aan, en dan wint
+   bijvoorbeeld de staande bladzijde van de site van onze liggende. */
+@import "../../src/index.css";
+
+/*
+ * De kleuren komen uit src/index.css en schakelen daar mee met licht en donker. Enkel wat de site niet
+ * heeft, staat hier zelf, in dezelfde drie standen. `npm run test:schoolschrift` controleert het contrast.
+ */
+:root {
+  color-scheme: light;
+  --grond: var(--c-grond);
+  --vlak: var(--c-kaart);
+  --vlak-zacht: var(--c-hover);
+  --tekst: var(--c-inkt);
+  --tekst-zacht: var(--c-zacht);
+  --lijn: var(--c-rand);
+  --rand: var(--c-veldrand);
+  --accent: var(--c-accent);
+  --op-accent: var(--c-accent-inkt);
+  --fout: var(--c-fout);
+  --alle-vlak: var(--c-fin-dubbel-bg);
+  --alle: var(--c-fin-dubbel);
+  --enkel-vlak: var(--c-fin-door-bg);
+  --enkel: var(--c-fin-door);
+
+  --k-blauw: var(--c-net-go-inkt);
+  --k-blauw-vlak: var(--c-net-go-bg);
+  --k-oranje: var(--c-net-prov-inkt);
+  --k-oranje-vlak: var(--c-net-prov-bg);
+  --k-paars: var(--c-net-off-inkt);
+  --k-paars-vlak: var(--c-net-off-bg);
+  --k-turkoois: var(--c-fin-dubbel);
+  --k-turkoois-vlak: var(--c-fin-dubbel-bg);
+  --k-roze: var(--c-net-gem-inkt);
+  --k-roze-vlak: var(--c-net-gem-bg);
+
+  --k-oker: #5c4a00;
+  --k-oker-vlak: #f3eaae;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --k-oker: #e3d06a;
+    --k-oker-vlak: #38310a;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --k-oker: #e3d06a;
+  --k-oker-vlak: #38310a;
+}
+
+[data-kleur="blauw"] { --schoolkleur: var(--k-blauw); --schoolvlak: var(--k-blauw-vlak); }
+[data-kleur="oranje"] { --schoolkleur: var(--k-oranje); --schoolvlak: var(--k-oranje-vlak); }
+[data-kleur="paars"] { --schoolkleur: var(--k-paars); --schoolvlak: var(--k-paars-vlak); }
+[data-kleur="turkoois"] { --schoolkleur: var(--k-turkoois); --schoolvlak: var(--k-turkoois-vlak); }
+[data-kleur="roze"] { --schoolkleur: var(--k-roze); --schoolvlak: var(--k-roze-vlak); }
+[data-kleur="oker"] { --schoolkleur: var(--k-oker); --schoolvlak: var(--k-oker-vlak); }
+
+/* ---------- Basis ---------- */
+
+[hidden] { display: none !important; }
+@media screen { .enkel-print { display: none; } }
+
+.schrift {
+  padding: 1.5rem max(1rem, calc((100% - 78rem) / 2)) 3rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:where(.schrift) :is(h1, h2, h3, h4) { line-height: 1.25; margin: 0; font-weight: 600; text-wrap: balance; }
+/* h1 en h2 zijn even groot als .paginatitel en .tussentitel. */
+:where(.schrift) h1 { font-size: 2.125rem; line-height: 1.15; }
+:where(.schrift) h2 { font-size: 1.1875rem; line-height: 1.3; }
+:where(.schrift) h3 { font-size: 1rem; }
+:where(.schrift) h4 { font-size: 1rem; }
+:where(.schrift) p { margin: 0 0 .75rem; max-width: 65ch; }
+:where(.schrift) ul { margin: 0; padding: 0; list-style: none; }
+:where(.schrift) a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+:where(.schrift) :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.schrift main:focus { outline: none; }
+
+.onzichtbaar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.naar-inhoud { position: absolute; left: -100vw; }
+.naar-inhoud:focus { position: static; display: inline-block; padding: .75rem; }
+
+.hint, .teller { color: var(--tekst-zacht); font-size: .9rem; }
+.hint { margin-bottom: .4rem; }
+.fout { color: var(--fout); font-size: .9rem; margin: .4rem 0 0; }
+.fout::before { content: "Let op: "; font-weight: 600; }
+
+.schriftkop { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem 1.5rem; margin: 1rem 0 1.5rem; }
+.schriftkop p { margin: .4rem 0 0; color: var(--tekst-zacht); }
+
+/* ---------- Knoppen en velden ---------- */
+
+/* .knop, .hoofdknop en .keuzeknop staan in src/index.css, voor alle pagina's samen. */
+.stil { border-color: transparent; background: none; color: var(--accent); text-decoration: underline; }
+.knoppen { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.veld { margin: 0 0 1.4rem; padding: 0; border: 0; min-width: 0; }
+.veld > label, .veld > legend { display: block; padding: 0; margin-bottom: .25rem; font-weight: 500; }
+
+:where(.schrift) :is(input[type="text"], input[type="time"], input[type="date"], select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .5rem .65rem;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-lg);
+  background-color: var(--vlak);
+}
+:where(.schrift) select.keuzelijst { padding-right: 2rem; }
+input.kort { max-width: 12rem; }
+:where(.schrift) textarea { resize: vertical; }
+[aria-invalid="true"] { border-color: var(--fout) !important; border-width: 2px !important; }
+
+.veld > legend { max-width: 100%; }
+.keuze span, .tags span, .criterium { min-width: 0; }
+
+.keuzes { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.keuze { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; min-width: 44px; cursor: pointer; }
+.keuze input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; accent-color: var(--accent); }
+
+.tag-invoer { display: flex; gap: .5rem; }
+.tag-invoer .knop { flex: none; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.tags li { display: flex; align-items: center; max-width: 100%; padding-left: .7rem; border: 1px solid var(--lijn); background: var(--vlak-zacht); border-radius: 6px; }
+.weg { flex: none; width: 44px; height: 44px; border: 0; background: none; font-size: 1.3rem; cursor: pointer; border-radius: 6px; }
+
+/* ---------- Invullen ---------- */
+
+.formulier { min-width: 0; }
+.formulier > h2 { margin: 1.5rem 0 .75rem; }
+
+/* Breed: de scholen links, het formulier rechts. */
+@media (min-width: 960px) {
+  #invullen { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .formulier > h2 { margin-top: 0; }
+}
+/* Enkel als vier kaarten op het scherm passen, anders is de onderste niet te bereiken. */
+@media (min-width: 960px) and (min-height: 860px) {
+  html:not([data-voorbeeld]) .kiezer { position: sticky; top: 1rem; }
+}
+
+.scholen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin: .75rem 0; }
+.scholen li { display: flex; min-width: 0; }
+.school-knop {
+  display: block;
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--lijn);
+  border-radius: 12px;
+  background: var(--vlak);
+  text-align: left;
+  cursor: pointer;
+}
+.school-knop:hover { background: var(--vlak-zacht); }
+.school-knop[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.kaartkop { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.kaartkop .school-naam { font-size: 1rem; font-weight: 600; }
+.school-knop .gemeente, .school-knop .teller { display: block; margin-top: .25rem; }
+.stand { display: block; margin-top: .25rem; font-size: .9rem; font-weight: 600; }
+.school-knop[data-valt-af] .school-naam { color: var(--tekst-zacht); text-decoration: line-through; }
+.herkomst { margin: .35rem 0 0; font-size: .8rem; }
+.melding-start { margin-bottom: 1.25rem; padding: .9rem 1.1rem; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--vlak-zacht); }
+.melding-start p + p { margin-top: .4rem; }
+@media (max-width: 959.98px) { .melding-start { margin-top: 1.5rem; } }
+.kaartvoet { display: block; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--lijn); font-size: .8rem; font-weight: 600; color: var(--accent); }
+.school-naam { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; font-weight: 600; line-height: 1.25; }
+
+/* Het gekleurde label van een school: de letter in de tabel en op de kaart, de naam bij de kleurkeuze. */
+.chip { flex: none; display: inline-block; padding: .1rem .55rem; border-radius: 6px; background: var(--schoolvlak); color: var(--schoolkleur); font-size: .85rem; font-weight: 600; line-height: 1.45; }
+.letter { font-weight: 700; }
+
+.blok { margin-bottom: .75rem; border: 1px solid var(--lijn); border-radius: 12px; background: var(--vlak); }
+.blok > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; min-height: 56px; padding: .5rem 1rem; border-radius: 12px; cursor: pointer; list-style: none; }
+.blok > summary::-webkit-details-marker { display: none; }
+.blok > summary:hover { background: var(--vlak-zacht); }
+.blok > summary::before { content: ""; width: .6rem; height: .7rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.blok[open] > summary::before { transform: rotate(90deg); }
+.blok > summary .teller { margin-left: auto; }
+.blok-inhoud { margin: 0 1rem; padding: 1rem 0; border-top: 1px solid var(--lijn); }
+.blok-inhoud > .veld:last-child { margin-bottom: 0; }
+.beheerlijst li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+
+/* ---------- Meldingen en venster ---------- */
+
+.opslagmelding:not(:empty) { margin-bottom: 1.25rem; padding: .9rem 1rem; border: 2px solid var(--fout); border-radius: 12px; background: var(--vlak); }
+
+.bewaren { margin-top: 2rem; padding: 1.25rem 1rem; border: 1px solid var(--lijn); border-radius: 12px; background: var(--vlak); }
+.bewaren h2 { margin-bottom: .5rem; }
+.meting { margin: 1rem 0 0; }
+
+.schrift dialog {
+  margin: auto;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: var(--vlak);
+  color: var(--tekst);
+}
+.schrift dialog::backdrop { background: rgb(0 0 0 / .5); }
+.venster-inhoud .overname { padding: 0; list-style: none; }
+.overname .keuze { align-items: flex-start; padding: .4rem 0; }
+.overname .keuze .hint, .overname .keuze .gemeente { display: block; margin: 0; }
+.overname input:disabled + span { color: var(--tekst-zacht); }
+.venster-inhoud { margin: .75rem 0 1rem; }
+.venster-inhoud ul { list-style: disc; padding-left: 1.2rem; margin-bottom: .75rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .blok > summary::before { transition: transform .12s; }
+}
+
+/* ---------- Wisselen tussen Invullen en Vergelijken ---------- */
+
+.plek { margin: -.75rem 0 1.5rem; }
+.weergaven { margin-bottom: 1.5rem; }
+
+/* ---------- Vergelijken ---------- */
+
+.gereedschap { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; margin: .5rem 0 .75rem; }
+.paar { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.paar .veld { margin-bottom: .75rem; }
+
+.vergelijking { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; text-align: left; }
+.vergelijking th, .vergelijking td { padding: .6rem .75rem; vertical-align: top; border-bottom: 1px solid var(--lijn); white-space: pre-line; }
+.vergelijking th { font-weight: 600; }
+.vergelijking td + td { border-left: 1px solid var(--lijn); }
+.vergelijking thead th { background: var(--vlak); border-bottom: 2px solid var(--tekst); vertical-align: bottom; }
+.vergelijking .categorie th { padding-top: 1.1rem; background: var(--vlak-zacht); font-size: 1.05rem; }
+.vergelijking .totaal th, .vergelijking .totaal td { border-top: 1px solid var(--rand); }
+
+.schoolkop { display: flex; align-items: baseline; gap: .5rem; }
+.schoolkop .school-naam { min-width: 0; }
+.gemeente { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--tekst-zacht); font-size: .9rem; font-weight: 400; }
+.vergelijking thead a { display: inline-block; padding: .3rem 0; font-size: .9rem; font-weight: 400; }
+.criterium { display: block; }
+.vergelijking .hint { display: block; margin: .2rem 0 0; font-weight: 400; }
+
+.leeg { color: var(--tekst-zacht); font-style: italic; }
+.onvolledig { display: block; font-size: .9rem; }
+.cellijst li + li { margin-top: .35rem; }
+.label { display: inline-block; padding: .05rem .45rem; border: 1px solid var(--alle); border-radius: 6px; background: var(--alle-vlak); color: var(--alle); font-weight: 500; font-size: .8rem; line-height: 1.35; white-space: normal; }
+.label-enkel { border: 1px dashed var(--enkel); background: var(--enkel-vlak); color: var(--enkel); }
+
+.belangrijk { min-height: 32px; margin-top: .35rem; padding: .1rem .6rem; border: 1px solid var(--rand); border-radius: 6px; background: var(--vlak); font-size: .85rem; font-weight: 400; cursor: pointer; }
+.belangrijk[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--op-accent); font-weight: 600; }
+.belangrijk[aria-pressed="true"]::before { content: "✓ "; }
+
+/* Breed: de tabel scrolt in haar eigen kader. */
+.tabelkader { max-height: calc(100dvh - 2rem); overflow: auto; position: relative; border: 1px solid var(--lijn); border-radius: 12px; background: var(--vlak); scroll-padding-top: 9rem; }
+/* Zodat een link met focus niet onder de plakkende eerste kolom zit. */
+.breed thead a { scroll-margin-left: 14rem; }
+.breed .hoek, .breed tbody th[scope="row"] { position: sticky; left: 0; background: var(--vlak); border-right: 1px solid var(--rand); }
+.breed .hoek { width: 13rem; }
+.breed thead th { position: sticky; top: 0; z-index: 2; }
+.breed thead .hoek { z-index: 3; }
+.breed tbody th[scope="row"] { z-index: 1; }
+.breed .plak { display: inline-block; position: sticky; left: .75rem; }
+.breed[data-scholen="2"] { min-width: 37rem; }
+.breed[data-scholen="3"] { min-width: 49rem; }
+.breed[data-scholen="4"] { min-width: 61rem; }
+
+/* Smal: de pagina zelf scrolt, de schoolnamen blijven bovenaan plakken. */
+.smal { border: 1px solid var(--lijn); border-radius: 12px; background: var(--vlak); }
+.smal thead th { position: sticky; top: 0; z-index: 2; }
+.smal thead th:first-child { border-top-left-radius: 11px; }
+.smal thead th:last-child { border-top-right-radius: 11px; }
+.smal th, .smal td { padding: .55rem .6rem; }
+.smal .categorie th { font-size: 1.1rem; }
+.smal .criteriumregel th { border-bottom: 0; padding-bottom: 0; }
+.criteriumkop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; white-space: normal; }
+.smal .belangrijk { min-height: 44px; margin-top: 0; }
+
+@media (max-width: 699.98px) {
+  /* Zodat een knop met focus niet onder de plakkende schoolnamen verdwijnt. */
+  html[data-weergave="vergelijken"] { scroll-padding-top: 6rem; }
+}
+
+/* ---------- Voorbeeld: een balk die onderaan blijft staan ---------- */
+
+.voorbeeldbalk {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem 1.25rem;
+  padding: .6rem 1rem;
+  border-top: 3px solid var(--accent);
+  background: var(--vlak);
+  box-shadow: 0 -2px 8px rgb(0 0 0 / .12);
+}
+.voorbeeldbalk p { margin: 0; }
+html[data-voorbeeld] { scroll-padding-bottom: 11rem; }
+html[data-voorbeeld] body { padding-bottom: 11rem; }
+html[data-voorbeeld] .tabelkader { max-height: calc(100dvh - 7rem); }

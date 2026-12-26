@@ -1,6 +1,6 @@
 /**
- * De kopbalk voor de statische pagina's: /uitleg/, /uitleg/inschrijven/, /uitleg/scholen/ en de
- * stadspagina's.
+ * De kopbalk voor de statische pagina's: /uitleg/, /uitleg/inschrijven/, /uitleg/scholen/, /schoolschrift/
+ * en de stadspagina's.
  *
  * Waarom hier en niet als React-component: die pagina's zijn statische HTML en moeten leesbaar
  * en indexeerbaar blijven zonder JavaScript. Deze functie levert dezelfde balk als `<header>`
@@ -19,7 +19,7 @@
  */
 
 /** Welke ingang de huidige pagina is, zodat die `aria-current` krijgt. */
-export type KopIngang = 'uitleg' | null
+export type KopIngang = 'uitleg' | 'schoolschrift' | null
 
 export function paginakop(huidige: KopIngang = null, ref: string | null = null): string {
   const naarZoeker = (params: string) => zoekerLink(params, ref)
@@ -42,7 +42,7 @@ export function paginakop(huidige: KopIngang = null, ref: string | null = null):
            Bewust <details> en geen script: het openen en sluiten, de rol voor schermlezers en
            de bediening met het toetsenbord zitten al in het element zelf. Zo werkt het menu
            ook zonder JavaScript, en dat is de hele reden dat deze pagina's statisch zijn. -->
-      <div class="hidden min-w-0 flex-wrap items-center justify-end gap-3 md:flex">
+      <div class="hidden min-w-0 flex-wrap items-center justify-end gap-3 md:flex xl:shrink-0 xl:flex-nowrap">
 ${ingangen(huidige, naarZoeker)}
       </div>
       <details class="relative md:hidden">
@@ -61,12 +61,13 @@ ${ingangen(huidige, naarZoeker)}
     </header>`
 }
 
-/** De vier ingangen plus de themaknop, gedeeld door de rij en het uitklapmenu. */
+/** De vijf ingangen plus de themaknop, gedeeld door de rij en het uitklapmenu. */
 function ingangen(huidige: KopIngang, naarZoeker: (params: string) => string): string {
   return [
     ingang(naarZoeker('matrix=1'), 'Alle richtingen', false),
     ingang(naarZoeker('help=1'), 'Hoe werkt deze site?', false),
     ingang('/uitleg/', 'Uitleg voor ouders', huidige === 'uitleg'),
+    ingang('/schoolschrift/', 'Schoolschrift', huidige === 'schoolschrift'),
     ingang(naarZoeker('over=1'), 'Over deze site', false),
     themaknop(),
   ].join('\n')
@@ -80,12 +81,9 @@ function ingang(href: string, label: string, actief: boolean): string {
 
 /**
  * De themaknop. De opmaak is overgenomen van ThemaToggle.tsx; public/thema-knop.js zet de
- * actieve stand en bewaart de keuze. De twee klassenreeksen staan als data-attribuut op de
- * groep, zodat het script ze niet nog eens hoeft te kennen: één plaats om aan te passen.
+ * actieve stand en bewaart de keuze.
  */
 function themaknop(): string {
-  const actief = 'bg-kop-inkt text-kop font-semibold'
-  const inactief = 'text-kop-inkt/80 hover:bg-kop-inkt/15 hover:text-kop-inkt'
   const opties: [string, string, string][] = [
     ['licht', 'Licht', 'Altijd lichte weergave'],
     ['systeem', 'Systeem', 'Volg de instelling van je toestel'],
@@ -95,14 +93,12 @@ function themaknop(): string {
           role="radiogroup"
           aria-label="Weergave"
           data-themaknop
-          data-actief="${actief}"
-          data-inactief="${inactief}"
-          class="flex shrink-0 items-center gap-0.5 rounded-full border border-kop-inkt/25 bg-kop-inkt/10 p-[3px] text-xs"
+          class="keuzeknop keuzeknop-kop"
         >
 ${opties
   .map(
     ([waarde, label, titel]) =>
-      `          <button type="button" role="radio" aria-checked="false" title="${titel}" data-thema="${waarde}" class="rounded-full px-2.5 py-1 transition-colors ${inactief}">${label}</button>`,
+      `          <button type="button" role="radio" aria-checked="false" title="${titel}" data-thema="${waarde}">${label}</button>`,
   )
   .join('\n')}
         </div>`

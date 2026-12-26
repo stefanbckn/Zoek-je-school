@@ -71,6 +71,7 @@
   --color-grond: var(--c-grond);
   --color-kaart: var(--c-kaart);
   --color-rand: var(--c-rand);
+  --color-veldrand: var(--c-veldrand);
   --color-inkt: var(--c-inkt);
   --color-zacht: var(--c-zacht);
   --color-accent: var(--c-accent);
@@ -125,6 +126,8 @@
   --c-grond: #f6fafb;
   --c-kaart: #ffffff;
   --c-rand: #cfdde1;
+  /* Rand van een veld of een knop zonder vulling: 3:1 op elk vlak (WCAG 1.4.11). Een kader mag lichter. */
+  --c-veldrand: #6f858e;
   --c-inkt: #0a1a1f;
   --c-zacht: #52646c;
   --c-accent: #0b5c6e;
@@ -179,6 +182,7 @@
     --c-signaal: #ffc94a;
     --c-kaart: #0e1e24;
     --c-rand: #213d46;
+    --c-veldrand: #748e98;
     --c-inkt: #e4f0f3;
     --c-zacht: #93a9b1;
     --c-accent: #6fc7d8;
@@ -217,6 +221,7 @@
   --c-signaal: #ffc94a;
   --c-kaart: #0e1e24;
   --c-rand: #213d46;
+  --c-veldrand: #748e98;
   --c-inkt: #e4f0f3;
   --c-zacht: #93a9b1;
   --c-accent: #6fc7d8;
@@ -449,6 +454,187 @@ body {
   border-radius: 0 8px 8px 0;
 }
 
+/**
+ * Titels, knoppen en keuzeknoppen, één keer voor alle pagina's: de zoeker, de statische pagina's en
+ * Schoolschrift. In de laag `components`, zodat een utility ernaast (`w-full`, `md:hidden`) wint.
+ */
+@layer components {
+  .paginatitel {
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    line-height: var(--text-2xl--line-height);
+  }
+
+  .tussentitel {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: var(--text-lg--line-height);
+  }
+
+  .knop {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.375rem 1rem;
+    border: 1px solid var(--c-veldrand);
+    border-radius: var(--radius-lg);
+    background: var(--c-kaart);
+    color: var(--c-inkt);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: var(--text-sm--line-height);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .knop:hover {
+    background: var(--c-hover);
+  }
+
+  .hoofdknop,
+  .hoofdknop:hover {
+    border-color: var(--c-accent);
+    background: var(--c-accent);
+    color: var(--c-accent-inkt);
+  }
+
+  .hoofdknop:hover {
+    opacity: 0.9;
+  }
+
+  .knop:disabled,
+  .knop[aria-disabled="true"] {
+    border: 1px dashed var(--c-veldrand);
+    background: var(--c-kaart);
+    color: var(--c-zacht);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  /* Een <select> met een eigen pijltje. Safari op een iPhone trekt zich van min-height niets aan
+     zolang het de lijst zelf tekent. Het pijltje is een verloop en geen afbeelding: dat mag van
+     elke CSP en volgt het thema. */
+  .keuzelijst {
+    appearance: none;
+    padding-right: 2rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position:
+      right 1.0625rem center,
+      right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 0.3125rem 0.3125rem;
+  }
+
+  /* Kiezen tussen een paar weergaven. De actieve draagt aria-pressed="true",
+     aria-checked="true" of aria-current. */
+  .keuzeknop {
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--c-accent);
+    border-radius: var(--radius-lg);
+  }
+
+  /* De rand zit rond het geheel: min 2 px, anders is hij hoger dan een .knop ernaast. */
+  .keuzeknop > * {
+    display: flex;
+    min-height: calc(2.75rem - 2px);
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.25rem;
+    background: var(--c-kaart);
+    color: var(--c-accent);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: var(--text-sm--line-height);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .keuzeknop > * + * {
+    border-left: 1px solid var(--c-accent);
+  }
+
+  .keuzeknop > [aria-pressed="true"],
+  .keuzeknop > [aria-checked="true"],
+  .keuzeknop > [aria-current] {
+    background: var(--c-accent);
+    color: var(--c-accent-inkt);
+  }
+
+  @media (min-width: 640px) {
+    .keuzeknop {
+      width: fit-content;
+    }
+
+    .keuzeknop > * {
+      padding: 0 1rem;
+    }
+  }
+
+  /* Op een telefoon 44 px hoog, voor een vinger. Met een muis mag het kleiner en rustiger. */
+  @media (min-width: 768px) {
+    .knop {
+      min-height: 0;
+      padding-block: 0.4375rem;
+    }
+
+    .keuzeknop > * {
+      min-height: 0;
+      padding-block: 0.25rem;
+    }
+  }
+
+  /* Licht, systeem of donker, op de kopbalk: even hoog als de knoppen ernaast. */
+  .keuzeknop-kop {
+    width: fit-content;
+    flex-shrink: 0;
+    border-color: color-mix(in srgb, var(--c-kop-inkt) 30%, transparent);
+  }
+
+  .keuzeknop-kop > * {
+    min-height: 0;
+    padding: 0.375rem 0.625rem;
+    background: transparent;
+    color: var(--c-kop-inkt);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .keuzeknop-kop > * + * {
+    border-color: color-mix(in srgb, var(--c-kop-inkt) 30%, transparent);
+  }
+
+  .keuzeknop-kop > :hover {
+    background: color-mix(in srgb, var(--c-kop-inkt) 15%, transparent);
+  }
+
+  .keuzeknop-kop > [aria-checked="true"] {
+    background: var(--c-kop-inkt);
+    color: var(--c-kop);
+  }
+
+  /* Lange namen passen op een telefoon niet naast elkaar. */
+  @media (max-width: 639.98px) {
+    .keuzeknop-stapel {
+      flex-direction: column;
+    }
+
+    .keuzeknop-stapel > * + * {
+      border-top: 1px solid var(--c-accent);
+      border-left: 0;
+    }
+  }
+}
+
+/* De rand van .keuzeknop knipt een focuslijn aan de buitenkant weg. */
+.keuzeknop > :focus-visible {
+  outline-offset: -4px;
+}
+
 /* Koppen breken in even lange regels in plaats van een korte staart. */
 h1,
 h2,
@@ -461,21 +647,6 @@ h3 {
    wanneer een richtingnaam naar een tweede regel gaat — precies wat daar niet moet. */
 p {
   text-wrap: pretty;
-}
-
-/* Het notitieveld van het beslisblad, gelinieerd als een schrift: het blad is bedoeld om mee
-   te nemen naar de infodag, en lijnen zeggen zonder uitleg "hier schrijf je". De regelhoogte
-   ligt vast op de lijnafstand, anders lopen tekst en lijnen na twee regels uit elkaar. De lijn
-   is de randkleur, dus ze schakelt mee met het thema. Op papier staat het veld verborgen. */
-.gelinieerd {
-  line-height: 1.75rem;
-  background-image: linear-gradient(to bottom, transparent calc(1.75rem - 1px), var(--c-rand) calc(1.75rem - 1px));
-  background-size: 100% 1.75rem;
-  background-attachment: local;
-}
-
-.gelinieerd:focus-visible {
-  outline-offset: 4px;
 }
 
 /* Leaflet maakt de bol focusbaar met Tab; zonder dit is er geen zichtbare focus. */
@@ -538,6 +709,7 @@ button:not(:disabled) {
     --c-grond: #ffffff;
     --c-kaart: #ffffff;
     --c-rand: #cfdde1;
+    --c-veldrand: #6f858e;
     --c-inkt: #0a1a1f;
     --c-zacht: #52646c;
     --c-accent: #0b5c6e;
@@ -653,25 +825,6 @@ button:not(:disabled) {
   .vergelijk-afdruk td,
   .vergelijk-afdruk th {
     break-inside: avoid;
-  }
-
-  /* Het beslisblad. De Tailwind-groottes zijn in rem en krimpen dus niet mee met de 8.5pt van
-     het venster: zonder dit stond de vraag op papier groter dan de titel erboven. Een onderwerp
-     wordt nooit over twee bladen gesneden, anders staat de notitie los van zijn vraag. */
-  .vergelijk-afdruk .beslisblad-blok {
-    break-inside: avoid;
-  }
-
-  .vergelijk-afdruk .beslisblad-blok h3 {
-    font-size: 10.5pt;
-  }
-
-  .vergelijk-afdruk .beslisblad-blok .text-sm {
-    font-size: 9pt;
-  }
-
-  .vergelijk-afdruk .beslisblad-blok .text-xs {
-    font-size: 7.5pt;
   }
 }
 

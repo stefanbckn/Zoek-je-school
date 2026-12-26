@@ -128,7 +128,7 @@ export function MatrixPanel({
         aria-labelledby="matrix-titel"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="matrix-titel" className="text-lg font-semibold text-inkt">
+          <h2 id="matrix-titel" className="tussentitel text-inkt">
             De matrix: alle studierichtingen
           </h2>
           <button
@@ -170,7 +170,7 @@ export function MatrixPanel({
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <div
-            className="flex overflow-hidden rounded-md border border-rand text-sm"
+            className="keuzeknop w-full sm:w-fit"
             role="group"
             aria-label="Graad"
           >
@@ -180,7 +180,6 @@ export function MatrixPanel({
                 type="button"
                 onClick={() => setGraad(g)}
                 aria-pressed={graad === g}
-                className={`px-3 py-1 ${graad === g ? 'bg-accent text-accent-inkt' : 'bg-kaart text-inkt hover:bg-hover'}`}
               >
                 {g}
               </button>
@@ -326,7 +325,7 @@ export function MatrixPanel({
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt hover:opacity-90"
+          className="knop hoofdknop mt-6"
         >
           Sluiten
         </button>

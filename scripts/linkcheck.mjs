@@ -39,6 +39,7 @@ const WORTEL = join(dirname(fileURLToPath(import.meta.url)), '..')
 const BRONNEN = [
   'index.html',
   'uitleg',
+  'schoolschrift/index.html',
   'src',
   'scripts',
   'public/robots.txt',

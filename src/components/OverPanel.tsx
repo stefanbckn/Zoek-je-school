@@ -65,7 +65,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
         aria-labelledby="over-titel"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="over-titel" className="text-lg font-semibold text-inkt">
+          <h2 id="over-titel" className="tussentitel text-inkt">
             Over deze site
           </h2>
           <button
@@ -101,7 +101,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
                 href="https://onderwijs-api-portaal.vlaanderen.be/documentatie/instellingsgegevens"
                 target="_blank"
                 rel="noreferrer"
-                className="underline"
+                className="text-accent underline underline-offset-2"
               >
                 Onderwijs en Vorming
               </a>{' '}
@@ -125,7 +125,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
                   href={meta.leerlingenkenmerken.bron}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline"
+                  className="text-accent underline underline-offset-2"
                 >
                   Overzicht leerlingkenmerken secundair onderwijs
                 </a>{' '}
@@ -142,7 +142,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
                 href="https://transitous.org/"
                 target="_blank"
                 rel="noreferrer"
-                className="underline"
+                className="text-accent underline underline-offset-2"
               >
                 Transitous
               </a>
@@ -151,7 +151,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
                 href="https://openrouteservice.org/"
                 target="_blank"
                 rel="noreferrer"
-                className="underline"
+                className="text-accent underline underline-offset-2"
               >
                 openrouteservice
               </a>{' '}
@@ -237,7 +237,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
                 href="https://www.simpleanalytics.com/"
                 target="_blank"
                 rel="noreferrer"
-                className="underline"
+                className="text-accent underline underline-offset-2"
               >
                 Simple Analytics
               </a>
@@ -245,8 +245,12 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
               geteld. Je zoekopdracht en je thema-keuze blijven in je eigen browser.
             </p>
             <p className="mt-2 text-zacht">
-              Wat je invult onder "Jullie keuze" in de vergelijking, verlaat je browser niet en
-              wordt ook daar niet bewaard: het is weg zodra je de pagina sluit of herlaadt.
+              Klik je in de vergelijking op "Verder in Schoolschrift", dan gaan de openbare gegevens
+              van die scholen mee in de link, in een deel dat je browser niet naar een server stuurt.
+              Je adres en de afstanden gaan niet mee. We meten het bezoek aan
+              Schoolschrift op dezelfde manier als hier. Wat je daar invult, sturen we niet door: het
+              staat enkel in je eigen browser, tot jij of je browser het wist. Wij krijgen het nooit te zien, maar wie dezelfde computer en browser
+              gebruikt wel.
             </p>
           </section>
 
@@ -254,7 +258,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
             <h3 className="font-semibold">Contact en broncode</h3>
             <p className="mt-1 text-zacht">
               Vragen, fouten of suggesties:{' '}
-              <a href="mailto:info@zoekjeschool.be" className="underline">
+              <a href="mailto:info@zoekjeschool.be" className="text-accent underline underline-offset-2">
                 info@zoekjeschool.be
               </a>
               . De volledige broncode staat onder AGPL-3.0 op{' '}
@@ -262,7 +266,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
                 href="https://github.com/stefanbckn/Zoek-je-school"
                 target="_blank"
                 rel="noreferrer"
-                className="underline"
+                className="text-accent underline underline-offset-2"
               >
                 GitHub
               </a>
@@ -271,7 +275,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
                 href="https://github.com/stefanbckn/Zoek-je-school/blob/main/CHANGELOG.md"
                 target="_blank"
                 rel="noreferrer"
-                className="underline"
+                className="text-accent underline underline-offset-2"
               >
                 de lijst van wat er per versie veranderde
               </a>
@@ -287,7 +291,7 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt hover:opacity-90"
+            className="knop hoofdknop"
           >
             Sluiten
           </button>

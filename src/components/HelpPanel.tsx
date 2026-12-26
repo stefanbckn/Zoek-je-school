@@ -54,7 +54,7 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
         aria-labelledby="help-titel"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="help-titel" className="text-lg font-semibold text-inkt">
+          <h2 id="help-titel" className="tussentitel text-inkt">
             Hoe werkt deze site?
           </h2>
           <button
@@ -187,11 +187,12 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
               aan tafel kan leggen.
             </p>
             <p className="mt-2 text-zacht">
-              Onder "Jullie keuze" staan vragen om mee te nemen naar de infodag. Noteer per school
-              wat jullie opviel, zeg hoe zwaar elk onderwerp weegt en welke school jullie het beste
-              vinden: daaruit volgt jullie eigen volgorde. De site oordeelt zelf niet over
-              scholen, ze telt enkel jullie antwoorden op. Niets wordt bewaard, dus druk het af
-              als je het wil houden.
+              Met "Verder in Schoolschrift" neem je die adressen mee naar een eigen schrift. Daar
+              noteer je per school wat jullie opviel, en kiezen ouder en kind elk apart of een school
+              overblijft, twijfel is of afvalt. Er komt geen score uit: jullie beslissen. Je
+              schrijft je kind er niet mee in. Bij "Vergelijken" in Schoolschrift druk je een blad af
+              om mee te nemen naar de infodag. Je notities staan enkel in je eigen browser. Die kan ze
+              ook zelf wissen, op een iPhone soms al na een week. Bewaar dus na elk bezoek een kopie.
             </p>
             <p className="mt-2 text-zacht">
               Je selectie zit niet in de link die je deelt. Wil je iemand hetzelfde laten zien,
@@ -211,7 +212,7 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
                 <strong className="font-medium text-inkt">Aanmelden en inschrijven.</strong> Dat
                 loopt via de school of het aanmeldsysteem van je gemeente. Hoe die procedure
                 verloopt, staat op{' '}
-                <a href="/uitleg/inschrijven/" className="underline">
+                <a href="/uitleg/inschrijven/" className="text-accent underline underline-offset-2">
                   Aanmelden en inschrijven
                 </a>
                 . Vanuit elke school link je door naar de officiële fiche van Onderwijs en
@@ -228,11 +229,11 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
           <section>
             <p className="text-zacht">
               Waar de gegevens vandaan komen en hoe recent ze zijn, staat bij{' '}
-              <button type="button" onClick={onOverOpen} className="underline">
+              <button type="button" onClick={onOverOpen} className="text-accent underline underline-offset-2">
                 Over deze site
               </button>
               . Wat de termen zelf betekenen, staat op{' '}
-              <a href="/uitleg/" className="underline">
+              <a href="/uitleg/" className="text-accent underline underline-offset-2">
                 Het secundair onderwijs uitgelegd
               </a>
               .
@@ -243,7 +244,7 @@ export function HelpPanel({ open, onClose, onOverOpen }: HelpPanelProps) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt hover:opacity-90"
+          className="knop hoofdknop mt-6"
         >
           Sluiten
         </button>

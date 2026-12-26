@@ -7,8 +7,7 @@
  * pagina getekend wordt — dit script zet alleen de knop in de juiste stand en bewaart een klik.
  *
  * De sleutel en de waarden komen overeen met src/lib/thema.ts. Wijzigt daar iets, pas het hier
- * dan mee aan. De twee klassenreeksen staan op de groep zelf (data-actief/data-inactief), die
- * komen uit scripts/paginakop.ts.
+ * dan mee aan. Hoe de gekozen stand eruitziet, staat bij .keuzeknop-kop in src/index.css.
  */
 ;(function () {
   var SLEUTEL = 'zjs-thema'
@@ -17,9 +16,6 @@
   var groepen = document.querySelectorAll('[data-themaknop]')
   if (groepen.length === 0) return
 
-  var actief = groepen[0].getAttribute('data-actief') || ''
-  var inactief = groepen[0].getAttribute('data-inactief') || ''
-  var basis = 'rounded-full px-2.5 py-1 transition-colors'
   var knoppen = document.querySelectorAll('[data-thema]')
 
   function lees() {
@@ -47,7 +43,6 @@
       var knop = knoppen[i]
       var aan = knop.getAttribute('data-thema') === thema
       knop.setAttribute('aria-checked', aan ? 'true' : 'false')
-      knop.className = basis + ' ' + (aan ? actief : inactief)
     }
   }
 

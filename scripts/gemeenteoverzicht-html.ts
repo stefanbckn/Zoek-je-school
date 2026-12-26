@@ -64,19 +64,19 @@ ${json({
   </head>
   <body>
     <!--kop-->
-    <div class="mx-auto max-w-3xl px-4 py-8">
+    <div class="mx-auto max-w-3xl px-4 pt-6 pb-8">
 ${broodkruimel(TITEL)}
 
       <article class="mt-4">
-        <h1 class="text-2xl font-semibold">${TITEL}</h1>
+        <h1 class="paginatitel">${TITEL}</h1>
         <p class="mt-3">
           Dit zijn de ${aantal} gemeenten in Vlaanderen en Brussel met minstens één school voor
           voltijds gewoon secundair onderwijs. Staat je gemeente er niet bij, of wil je over de
           grens kijken? Zoek dan vanaf je eigen adres.
         </p>
         <p class="mt-3">
-          <a href="/" class="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
-            Zoek vanaf je eigen adres &rarr;
+          <a href="/" class="knop hoofdknop">
+            Zoek vanaf je eigen adres
           </a>
         </p>
 ${PROVINCIE_OPTIONS.map((p) => provincie(p, perProvincie.get(p) ?? [])).join('\n')}
@@ -92,7 +92,7 @@ ${voet()}
 function provincie(naam: Provincie, gemeenten: OverzichtGemeente[]): string {
   if (gemeenten.length === 0) return ''
   return `
-        <h2 class="mt-8 text-lg font-semibold">${esc(naam)}</h2>
+        <h2 class="tussentitel mt-8">${esc(naam)}</h2>
         <ul class="mt-2 grid gap-x-4 sm:grid-cols-2 md:grid-cols-3">
 ${[...gemeenten]
   .sort((a, b) => a.naam.localeCompare(b.naam, 'nl'))

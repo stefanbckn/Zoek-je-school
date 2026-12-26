@@ -1,7 +1,7 @@
 {
   "name": "zoek-je-school",
   "private": true,
-  "version": "2.23.1",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "genereer-gemeentepaginas": "tsx scripts/genereer-gemeentepaginas.ts",
@@ -12,7 +12,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "TZ=Europe/Brussels vitest run",
+    "test": "TZ=Europe/Brussels vitest run --exclude 'schoolschrift/**' && npm run test:schoolschrift",
+    "test:schoolschrift": "node --test 'schoolschrift/tests/*.test.js'",
     "rooktest": "playwright test"
   },
   "dependencies": {

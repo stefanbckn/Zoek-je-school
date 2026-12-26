@@ -122,5 +122,12 @@ test('zoeken, fiche, fietsroute en dieplink naar Transitous', async ({ page, con
     await planner.close()
   })
 
+  await test.step('Schoolschrift start en bewaart in de browser', async () => {
+    await page.goto('/schoolschrift/')
+    await page.getByLabel('Naam van de school').fill('Testschool')
+    await page.reload()
+    await expect(page.getByLabel('Naam van de school')).toHaveValue('Testschool')
+  })
+
   expect(cspMeldingen, 'de CSP blokkeerde iets op de site').toEqual([])
 })

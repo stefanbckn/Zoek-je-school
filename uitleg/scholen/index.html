@@ -54,7 +54,7 @@
     <!-- De kopbalk komt hier uit scripts/paginakop.ts, via de plugin gedeeldeKop in
          vite.config.ts. Niet met de hand invullen. -->
     <!--kop-->
-    <div class="mx-auto max-w-3xl px-4 py-8">
+    <div class="mx-auto max-w-3xl px-4 pt-6 pb-8">
       <nav class="text-sm text-zacht" aria-label="Kruimelpad">
         <a href="/" class="text-accent underline underline-offset-2">Zoek je school</a>
         <span aria-hidden="true"> &rsaquo; </span>
@@ -65,28 +65,25 @@
            pagina houdt zo een eigen adres, titel en socialkaart, en ze werkt zonder script.
            Géén role="tablist": die rol belooft aan een schermlezer dat er panelen wisselen
            zonder navigatie, en dat klopt hier niet. aria-current markeert de actieve pagina.
-           flex-wrap: drie tabs passen niet naast elkaar op een telefoon. -->
-      <nav class="mt-4 inline-flex flex-wrap rounded-lg border border-rand bg-kaart p-1 text-sm" aria-label="Uitleg voor ouders">
+           keuzeknop-stapel: drie tabs passen niet naast elkaar op een telefoon. -->
+      <nav class="keuzeknop keuzeknop-stapel mt-4" aria-label="Uitleg voor ouders">
         <a
           href="../"
-          class="rounded-md px-3 py-1.5 font-medium text-zacht transition-colors hover:text-inkt"
           >De terminologie</a
         >
         <a
           href="../inschrijven/"
-          class="rounded-md px-3 py-1.5 font-medium text-zacht transition-colors hover:text-inkt"
           >Aanmelden en inschrijven</a
         >
         <a
           href="./"
           aria-current="page"
-          class="rounded-md bg-accent px-3 py-1.5 font-medium text-accent-inkt"
           >Scholen en nummers</a
         >
       </nav>
 
       <article class="mt-4 rounded-lg border border-rand bg-kaart p-5 sm:p-8">
-        <h1 class="text-2xl font-semibold text-inkt">Eén school, soms twee nummers</h1>
+        <h1 class="paginatitel">Eén school, soms twee nummers</h1>
         <p class="mt-3 text-zacht">
           Wat jij de school noemt, kan voor de overheid uit twee of drie scholen bestaan. Vaak zijn
           de middenschool en de bovenbouw elk een aparte school met een eigen nummer, soms zelfs in
@@ -138,7 +135,7 @@
             href="https://www.vlaanderen.be/onderwijs-en-vorming/inschrijving-en-toelating-in-onderwijs/basis-en-secundair-onderwijs/veranderen-van-school-of-studierichting"
             target="_blank"
             rel="noreferrer"
-            class="underline"
+            class="text-accent underline underline-offset-2"
             >veranderen van school</a
           >.
         </p>
@@ -180,7 +177,7 @@
           href="https://www.vlaanderen.be/onderwijs-en-vorming"
           target="_blank"
           rel="noreferrer"
-          class="underline"
+          class="underline underline-offset-2"
           >Onderwijs en Vorming</a
         >.
       </p>
@@ -189,12 +186,12 @@
       </p>
       <p class="mt-1">
         Vragen of een fout gezien?
-        <a href="mailto:info@zoekjeschool.be" class="underline">info@zoekjeschool.be</a> ·
+        <a href="mailto:info@zoekjeschool.be" class="underline underline-offset-2">info@zoekjeschool.be</a> ·
         <a
           href="https://github.com/stefanbckn/Zoek-je-school"
           target="_blank"
           rel="noreferrer"
-          class="underline"
+          class="underline underline-offset-2"
           >Broncode</a
         >
         onder AGPL-3.0 · © 2026 Stefan Bocken
@@ -207,7 +204,7 @@
           href="https://ko-fi.com/n7b826hces"
           target="_blank"
           rel="noreferrer"
-          class="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-inkt hover:opacity-90"
+          class="knop hoofdknop gap-2"
         >
           <img src="/kofi-symbool.svg" alt="" aria-hidden="true" class="h-4 w-auto" />
           Steun deze site op Ko-fi
