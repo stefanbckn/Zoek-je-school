@@ -103,6 +103,7 @@ in de tabel geen punt meer dat "echt" bij de site hoort: alles wat overblijft is
 | 6 | Richtingen in en rond je gemeente | Op elke gemeentepagina per studiedomein welke richtingen er zijn, met het aantal adressen in de gemeente en het aantal in de gemeente of binnen 10 km | *Nice to have.* **Klaar om te bouwen**, de data is er. Eerst Mechelen en één kleine gemeente als voorbeeld. Zie [Richtingen in en rond je gemeente](#richtingen-in-en-rond-je-gemeente-besproken-22122026) hieronder |
 | 7 | Privacy en gebruiksvoorwaarden | Twee aparte pagina's voor de hele site, ook voor Schoolschrift. **Privacyverklaring:** wat Simple Analytics meet, wat in de browser bewaard blijft en hoe je het wist, en welke diensten een adres krijgen. **Gebruiksvoorwaarden:** de voorwaarden om de site te gebruiken | *Gevraagd door de gebruiker op 25/12/2026; op 26/12/2026 beslist dat het twee pagina's worden, elk op een eigen adres.* Nog uit te schrijven. De teksten staan nu verspreid over het Over-paneel en het blok "Bewaren en delen" van Schoolschrift; de privacyverklaring vervangt die uitleg door een korte zin met een link. Schoolschrift noemt nu enkel hoe vaak en hoelang, terwijl ook herkomst, taal, toestel en browser gemeten worden: zet dat hier volledig. Het Over-paneel zegt dat je zoekopdracht in je browser blijft, maar ze staat in het adres van de pagina: wie herlaadt of een link deelt, stuurt ze naar onze host. Zet dat recht. Laat de voorwaarden nalezen door iemand die er iets van kent |
 | 8 | Filters in "Alle richtingen" | In het venster zelf zoeken en filteren op studierichting, zodat je niet het hele raster moet doorlopen | *Gevraagd door de gebruiker op 26/12/2026.* **Nog te beslissen: welke filters.** Ideeën: op naam, op studiedomein, enkel wat er in de buurt is. Het raster toont nu bewust ook richtingen met 0 adressen; een filter die ze verbergt, staat dus standaard uit |
+| 9 | Overlays in de kopbalk | Eén: vóór de klik zien welke knop een overlay opent en welke naar een andere pagina gaat. Twee: een overlay opent boven de pagina waar je bent, niet op de startpagina | *Gevraagd door de gebruiker op 26/12/2026.* Oorzaak van beide uitgezocht, oplossing nog te kiezen. Zie [Overlays in de kopbalk](#overlays-in-de-kopbalk-besproken-26122026) hieronder |
 
 **Geparkeerd: aanmelden** (18/12/2026, beslist door de gebruiker). Tonen of en waar je per
 school moet aanmelden. De reden: dat is informatie voor ná de keuze, terwijl de site over de
@@ -308,6 +309,32 @@ Buurgemeenten delen dezelfde omgeving, dus ook hun lijsten lijken op elkaar.
 
 **Waaraan je merkt of het werkt:** in Search Console duiken zoektermen op met een richting en een
 gemeente.
+
+## Overlays in de kopbalk (besproken 26/12/2026)
+
+"Alle richtingen", "Hoe werkt deze site?" en "Over deze site" openen een overlay. "Uitleg voor
+ouders" en "Schoolschrift" zijn een eigen pagina. Daar lopen twee dingen mis.
+
+**1. Je ziet het verschil niet meer.** Achter "Uitleg voor ouders" stond een pijltje (↗), net
+omdat die knop de pagina verlaat. Bij het gelijktrekken van de knoppen in 3.0.0 is dat
+weggevallen, en "Schoolschrift" kwam er zonder pijltje bij. Alle vijf zien er nu hetzelfde uit.
+Let op bij het terugzetten: in de fiche en de vergelijking staat ↗ bij links naar een andere
+site, terwijl deze twee binnen onze site blijven.
+
+**2. Vanaf een andere pagina kom je op de startpagina terecht.** De overlays bestaan enkel in de
+zoeker. Op de uitleg, Schoolschrift, de gemeentepagina's en de 404-pagina zijn die knoppen links
+naar `/?matrix=1`, `/?help=1` en `/?over=1`. Sluit je de overlay, dan sta je op de zoeker en ben
+je de pagina kwijt die je las. Dat is zo sinds de gedeelde kopbalk van 2.8.0, en was toen een
+bewuste keuze: die pagina's zijn statische HTML en moeten werken zonder JavaScript. De code staat
+in `scripts/paginakop.ts`.
+
+**Aandachtspunten:**
+
+- De links blijven als terugval bestaan voor wie geen JavaScript heeft.
+- "Hoe werkt deze site?" en "Over deze site" zijn vooral tekst. "Alle richtingen" heeft de hele
+  dataset nodig en filtert de zoeker, dus een klik op een richting moet daar sowieso naartoe.
+- Schoolschrift heeft een strengere CSP dan de rest van de site; zie `vite.config.ts`.
+- De kopbalk staat op twee plaatsen, in `App.tsx` en in `scripts/paginakop.ts`. Pas ze samen aan.
 
 ## Kwaliteitsbewaking: CI, tests en schemavalidatie (besproken 01/09/2026)
 
