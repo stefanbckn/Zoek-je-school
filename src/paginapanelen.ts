@@ -20,8 +20,13 @@ function open(e: MouseEvent, link: HTMLAnchorElement): void {
   const terug = menu?.querySelector('summary') ?? link
   terug.focus({ preventScroll: true })
 
+  // De link van de knop zonder `help=1` of `over=1` is de startpagina, met de eventuele ref.
+  const paneel = link.dataset.paneel as Paneel
+  const start = new URL(link.href)
+  start.searchParams.delete(paneel)
+
   import('./components/TekstPanelen').then(
-    ({ toonPaneel }) => toonPaneel(link.dataset.paneel as Paneel),
+    ({ toonPaneel }) => toonPaneel(paneel, start.pathname + start.search),
     () => window.location.assign(link.href),
   )
 }
