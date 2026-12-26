@@ -189,8 +189,9 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
               </li>
               <li>
                 <strong className="font-medium text-inkt">De afstand is in vogelvlucht.</strong>{' '}
-                Dat is de rechte lijn tussen twee punten, geen reisafstand. De
-                tijd met de fiets en met bus of trein zie je als je een school opent.
+                Dat is de rechte lijn tussen twee punten, geen reisafstand. Vul je
+                op de startpagina je adres in en open je een school, dan zie je de tijd met de fiets
+                en met bus of trein.
               </li>
             </ul>
           </section>

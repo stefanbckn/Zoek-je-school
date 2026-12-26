@@ -158,9 +158,10 @@ export function HelpPanel({ open, onClose, onOverOpen, startpagina }: HelpPanelP
             <p className="mt-1 text-zacht">
               Klik bovenaan op "Alle richtingen". Daar staat de matrix: de indeling van het
               secundair onderwijs in acht studiedomeinen tegen drie finaliteiten, per graad.
-              Achter elke richting staat op hoeveel adressen ze te vinden is, geteld binnen de
-              gemeente of de straal die je al gekozen hebt. Staat er nul, dan bestaat de
-              richting wel maar niet daar. Klik op een richting en je krijgt meteen de adressen
+              Achter elke richting staat op hoeveel adressen ze te vinden is. Kies je op de
+              startpagina eerst een gemeente of een straal, dan telt de site enkel daarbinnen.
+              Anders telt ze heel Vlaanderen en Brussel. Staat er nul, dan bestaat de richting
+              wel maar niet daar. Klik op een richting en je krijgt meteen de adressen
               die ze aanbieden.
             </p>
             <p className="mt-2 text-zacht">
