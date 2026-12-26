@@ -15,14 +15,19 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 pagina niet meer kwijt.**
 
 - **"Uitleg voor ouders" en "Schoolschrift" hebben een pijltje (→).** Die knoppen brengen je naar
-  een andere pagina van de site. Een knop zonder pijltje opent een venster waar je bent.
+  een andere pagina van de site. Op de pagina zelf valt het pijltje weg, want daar ben je al.
 - **"Hoe werkt deze site?" en "Over deze site" openen nu boven de pagina die je leest**, ook bij de
   uitleg, in Schoolschrift en op de pagina's per gemeente. Sluit je het venster, dan sta je nog op
-  dezelfde plek. Vroeger kwam je op de startpagina terecht.
+  dezelfde plek. Vroeger kwam je op de startpagina terecht. Die twee knoppen hebben geen pijltje.
+- **De tekst in die twee vensters klopt nu op elke pagina.** Open je "Hoe werkt deze site?" buiten de
+  startpagina, dan staat er bovenaan dat de uitleg over het zoeken op de startpagina gaat, met een
+  link ernaartoe. Er stond ook dat je hier geen leerlingenaantallen vindt, maar Schoolschrift toont
+  die soms wel. Dat is rechtgezet.
 
-"Alle richtingen" opent nog altijd op de startpagina, want daar staan de scholen waarop je
-kan zoeken. Op de andere pagina's heeft die knop daarom ook een pijltje. Zonder JavaScript brengen de
-twee vensters je zoals vroeger naar de startpagina.
+"Alle richtingen" opent nog altijd op de startpagina. Dat venster telt op hoeveel adressen je elke
+richting vindt, en daarvoor zijn de gegevens van alle scholen nodig. Die laadt enkel de startpagina. Op de
+andere pagina's heeft die knop daarom ook een pijltje. Staat JavaScript uit in je browser, dan
+brengen "Hoe werkt deze site?" en "Over deze site" je zoals vroeger naar de startpagina.
 
 ## 3.0.0 — 25 december 2026
 

@@ -92,8 +92,9 @@ pagina velt geen oordeel. De leerlingenkenmerken staan er bewust **niet** op: di
 optellen leest als een oordeel over een stad.
 
 **2.8.0 gaf ze dezelfde kopbalk als de zoeker**, met een kruimelpad in plaats van een
-terugweglink. Vanaf die pagina's openen `?matrix=1`, `?help=1` en `?over=1` de zoeker met dat
-venster open.
+terugweglink. "Alle richtingen" (`?matrix=1`) opent vanaf die pagina's de zoeker met dat venster
+open. "Hoe werkt deze site?" en "Over deze site" deden dat ook, maar openen sinds 3.1.0 boven de
+pagina zelf; `?help=1` en `?over=1` zijn daar enkel nog de terugval zonder JavaScript.
 
 ### Geen link vanaf de zoeker naar deze pagina's (beslist 21/09/2026 door de gebruiker)
 
