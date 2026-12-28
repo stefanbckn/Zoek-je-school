@@ -55,8 +55,9 @@ export function NaarSchoolschrift({
           <>
             Ook de afstand in vogelvlucht gaat mee, vanaf het adres dat je in de zoekbalk koos. Koos je
             enkel een gemeente, dan meten we vanaf het centrum. De reistijd gaat mee voor elke school
-            die je in de lijst al aanklikte. Ze blijft leeg als je te voet sneller bent, als er geen
-            verbinding is of als de berekening niet lukte. Je adres zelf gaat niet mee.
+            die je in de lijst al aanklikte. Werd de pagina intussen opnieuw geladen, klik die scholen dan
+            nog eens aan. Een reistijd blijft leeg als we ze niet konden berekenen, of als te voet
+            sneller is dan het openbaar vervoer. Je adres zelf gaat niet mee.
           </>
         ) : (
           'Kies je eerst een adres of gemeente in de zoekbalk, dan vullen we ook de afstand in.'

@@ -291,7 +291,7 @@ async function verwerkLink() {
       'De naam, de gemeente, de website, het studieaanbod en soms het aantal leerlingen zijn dan al ingevuld. Staan er meerdere scholen op een adres, dan is het studieaanbod dat van allemaal samen. Wat jullie zelf schreven, blijft staan.',
       ...(reis.length ? [
         `We vullen ook ${reis.join(' en ')} in. Dat staat dan ook op een afdruk en in een kopie. Wie het leest, kan ongeveer afleiden waar je woont.`,
-        'Cijfers die al in je schrift staan, veranderen niet. Koos je nu een andere vertrekplek? Maak ze dan eerst leeg.',
+        'Cijfers die al in je schrift staan, veranderen niet. Koos je nu een andere vertrekplek? Kies "Niet overnemen", maak die velden leeg en klik in je vergelijking opnieuw op "Verder in Schoolschrift".',
       ] : []),
       'Alles wordt enkel in deze browser bewaard. Wie dezelfde computer en browser gebruikt, kan het lezen. Onderaan de pagina kun je alles wissen.',
     ],

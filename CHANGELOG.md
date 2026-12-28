@@ -23,8 +23,8 @@ schrijven.
   aan te komen. Pas je ze aan, dan wordt het jullie eigen
   antwoord. Wat er al stond, blijft staan.
 
-De reistijd blijft leeg als je te voet sneller bent, als er geen verbinding is of als de berekening niet
-lukte. Herlaad je de zoeker, dan moet je de scholen opnieuw aanklikken. Zoek je later vanaf een andere
+Een reistijd blijft leeg als we ze niet konden berekenen, of als te voet sneller is dan het openbaar
+vervoer. Herlaad je de zoeker, dan moet je de scholen opnieuw aanklikken. Zoek je later vanaf een andere
 plek, dan veranderen de cijfers die al in je schrift staan niet mee. Maak ze dan eerst leeg.
 
 Je adres zelf gaat niet mee. Uit de afstanden tot enkele scholen kan iemand wel ongeveer afleiden waar
