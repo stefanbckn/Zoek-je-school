@@ -9,6 +9,26 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 3.2.0 — 28 december 2026
+
+**De afstand en de reistijd gaan nu mee naar Schoolschrift.** Je hoeft ze niet meer zelf over te
+schrijven.
+
+- **Koos je een adres in de zoekbalk, dan is de afstand al ingevuld** als je in de vergelijking op
+  "Verder in Schoolschrift" klikt. Het is de afstand in vogelvlucht, zoals in de vergelijking.
+- **De reistijd met de fiets en met het openbaar vervoer gaat mee voor elke school waarvan je de
+  fiche opende.** De site berekent die pas als je een fiche opent. Open de fiches dus eerst.
+- **Bij elke waarde staat dat ze automatisch berekend is.** Pas je ze aan, dan wordt het jullie eigen
+  antwoord. Wat er al stond, blijft staan.
+
+Het veld blijft leeg als je te voet sneller bent, als er geen verbinding is of als de berekening niet
+lukte. Zoek je later vanaf een ander adres, dan veranderen de waarden die al in je schrift staan niet mee.
+Maak ze dan eerst leeg. Herlaad je de zoeker, dan moet je de fiches opnieuw openen.
+
+Je adres zelf gaat niet mee. Uit de afstanden tot enkele scholen kan iemand wel ongeveer afleiden waar
+je woont. Ze blijven in je eigen browser, maar staan ook op een afdruk en in een kopie van je schrift.
+Dat lees je nu ook bij "Over deze site".
+
 ## 3.1.0 — 26 december 2026
 
 **Je ziet nu vooraf welke knop in de balk bovenaan je naar een andere pagina brengt, en je raakt je
