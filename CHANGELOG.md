@@ -14,16 +14,18 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 **De afstand en de reistijd gaan nu mee naar Schoolschrift.** Je hoeft ze niet meer zelf over te
 schrijven.
 
-- **Koos je een adres in de zoekbalk, dan is de afstand al ingevuld** als je in de vergelijking op
-  "Verder in Schoolschrift" klikt. Het is de afstand in vogelvlucht, zoals in de vergelijking.
-- **De reistijd met de fiets en met het openbaar vervoer gaat mee voor elke school waarvan je de
-  fiche opende.** De site berekent die pas als je een fiche opent. Open de fiches dus eerst.
-- **Bij elke waarde staat dat ze automatisch berekend is.** Pas je ze aan, dan wordt het jullie eigen
+- **Koos je een adres of gemeente in de zoekbalk, dan is de afstand al ingevuld** als je in de
+  vergelijking op "Verder in Schoolschrift" klikt. Het is de afstand in vogelvlucht vanaf die plek. Bij
+  enkel een gemeente meten we vanaf het centrum.
+- **De reistijd met de fiets en met het openbaar vervoer gaat mee voor elke school die je in de lijst
+  al aanklikte.** De site berekent die pas als je een school aanklikt.
+- **Bij elke waarde staat dat ze automatisch berekend is**, bij het openbaar vervoer om tegen 8.30 uur
+  aan te komen. Pas je ze aan, dan wordt het jullie eigen
   antwoord. Wat er al stond, blijft staan.
 
-Het veld blijft leeg als je te voet sneller bent, als er geen verbinding is of als de berekening niet
-lukte. Zoek je later vanaf een ander adres, dan veranderen de waarden die al in je schrift staan niet mee.
-Maak ze dan eerst leeg. Herlaad je de zoeker, dan moet je de fiches opnieuw openen.
+De reistijd blijft leeg als je te voet sneller bent, als er geen verbinding is of als de berekening niet
+lukte. Herlaad je de zoeker, dan moet je de scholen opnieuw aanklikken. Zoek je later vanaf een andere
+plek, dan veranderen de cijfers die al in je schrift staan niet mee. Maak ze dan eerst leeg.
 
 Je adres zelf gaat niet mee. Uit de afstanden tot enkele scholen kan iemand wel ongeveer afleiden waar
 je woont. Ze blijven in je eigen browser, maar staan ook op een afdruk en in een kopie van je schrift.

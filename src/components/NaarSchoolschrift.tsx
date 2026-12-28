@@ -51,9 +51,16 @@ export function NaarSchoolschrift({
         scholen op een adres, dan is dat het aanbod van allemaal samen.
       </p>
       <p className="mt-1 max-w-[70ch] text-sm text-zacht">
-        {zoeklocatie
-          ? 'De afstand in vogelvlucht gaat ook mee. De reistijd met de fiets en het openbaar vervoer gaat mee voor elke school waarvan je de fiche al opende. Je adres zelf gaat niet mee.'
-          : 'Kies je eerst een adres in de zoekbalk, dan vullen we ook de afstand in.'}
+        {zoeklocatie ? (
+          <>
+            Ook de afstand in vogelvlucht gaat mee, vanaf het adres dat je in de zoekbalk koos. Koos je
+            enkel een gemeente, dan meten we vanaf het centrum. De reistijd gaat mee voor elke school
+            die je in de lijst al aanklikte. Ze blijft leeg als je te voet sneller bent, als er geen
+            verbinding is of als de berekening niet lukte. Je adres zelf gaat niet mee.
+          </>
+        ) : (
+          'Kies je eerst een adres of gemeente in de zoekbalk, dan vullen we ook de afstand in.'
+        )}
       </p>
       {vragen.length > 0 && (
         <fieldset className="mt-3">
