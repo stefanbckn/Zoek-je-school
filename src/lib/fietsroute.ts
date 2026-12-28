@@ -20,11 +20,23 @@ export type FietsrouteResultaat =
 
 const cache = new Map<string, FietsrouteResultaat>()
 
+interface Punt {
+  lat: number
+  lon: number
+}
+
+const sleutel = (van: Punt, naar: Punt) => `${van.lat},${van.lon}-${naar.lat},${naar.lon}`
+
+/** Wat er voor dit route-paar al berekend is, of null. Haalt zelf nooit iets op. */
+export function bekendeFietsroute(van: Punt, naar: Punt): FietsrouteResultaat | null {
+  return cache.get(sleutel(van, naar)) ?? null
+}
+
 export async function berekenFietsroute(
-  van: { lat: number; lon: number },
-  naar: { lat: number; lon: number },
+  van: Punt,
+  naar: Punt,
 ): Promise<FietsrouteResultaat> {
-  const key = `${van.lat},${van.lon}-${naar.lat},${naar.lon}`
+  const key = sleutel(van, naar)
   const cached = cache.get(key)
   if (cached) return cached
 

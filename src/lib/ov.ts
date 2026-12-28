@@ -58,6 +58,26 @@ interface TransitousItinerary {
 
 const cache = new Map<string, OvReisResultaat>()
 
+/** Het begin van de cachesleutel. Het aankomstmoment komt erachter. */
+const routePaar = (van: { lat: number; lon: number }, naar: { lat: number; lon: number }) =>
+  `${van.lat},${van.lon}-${naar.lat},${naar.lon}-`
+
+/**
+ * Wat er voor dit route-paar het laatst berekend is, of null. Haalt zelf nooit iets op.
+ *
+ * Voor welk aankomstmoment telt bewust niet mee: opent iemand de fiche om 8u25 en vraagt hij dit
+ * om 8u35, dan is de "volgende schooldag" intussen verschoven, terwijl hij de reistijd wel zag.
+ */
+export function bekendeOvReis(
+  van: { lat: number; lon: number },
+  naar: { lat: number; lon: number },
+): OvReisResultaat | null {
+  const begin = routePaar(van, naar)
+  let laatste: OvReisResultaat | null = null
+  for (const [key, resultaat] of cache) if (key.startsWith(begin)) laatste = resultaat
+  return laatste
+}
+
 /**
  * Het moment waarop de reis aan moet komen: 8u30 op de eerstvolgende weekdag. Een schoolrit
  * vroeg in de ochtend heeft een heel andere dienstregeling dan het moment waarop iemand toevallig
@@ -82,7 +102,7 @@ export async function berekenOvReis(
   naar: { lat: number; lon: number },
   aankomst = volgendeSchooldagOchtend(),
 ): Promise<OvReisResultaat> {
-  const key = `${van.lat},${van.lon}-${naar.lat},${naar.lon}-${aankomst.toISOString()}`
+  const key = `${routePaar(van, naar)}${aankomst.toISOString()}`
   const cached = cache.get(key)
   if (cached) return cached
 
