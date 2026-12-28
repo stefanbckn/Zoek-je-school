@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { CampusMetAfstand } from '../types'
 import { nogTeKiezen, schriftLink, schriftScholen } from '../lib/schoolschrift'
 import { onthoudVergelijking } from '../lib/terugkeer'
-import type { SchriftBron } from '../lib/schoolschrift'
+import type { SchriftBron, Vertrekpunt } from '../lib/schoolschrift'
 import { campusLabel, schoolNamen, vraagtSchoolkeuze } from '../lib/vergelijking'
 
 interface NaarSchoolschriftProps {
@@ -11,6 +11,8 @@ interface NaarSchoolschriftProps {
   namen: Record<string, string>
   onKiesNaam: (campusId: string, naam: string) => void
   bron: SchriftBron
+  /** Het gekozen adres of de gekozen gemeente. Gaat zelf nooit mee in de link. */
+  zoeklocatie: Vertrekpunt | null
 }
 
 /**
@@ -21,12 +23,19 @@ interface NaarSchoolschriftProps {
  * bedoelt, dus vraagt ze het eerst. De knop staat er dan wel al: wie klikt, wordt naar de
  * eerste open vraag gebracht in plaats van een uitgeschakelde knop te zien zonder uitleg.
  */
-export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSchoolschriftProps) {
+export function NaarSchoolschrift({
+  campussen,
+  namen,
+  onKiesNaam,
+  bron,
+  zoeklocatie,
+}: NaarSchoolschriftProps) {
   const [gevraagd, setGevraagd] = useState(false)
   const eersteOpen = useRef<HTMLSelectElement>(null)
   const vragen = campussen.filter(vraagtSchoolkeuze)
   const open = nogTeKiezen(campussen, namen)
   const toonFout = gevraagd && open.length > 0
+  const link = () => schriftLink(schriftScholen(campussen, namen, bron, zoeklocatie))
 
   return (
     <section
@@ -40,6 +49,11 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
         Schrijf per school op wat je hoort op de infodag, en kies samen met je kind welke school
         overblijft. De naam, het studieaanbod en meestal de website vullen we al in. Staan er meerdere
         scholen op een adres, dan is dat het aanbod van allemaal samen.
+      </p>
+      <p className="mt-1 max-w-[70ch] text-sm text-zacht">
+        {zoeklocatie
+          ? 'De afstand in vogelvlucht gaat ook mee. De reistijd met de fiets en het openbaar vervoer gaat mee voor elke school waarvan je de fiche al opende. Je adres zelf gaat niet mee.'
+          : 'Kies je eerst een adres in de zoekbalk, dan vullen we ook de afstand in.'}
       </p>
       {vragen.length > 0 && (
         <fieldset className="mt-3">
@@ -80,8 +94,12 @@ export function NaarSchoolschrift({ campussen, namen, onKiesNaam, bron }: NaarSc
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         {open.length === 0 ? (
           <a
-            href={schriftLink(schriftScholen(campussen, namen, bron))}
-            onClick={() => onthoudVergelijking({ ids: campussen.map((c) => c.id), namen })}
+            href={link()}
+            onClick={(e) => {
+              // Opnieuw: een reistijd kan binnengekomen zijn nadat dit venster getekend werd.
+              e.currentTarget.href = link()
+              onthoudVergelijking({ ids: campussen.map((c) => c.id), namen })
+            }}
             // Anders stuurt de browser onze server het adres van deze pagina mee, met de
             // zoeklocatie erin. Het Over-paneel belooft dat die niet meegaat.
             referrerPolicy="origin"

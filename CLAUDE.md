@@ -27,8 +27,11 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   `localStorage`, en elk script op dit domein kan daar technisch bij. Daarom: **zet er nooit een ander
   extern script op, op geen enkele pagina, en het meetscript nooit zonder controlecode.** De CSP in
   `netlify.toml` laat enkel dat ene bestand toe, en Schoolschrift krijgt er in `vite.config.ts` een
-  strengere bij. In de link gaan enkel gegevens uit de dataset mee, achter het `#`, dus nooit naar een
-  server; zie `src/lib/schoolschrift.ts`.
+  strengere bij. In de link gaan enkel gegevens uit de dataset mee, plus de afstand in
+  vogelvlucht en de reistijden die de fiche al berekende (beslist door de gebruiker op 28/12/2026, bij
+  3.2.0). Alles staat achter het `#`, dus nooit naar een server. **Het adres, het zoeklabel en de
+  coördinaten van de bezoeker gaan nooit mee**, en de klik doet geen enkele routecall; zie
+  `src/lib/schoolschrift.ts`.
 - **Geen backend.** De scholendata wordt build-time opgehaald en als statische JSON
   meegecommit. De enige live calls uit de browser zijn geolocatie, de reistijd met openbaar
   vervoer, onze eigen Netlify Function voor de fietsroute, en het telbericht van Simple
