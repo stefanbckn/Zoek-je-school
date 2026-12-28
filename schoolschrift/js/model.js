@@ -123,11 +123,14 @@ export function herkomstVan(school) {
 /* 'Dorpstraat 1, Testdorp', of enkel de gemeente als we het adres niet kennen. */
 export const schoolPlaats = (school) => [herkomstVan(school).adres, school.gemeente.trim()].filter(Boolean).join(', ');
 
-/* Wat Zoek je school berekent vanaf het gekozen vertrekpunt. Daar hoort geen schooljaar bij. */
+/*
+ * Wat Zoek je school berekent vanaf het gekozen vertrekpunt. Daar hoort geen schooljaar bij.
+ * Het uur komt uit volgendeSchooldagOchtend in src/lib/ov.ts.
+ */
 const BEREKEND = new Map([
   ['afstand', 'automatisch berekend in vogelvlucht'],
   ['reistijd-fiets', 'automatisch berekend'],
-  ['reistijd-ov', 'automatisch berekend'],
+  ['reistijd-ov', 'automatisch berekend om tegen 8.30 uur aan te komen'],
 ]);
 
 /* 'Van Zoek je school, schooljaar 2026-2027', of null als het gezin dit zelf invulde. */

@@ -57,7 +57,7 @@ test('bij reisgegevens staat dat ze berekend zijn, ook na een kopie', () => {
   for (const { scholen: [een] } of [s, terug.staat]) {
     assert.equal(m.herkomstTekst(een, 'afstand'), 'Van Zoek je school, automatisch berekend in vogelvlucht');
     assert.equal(m.herkomstTekst(een, 'reistijd-fiets'), 'Van Zoek je school, automatisch berekend');
-    assert.equal(m.herkomstTekst(een, 'reistijd-ov'), 'Van Zoek je school, automatisch berekend');
+    assert.equal(m.herkomstTekst(een, 'reistijd-ov'), 'Van Zoek je school, automatisch berekend om tegen 8.30 uur aan te komen');
     assert.equal(m.herkomstTekst(een, 'leerlingen'), 'Van Zoek je school, schooljaar 2024-2025');
   }
 });

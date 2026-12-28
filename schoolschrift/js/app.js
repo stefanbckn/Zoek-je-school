@@ -281,14 +281,18 @@ async function verwerkLink() {
     return;
   }
   const keuze = keuzeVanScholen(plan);
-  const metReis = gelezen.scholen.some((s) => ['afstand', 'reistijd-fiets', 'reistijd-ov'].some((id) => Object.hasOwn(s.waarden, id)));
+  const heeft = (...ids) => gelezen.scholen.some((s) => ids.some((id) => Object.hasOwn(s.waarden, id)));
+  const reis = [heeft('afstand') && 'de afstand in vogelvlucht', heeft('reistijd-fiets', 'reistijd-ov') && 'de reistijden die al berekend zijn'].filter(Boolean);
   const zeker = await vraag({
     titel: 'Deze scholen in je schrift zetten?',
     inhoud: [
       keuze.node,
       ...(nieuw > plan.vrij ? [plan.vrij === 0 ? 'Er is geen plaats meer voor een nieuwe school.' : `Er is nog plaats voor ${plan.vrij === 1 ? '1 nieuwe school' : `${plan.vrij} nieuwe scholen`}.`] : []),
       'De naam, de gemeente, de website, het studieaanbod en soms het aantal leerlingen zijn dan al ingevuld. Staan er meerdere scholen op een adres, dan is het studieaanbod dat van allemaal samen. Wat jullie zelf schreven, blijft staan.',
-      ...(metReis ? ['Ook de afstand in vogelvlucht en de reistijden die Zoek je school al berekende, worden ingevuld. Die staan dan ook op een afdruk en in een kopie. Wie ze leest, kan ongeveer afleiden waar je woont.'] : []),
+      ...(reis.length ? [
+        `We vullen ook ${reis.join(' en ')} in. Dat staat dan ook op een afdruk en in een kopie. Wie het leest, kan ongeveer afleiden waar je woont.`,
+        'Cijfers die al in je schrift staan, veranderen niet. Koos je nu een andere vertrekplek? Maak ze dan eerst leeg.',
+      ] : []),
       'Alles wordt enkel in deze browser bewaard. Wie dezelfde computer en browser gebruikt, kan het lezen. Onderaan de pagina kun je alles wissen.',
     ],
     ja: 'Zet in mijn schrift',
