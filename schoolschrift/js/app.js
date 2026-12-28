@@ -281,12 +281,14 @@ async function verwerkLink() {
     return;
   }
   const keuze = keuzeVanScholen(plan);
+  const metReis = gelezen.scholen.some((s) => ['afstand', 'reistijd-fiets', 'reistijd-ov'].some((id) => Object.hasOwn(s.waarden, id)));
   const zeker = await vraag({
     titel: 'Deze scholen in je schrift zetten?',
     inhoud: [
       keuze.node,
       ...(nieuw > plan.vrij ? [plan.vrij === 0 ? 'Er is geen plaats meer voor een nieuwe school.' : `Er is nog plaats voor ${plan.vrij === 1 ? '1 nieuwe school' : `${plan.vrij} nieuwe scholen`}.`] : []),
       'De naam, de gemeente, de website, het studieaanbod en soms het aantal leerlingen zijn dan al ingevuld. Staan er meerdere scholen op een adres, dan is het studieaanbod dat van allemaal samen. Wat jullie zelf schreven, blijft staan.',
+      ...(metReis ? ['Ook de afstand in vogelvlucht en de reistijden die Zoek je school al berekende, worden ingevuld. Die staan dan ook op een afdruk en in een kopie. Wie ze leest, kan ongeveer afleiden waar je woont.'] : []),
       'Alles wordt enkel in deze browser bewaard. Wie dezelfde computer en browser gebruikt, kan het lezen. Onderaan de pagina kun je alles wissen.',
     ],
     ja: 'Zet in mijn schrift',

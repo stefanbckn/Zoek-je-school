@@ -23,6 +23,57 @@ test('een link zoals Zoek je school ze maakt', () => {
   }] });
 });
 
+/* Versie 2, met reisgegevens. Ook deze staat in src/lib/schoolschrift.test.ts. */
+const AFSPRAAK_REIS = '#scholen=eyJ2IjoyLCJzY2hvbGVuIjpbeyJuYWFtIjoiU2Nob29sIMOpw6luIiwiYWRyZXMiOiJEb3Jwc3RyYWF0IDEiLCJnZW1lZW50ZSI6IlRlc3Rkb3JwIiwid2Vic2l0ZSI6Imh0dHBzOi8vd3d3LnZvb3JiZWVsZC5iZSIsImFhbmJvZCI6IjIwMjYtMjAyNyIsInIxIjpbIjFzdGUgbGVlcmphYXIgQSJdLCJyMiI6WyJMYXRpam4gQVNPIl0sInIzIjpbXSwiZmluIjpbImRvb3JzdHJvb20iXSwibGVlcmxpbmdlbiI6NjQwLCJ0ZWxsaW5nIjoiMjAyNC0yMDI1IiwiYWZzdGFuZCI6Mi4zLCJmaWV0cyI6MTQsIm92IjpudWxsfV19';
+const leesReis = (...scholen) => leesOvername(link({ v: 2, scholen })).scholen;
+const reis = { afstand: 2.3, fiets: 14, ov: 25 };
+
+test('een link met reisgegevens vult de afstand en de bekende reistijden in', () => {
+  const r = leesOvername(AFSPRAAK_REIS);
+  assert.equal(r.ok, true);
+  const [s] = r.scholen;
+  assert.equal(s.waarden.afstand, 2.3);
+  assert.equal(s.waarden['reistijd-fiets'], 14);
+  assert.equal('reistijd-ov' in s.waarden, false);
+  assert.equal('reistijd-ov' in s.herkomst.velden, false);
+  assert.equal(s.waarden.leerlingen, 640);
+});
+
+test('0 km is een afstand, en versie 1 kent geen reisgegevens', () => {
+  assert.equal(leesReis(school({ ...reis, afstand: 0 }))[0].waarden.afstand, 0);
+  assert.equal('afstand' in lees(school(reis))[0].waarden, false);
+});
+
+test('foute reisgegevens weigeren de hele link', () => {
+  for (const fout of [{ afstand: '2' }, { afstand: -1 }, { afstand: 2.345 }, { fiets: [14] }, { ov: true }]) {
+    assert.equal(leesOvername(link({ v: 2, scholen: [school({ ...reis, ...fout })] })).ok, false, JSON.stringify(fout));
+  }
+});
+
+test('bij reisgegevens staat dat ze berekend zijn, ook na een kopie', () => {
+  const s = neemOver(m.legeStaat(), leesReis(school(reis), school({ ...reis, naam: 'Twee' }))).staat;
+  const terug = controleerImport(exporteer(s));
+  assert.deepEqual(terug, { ok: true, staat: s, weggelaten: [] });
+  for (const { scholen: [een] } of [s, terug.staat]) {
+    assert.equal(m.herkomstTekst(een, 'afstand'), 'Van Zoek je school, automatisch berekend in vogelvlucht');
+    assert.equal(m.herkomstTekst(een, 'reistijd-fiets'), 'Van Zoek je school, automatisch berekend');
+    assert.equal(m.herkomstTekst(een, 'reistijd-ov'), 'Van Zoek je school, automatisch berekend');
+    assert.equal(m.herkomstTekst(een, 'leerlingen'), 'Van Zoek je school, schooljaar 2024-2025');
+  }
+});
+
+test('een eigen afstand of reistijd blijft staan', () => {
+  let s = neemOver(m.legeStaat(), lees(school())).staat;
+  const { id } = s.scholen[0];
+  s = m.zetWaarde(m.zetWaarde(s, id, 'afstand', 4), id, 'reistijd-fiets', 0);
+  const [na] = neemOver(s, leesReis(school(reis))).staat.scholen;
+  assert.equal(na.waarden.afstand, 4);
+  assert.equal(na.waarden['reistijd-fiets'], 0);
+  assert.equal(na.waarden['reistijd-ov'], 25);
+  assert.equal(m.herkomstTekst(na, 'afstand'), null);
+  assert.notEqual(m.herkomstTekst(na, 'reistijd-ov'), null);
+});
+
 test('dubbele richtingen vallen samen', () => assert.deepEqual(lees(school())[0].waarden['richtingen-2'], ['Latijn ASO']));
 
 test('een andere hash is geen overname', () => {
@@ -42,7 +93,7 @@ test('een kapotte of aangepaste link neemt niets over', () => {
     assert.equal(r.ok, false, h.slice(0, 60));
     assert.match(r.fout, /Verder in Schoolschrift/);
   }
-  assert.match(leesOvername(link({ v: 2 })).fout, /oudere versie/);
+  assert.match(leesOvername(link({ v: 3 })).fout, /oudere versie/);
 });
 
 test('onbekende velden komen niet mee', () => {
