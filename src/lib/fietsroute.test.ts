@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { berekenFietsroute } from './fietsroute'
+import { bekendeFietsroute, berekenFietsroute } from './fietsroute'
 
 function antwoord(body: unknown) {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status: 200 })))
@@ -37,5 +37,24 @@ describe('berekenFietsroute', () => {
     antwoord({ afstandKm: 7, duurMin: 25, traject: [[51.2, 'x'], [51.17, 4.39]] })
     const r = await berekenFietsroute(...punten())
     expect(r.status === 'ok' && r.route.traject).toEqual([])
+  })
+})
+
+describe('bekendeFietsroute', () => {
+  it('leest enkel wat al berekend is, zonder zelf iets op te halen', async () => {
+    antwoord({ afstandKm: 7, duurMin: 25, traject: [] })
+    const [van, naar] = punten()
+    expect(bekendeFietsroute(van, naar)).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
+    const r = await berekenFietsroute(van, naar)
+    expect(bekendeFietsroute(van, naar)).toEqual(r)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('geeft niets voor een ander vertrekpunt', async () => {
+    antwoord({ afstandKm: 7, duurMin: 25, traject: [] })
+    const [van, naar] = punten()
+    await berekenFietsroute(van, naar)
+    expect(bekendeFietsroute({ ...van, lon: 4.421 }, naar)).toBeNull()
   })
 })

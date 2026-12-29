@@ -149,8 +149,9 @@ dan hetzelfde.**
 `NaarSchoolschrift.tsx` in `VergelijkPanel`, en `src/lib/schoolschrift.ts` voor de link. Verving in
 3.0.0 het beslisblad "Jullie keuze"; waarom, staat in CLAUDE.md.
 
-- **Enkel gegevens uit de dataset in de link**, nooit de zoeklocatie of de afstand. Een test bewaakt
-  de lijst van velden.
+- **In de link: gegevens uit de dataset, de afstand in vogelvlucht en de reistijden die al berekend
+  zijn.** Nooit het adres, het zoeklabel of de coördinaten van de bezoeker. De klik doet geen enkele
+  routecall. Een test bewaakt de lijst van velden.
 - **De vorm van de link is een afspraak met `schoolschrift/js/overname.js`**, dat ze leest. Aan beide
   kanten bewaakt een test dezelfde voorbeeldlink: valt die om, pas dan de twee aan.
 - **De knop opent in hetzelfde tabblad**: Schoolschrift moet aanvoelen als een pagina van deze site.

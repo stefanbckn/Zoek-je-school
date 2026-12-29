@@ -248,7 +248,10 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
             <p className="mt-2 text-zacht">
               Klik je in de vergelijking op "Verder in Schoolschrift", dan gaan de openbare gegevens
               van die scholen mee in de link, in een deel dat je browser niet naar een server stuurt.
-              Je adres en de afstanden gaan niet mee. We meten het bezoek aan
+              Koos je een adres of gemeente in de zoekbalk, dan gaan ook de afstand in vogelvlucht vanaf
+              die plek mee en de reistijden die we al voor je berekenden. Je adres zelf gaat niet mee, maar uit de afstanden tot enkele scholen
+              kan iemand ongeveer afleiden waar je woont. Ze staan ook op een afdruk en in een kopie van
+              je schrift. Denk daaraan voor je die deelt. We meten het bezoek aan
               Schoolschrift op dezelfde manier als op de rest van de site. Wat je daar invult, sturen we niet door: het
               staat enkel in je eigen browser, tot jij of je browser het wist. Wij krijgen het nooit te zien, maar wie dezelfde computer en browser
               gebruikt wel.

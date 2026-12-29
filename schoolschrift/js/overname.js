@@ -5,10 +5,12 @@
  * Iedereen kan zo'n link maken, dus we vertrouwen er niets van: klopt er iets niet, dan nemen we
  * niets over. Wat er al in het schrift staat, overschrijven we nooit.
  *
- * De vorm, versie 1 (zie ook src/lib/schoolschrift.ts bij Zoek je school):
+ * De vorm, versie 1 en 2 (zie ook src/lib/schoolschrift.ts bij Zoek je school):
  *   #scholen=<base64url van JSON>
  *   { v: 1, scholen: [{ naam, adres, gemeente, website, aanbod, r1, r2, r3, fin, leerlingen, telling }] }
  *   aanbod en telling zijn schooljaren ('2026-2027'), leerlingen is een getal of null.
+ * Versie 2 heeft per school ook { afstand, fiets, ov }: km in vogelvlucht en twee keer minuten, elk
+ * een getal of null. Wie geen adres koos, krijgt nog altijd een link van versie 1.
  */
 import {
   alleCriteria, heeftJuistType, herkomstVan, isLeeg, isSchooljaar, MAX_SCHOLEN, MAX_SCHOOLVELD, nieuweSchool, normaliseer,
@@ -16,6 +18,7 @@ import {
 } from './model.js';
 
 const BEGIN = '#scholen=';
+const VORM = 2;
 const MAX_LINK = 100_000; // tekens
 const STUK = 'De link met je scholen is niet volledig of beschadigd. Ga met de terugknop naar je vergelijking en klik opnieuw op "Verder in Schoolschrift".';
 
@@ -31,7 +34,7 @@ const isJaar = (x) => x === '' || isSchooljaar(x);
 const ontdubbel = (lijst) => lijst.filter((x, i) => lijst.findIndex((y) => normaliseer(y) === normaliseer(x)) === i);
 
 /* Eén school uit de link, of null als er iets niet klopt. */
-function leesSchool(s) {
+function leesSchool(s, versie) {
   if (typeof s !== 'object' || s === null) return null;
   if (!isTekst(s.naam, MAX_SCHOOLVELD.naam) || !s.naam.trim() || !isTekst(s.adres, 200)) return null;
   if (!isTekst(s.gemeente, MAX_SCHOOLVELD.gemeente) || !isTekst(s.website, MAX_SCHOOLVELD.website)) return null;
@@ -44,6 +47,8 @@ function leesSchool(s) {
     'richtingen-3': [s.r3, s.aanbod],
     finaliteit: [s.fin, s.aanbod],
     leerlingen: [s.leerlingen, s.telling],
+    // Zonder schooljaar: herkomstTekst in model.js zegt dat deze berekend zijn.
+    ...(versie >= 2 && { afstand: [s.afstand, ''], 'reistijd-fiets': [s.fiets, ''], 'reistijd-ov': [s.ov, ''] }),
   };
   const waarden = {};
   const velden = {};
@@ -70,11 +75,11 @@ export function leesOvername(hash) {
   } catch {
     return { ok: false, fout: STUK };
   }
-  if (Number.isInteger(data?.v) && data.v > 1) {
+  if (Number.isInteger(data?.v) && data.v > VORM) {
     return { ok: false, fout: 'Deze pagina is nog een oudere versie. Herlaad ze, ga dan met de terugknop naar je vergelijking en klik opnieuw op "Verder in Schoolschrift".' };
   }
-  if (data?.v !== 1 || !Array.isArray(data.scholen) || !data.scholen.length || data.scholen.length > MAX_SCHOLEN) return { ok: false, fout: STUK };
-  const scholen = data.scholen.map(leesSchool);
+  if (![1, VORM].includes(data?.v) || !Array.isArray(data.scholen) || !data.scholen.length || data.scholen.length > MAX_SCHOLEN) return { ok: false, fout: STUK };
+  const scholen = data.scholen.map((s) => leesSchool(s, data.v));
   return scholen.includes(null) ? { ok: false, fout: STUK } : { ok: true, scholen };
 }
 

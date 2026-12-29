@@ -796,6 +796,7 @@ function App() {
         schooljaarAanbod={meta?.schooljaarAanbod ?? null}
         kenmerkenMeta={meta?.leerlingenkenmerken ?? null}
         zevendeCodes={zevendeCodes}
+        zoeklocatie={zoeklocatie}
         onClose={() => setVergelijkOpen(false)}
       />
 

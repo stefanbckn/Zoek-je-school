@@ -38,6 +38,8 @@ interface VergelijkPanelProps {
   kenmerkenMeta: DatasetMeta['leerlingenkenmerken']
   /** Codes van de zevende leerjaren, zodat die achteraan de derde graad komen. */
   zevendeCodes: Set<string>
+  /** Waar de bezoeker vertrekt, voor de reistijden in de link naar Schoolschrift. */
+  zoeklocatie: { lat: number; lon: number } | null
   onClose: () => void
 }
 
@@ -61,6 +63,7 @@ export function VergelijkPanel({
   schooljaarAanbod,
   kenmerkenMeta,
   zevendeCodes,
+  zoeklocatie,
   onClose,
 }: VergelijkPanelProps) {
   const open = campussen.length > 0
@@ -492,6 +495,7 @@ export function VergelijkPanel({
               schooljaarTelling: kenmerkenMeta?.schooljaar ?? null,
               zevendeCodes,
             }}
+            zoeklocatie={zoeklocatie}
           />
         </div>
 
