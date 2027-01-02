@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Zelfde iconenset als de zoeker; zie index.html voor waarom er twee PNG's naast staan. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0B5C6E" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacyverklaring | Zoek je school</title>
+    <meta
+      name="description"
+      content="Welke diensten een adres of IP-adres krijgen, wat we meten, wat je browser bewaart en hoe je het wist."
+    />
+    <link rel="canonical" href="https://zoekjeschool.be/privacy/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://zoekjeschool.be/privacy/" />
+    <meta property="og:site_name" content="Zoek je school" />
+    <meta property="og:locale" content="nl_BE" />
+    <meta property="og:title" content="Privacyverklaring" />
+    <meta
+      property="og:description"
+      content="Welke diensten een adres of IP-adres krijgen, wat we meten, wat je browser bewaart en hoe je het wist."
+    />
+    <meta property="og:image" content="https://zoekjeschool.be/og-image-1200x630.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="zoekjeschool.be: welke scholen liggen bij jou in de buurt?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../src/index.css" />
+  </head>
+  <body>
+    <!-- De kopbalk en de footer komen uit scripts/paginakop.ts en scripts/gemeentepagina-html.ts,
+         via de plugins gedeeldeKop en gedeeldeVoet in vite.config.ts.
+         Wat hier staat, moet kloppen met de code en met wat elke dienst zelf schrijft. Alle beweringen
+         over andere diensten zijn op 02/01/2027 op hun eigen pagina nagelezen. Komt er een dienst of een
+         bewaarplaats bij, pas dan deze tekst en de datum aan. -->
+    <!--kop-->
+    <div class="mx-auto max-w-3xl px-4 pt-6 pb-8">
+      <nav class="text-sm text-zacht" aria-label="Kruimelpad">
+        <a href="/" class="text-accent underline underline-offset-2">Zoek je school</a>
+        <span aria-hidden="true"> &rsaquo; </span>
+        <span>Privacyverklaring</span>
+      </nav>
+
+      <article class="mt-4 rounded-lg border border-rand bg-kaart p-5 sm:p-8">
+        <h1 class="paginatitel">Privacyverklaring</h1>
+        <p class="mt-3 text-zacht">
+          Je hebt hier geen account nodig en deze site plaatst geen cookies. Zoek je vanaf een
+          adres, dan gaat dat wel naar andere diensten, want zo berekenen we de afstand en de
+          reistijd. Hieronder staat welke dat zijn, en wat je browser bewaart.
+        </p>
+        <p class="mt-2 text-zacht">
+          Laatst gewijzigd op 2 januari 2027.
+        </p>
+
+        <h2 class="tussentitel mt-8">Wie is verantwoordelijk?</h2>
+        <p class="mt-2 text-zacht">
+          Stefan Bocken maakt deze site en is verantwoordelijk voor wat er met je gegevens gebeurt.
+          Je bereikt hem op
+          <a href="mailto:info@zoekjeschool.be" class="text-accent underline underline-offset-2">info@zoekjeschool.be</a>.
+        </p>
+
+        <h2 class="tussentitel mt-8">Wat er gebeurt als je een adres zoekt</h2>
+
+        <h3 class="mt-5 font-medium">Je adres opzoeken: de Vlaamse overheid</h3>
+        <p class="mt-2 text-zacht">
+          Wat je in het zoekveld "Gemeente of adres" typt, gaat naar de
+          <a href="https://geo.api.vlaanderen.be/geolocation/" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">geolocatiedienst
+          van de Vlaamse overheid</a>. Dat gebeurt al terwijl je typt, telkens als je even stopt,
+          want zo krijg je suggesties. Kies je er een, dan stuurt die dienst de coördinaten van die
+          plek terug. Bij de dienst zelf vonden we geen uitleg over wat er bewaard wordt.
+        </p>
+
+        <h3 class="mt-5 font-medium">Bus en trein: Transitous</h3>
+        <p class="mt-2 text-zacht">
+          Open je een school nadat je een adres koos, dan stuurt je browser de coördinaten van jouw
+          plek en van de school naar Transitous, met het tijdstip waarop je op school moet zijn.
+          Transitous bewaart je IP-adres, je browser, het tijdstip en de gevraagde route tot 2
+          dagen, om storingen en misbruik op te sporen. Dat staat in
+          <a href="https://transitous.org/privacy/" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">hun
+          privacyverklaring</a>.
+        </p>
+        <p class="mt-2 text-zacht">
+          Klik je door naar de routeplanner van Transitous, dan gaat ook het gekozen adres zelf mee,
+          zodat de route daar al ingevuld staat.
+        </p>
+
+        <h3 class="mt-5 font-medium">De fiets: openrouteservice</h3>
+        <p class="mt-2 text-zacht">
+          Op hetzelfde moment vragen we een fietsroute aan openrouteservice, van de Duitse
+          organisatie HeiGIT. Die vraag loopt via onze eigen server bij Netlify. Openrouteservice
+          krijgt de coördinaten van jouw plek en van de school, en je IP-adres sturen we niet mee.
+          Het antwoord mag een dag bewaard blijven bij Netlify en in je browser, zodat we dezelfde
+          route geen twee keer hoeven te vragen. Lees ook
+          <a href="https://heigit.org/privacy-policy/" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">de
+          privacyverklaring van HeiGIT</a>.
+        </p>
+
+        <h3 class="mt-5 font-medium">De kaart: OpenStreetMap</h3>
+        <p class="mt-2 text-zacht">
+          Staat er een kaart op je scherm, dan haalt je browser de stukjes kaart op bij
+          OpenStreetMap. Daar zien ze dus welke streek je bekijkt. Ze krijgen ook je IP-adres, je
+          browser en toestel, het tijdstip en de naam van onze site. De stukjes kaart komen van
+          servers over de hele wereld. Meer daarover staat in
+          <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">de
+          privacyverklaring van de OpenStreetMap Foundation</a>.
+        </p>
+
+        <h2 class="tussentitel mt-8">Je zoekopdracht staat in het webadres</h2>
+        <p class="mt-2 text-zacht">
+          Het adres dat je koos, de coördinaten en je filters komen in het webadres van de pagina te
+          staan, achter het vraagteken. Zo kun je een zoekopdracht bewaren of doorsturen. Dat heeft
+          drie gevolgen:
+        </p>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-zacht">
+          <li>
+            Wie je link krijgt, ziet ook het adres dat je koos.
+          </li>
+          <li>
+            Het webadres staat in de geschiedenis van je browser. Wie dezelfde computer gebruikt,
+            kan het daar terugvinden.
+          </li>
+          <li>
+            Het komt bij Netlify terecht als je de pagina herlaadt of een link met je zoekopdracht
+            opent. Ook als je een school opent of naar een andere pagina van deze site gaat, kan je
+            browser het meesturen.
+          </li>
+        </ul>
+        <p class="mt-2 text-zacht">
+          Klik je door naar een andere website, dan ziet die hoogstens dat je van zoekjeschool.be
+          komt. Enkel de link naar de routeplanner van Transitous neemt je adres mee.
+        </p>
+
+        <h2 class="tussentitel mt-8">Waar de site staat: Netlify</h2>
+        <p class="mt-2 text-zacht">
+          Deze site staat op de servers van Netlify, een Amerikaans bedrijf. Bij elk bezoek krijgt
+          Netlify je IP-adres, het webadres dat je opvraagt, het tijdstip en gegevens over je
+          browser. Netlify bewaart zulke bezoeklogs 30 dagen, en daarna nog tot 400 dagen in een
+          archief. Logs voor de beveiliging houdt het langer bij: een jaar, en daarna nog tot 6 jaar
+          in een archief. Dat staat in
+          <a href="https://www.netlify.com/pdf/netlify-dpa.pdf" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">hun
+          overeenkomst over gegevensverwerking</a>. Je gegevens kunnen ook buiten de Europese Unie
+          verwerkt worden. Hoe Netlify dat regelt, lees je in
+          <a href="https://www.netlify.com/privacy/" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">hun
+          privacyverklaring</a>.
+        </p>
+
+        <h2 class="tussentitel mt-8">Hoe we bezoekers tellen: Simple Analytics</h2>
+        <p class="mt-2 text-zacht">
+          Met Simple Analytics, een Nederlands bedrijf, tellen we hoe vaak elke pagina bezocht
+          wordt. Dat gebeurt op elke pagina, ook op Schoolschrift. Dit wordt gemeten:
+        </p>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-zacht">
+          <li>
+            welke pagina je bekijkt, wanneer, hoelang en hoe ver je naar beneden scrolt
+          </li>
+          <li>
+            via welke website of welke link je hier kwam
+          </li>
+          <li>
+            je land, afgeleid uit de tijdzone van je toestel
+          </li>
+          <li>
+            de taal van je browser
+          </li>
+          <li>
+            je soort toestel, je besturingssysteem en je browser
+          </li>
+          <li>
+            de grootte van je scherm en van je venster
+          </li>
+        </ul>
+        <p class="mt-2 text-zacht">
+          Simple Analytics gebruikt geen cookies en bewaart je IP-adres niet. Je zoekopdracht en wat
+          je in Schoolschrift invult, worden niet gemeten. Staat "Do Not Track" aan in je browser,
+          dan tellen we je niet mee. De volledige lijst staat in
+          <a href="https://docs.simpleanalytics.com/metrics" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">de
+          uitleg van Simple Analytics</a>.
+        </p>
+
+        <h2 class="tussentitel mt-8">Wat je browser bewaart</h2>
+        <p class="mt-2 text-zacht">
+          Deze dingen staan op je eigen toestel. Wij krijgen ze niet te zien.
+        </p>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-zacht">
+          <li>
+            Of je de lichte of donkere weergave koos, zodra je die knop gebruikt.
+          </li>
+          <li>
+            Alles wat je in Schoolschrift invult, tot jij of je browser het wist. Wie dezelfde
+            computer en browser gebruikt, kan het lezen.
+          </li>
+          <li>
+            Hoe je scherm in Schoolschrift stond, bijvoorbeeld welke school open was. Dat verdwijnt
+            als je het tabblad sluit.
+          </li>
+          <li>
+            Welke scholen je aan het vergelijken was, als je naar Schoolschrift gaat. Zo staan ze er
+            nog als je terugkeert. Ook dat hoort bij het tabblad.
+          </li>
+          <li>
+            Antwoorden van de diensten hierboven, zoals een fietsroute. Je browser houdt die
+            tijdelijk bij om sneller te werken.
+          </li>
+        </ul>
+        <p class="mt-2 text-zacht">
+          Je notities wis je met de knop "Alles wissen" onderaan
+          <a href="/schoolschrift/" class="text-accent underline underline-offset-2">Schoolschrift</a>.
+          Wil je alles weg, wis dan in de instellingen van je browser de gegevens van
+          zoekjeschool.be. Ben je je notities dan kwijt, dan kunnen we ze niet terughalen. Kopieën
+          die je zelf bewaarde, staan bij je downloads en moet je apart verwijderen.
+        </p>
+
+        <h2 class="tussentitel mt-8">Van de vergelijking naar Schoolschrift</h2>
+        <p class="mt-2 text-zacht">
+          Klik je in de vergelijking op "Verder in Schoolschrift", dan gaan de openbare gegevens van
+          die scholen mee in de link. Koos je een adres of gemeente, dan gaan ook de afstand in
+          vogelvlucht mee en de reistijden die we al berekenden. Dat zit in een deel van de link dat
+          je browser niet naar een server stuurt. Je adres zelf gaat niet mee.
+        </p>
+        <p class="mt-2 text-zacht">
+          Let wel op als je je schrift deelt. Uit de afstanden tot enkele scholen kan iemand
+          ongeveer afleiden waar je woont. Ze staan ook op een afdruk en in een kopie van je
+          schrift.
+        </p>
+
+        <h2 class="tussentitel mt-8">Als je ons mailt of steunt</h2>
+        <p class="mt-2 text-zacht">
+          Mail je naar
+          <a href="mailto:info@zoekjeschool.be" class="text-accent underline underline-offset-2">info@zoekjeschool.be</a>,
+          dan krijgen we je mailadres en wat je schrijft. Onze mail komt toe bij Proton, een
+          Zwitsers bedrijf. Lees ook
+          <a href="https://proton.me/legal/privacy" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">de
+          privacyverklaring van Proton</a>.
+        </p>
+        <p class="mt-2 text-zacht">
+          De knop naar Ko-fi is een gewone link: Ko-fi krijgt pas iets te zien als je erop klikt.
+          Steun je ons daar, dan deelt Ko-fi gegevens zoals je naam en mailadres met ons. Dat staat
+          in
+          <a href="https://more.ko-fi.com/privacy" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">hun
+          privacyverklaring</a>.
+        </p>
+
+        <h2 class="tussentitel mt-8">Jouw rechten</h2>
+        <p class="mt-2 text-zacht">
+          Je mag vragen welke gegevens we van je hebben, en je mag ze laten verbeteren of wissen. Je
+          kunt je ook verzetten tegen het gebruik ervan. Mail daarvoor naar
+          <a href="mailto:info@zoekjeschool.be" class="text-accent underline underline-offset-2">info@zoekjeschool.be</a>.
+          Al je rechten staan op
+          <a href="https://www.gegevensbeschermingsautoriteit.be/burger/privacy/wat-zijn-mijn-rechten" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">de
+          site van de Gegevensbeschermingsautoriteit</a>.
+        </p>
+        <p class="mt-2 text-zacht">
+          Komen we er samen niet uit, dan kun je
+          <a href="https://www.gegevensbeschermingsautoriteit.be/burger/acties/klacht-indienen" target="_blank" rel="noreferrer" class="text-accent underline underline-offset-2">een
+          klacht indienen bij de Gegevensbeschermingsautoriteit</a>.
+        </p>
+      </article>
+    </div>
+
+<!--voet-->
+  </body>
+</html>

@@ -153,8 +153,9 @@ function gedeeldeKop(): Plugin {
 }
 
 /**
- * Zet de footer in 404.html, op de plaats van `<!--voet-->`. De gemeentepagina's roepen `voet()`
- * zelf aan bij het genereren; een met de hand geschreven pagina kan dat niet.
+ * Zet de footer op de plaats van `<!--voet-->`: in 404.html, Schoolschrift, /privacy/ en
+ * /voorwaarden/. De gemeentepagina's roepen `voet()` zelf aan bij het genereren; een met de hand
+ * geschreven pagina kan dat niet.
  */
 function gedeeldeVoet(): Plugin {
   const MARKERING = '<!--voet-->'
@@ -244,6 +245,8 @@ export default defineConfig(({ mode }) => {
           inschrijven: resolve(__dirname, 'uitleg/inschrijven/index.html'),
           scholen: resolve(__dirname, 'uitleg/scholen/index.html'),
           schoolschrift: resolve(__dirname, 'schoolschrift/index.html'),
+          privacy: resolve(__dirname, 'privacy/index.html'),
+          voorwaarden: resolve(__dirname, 'voorwaarden/index.html'),
           // Netlify toont dist/404.html vanzelf, met status 404, op elk adres dat niet bestaat.
           nietGevonden: resolve(__dirname, '404.html'),
           gemeenten: resolve(__dirname, UITVOERMAP, 'index.html'),
