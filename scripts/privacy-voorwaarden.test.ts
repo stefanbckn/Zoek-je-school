@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { voet } from './gemeentepagina-html.ts'
 
 const lees = (pad: string) => readFileSync(new URL(`../${pad}`, import.meta.url), 'utf8')
 const privacy = lees('privacy/index.html')
@@ -51,5 +52,17 @@ describe('privacyverklaring', () => {
   // Deze twee staan niet in de CSP: de host zelf, en de dienst achter onze eigen function.
   it.each(['Netlify', 'openrouteservice'])('noemt %s', (dienst) => {
     expect(tekst).toContain(dienst)
+  })
+})
+
+// De gedeelde footer staat op de gemeentepagina's, Schoolschrift, 404 en deze twee pagina's.
+describe.each([
+  ['de gedeelde footer', voet()],
+  ...['src/components/Footer.tsx', 'uitleg/index.html', 'uitleg/inschrijven/index.html', 'uitleg/scholen/index.html'].map(
+    (pad) => [pad, lees(pad).slice(lees(pad).indexOf('<footer'))],
+  ),
+])('%s', (_naam, footer) => {
+  it.each(['/privacy/', '/voorwaarden/'])('linkt naar %s', (pad) => {
+    expect(footer).toContain(`href="${pad}"`)
   })
 })

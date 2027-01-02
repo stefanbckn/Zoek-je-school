@@ -38,6 +38,14 @@ export function Footer({
             docs/onderzoek/gemeentepaginas.md. Zoekmachines vinden ze zo via een gewone link. */}
         <a href="/gemeente/" className="underline underline-offset-2">
           Scholen per gemeente
+        </a>{' '}
+        ·{' '}
+        <a href="/privacy/" className="underline underline-offset-2">
+          Privacy
+        </a>{' '}
+        ·{' '}
+        <a href="/voorwaarden/" className="underline underline-offset-2">
+          Gebruiksvoorwaarden
         </a>
       </p>
       {meta && (

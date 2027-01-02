@@ -121,7 +121,9 @@ export function voet(): string {
         >.
       </p>
       <p class="mt-1">
-        <a href="/gemeente/" class="underline underline-offset-2">Scholen per gemeente</a>
+        <a href="/gemeente/" class="underline underline-offset-2">Scholen per gemeente</a> ·
+        <a href="/privacy/" class="underline underline-offset-2">Privacy</a> ·
+        <a href="/voorwaarden/" class="underline underline-offset-2">Gebruiksvoorwaarden</a>
       </p>
       <p class="mt-1">
         Vragen of een fout gezien?
