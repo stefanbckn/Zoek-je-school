@@ -12,13 +12,13 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 ## 3.2.1 — 2 januari 2027
 
 **Gebruik je de site met een toetsenbord of een schermlezer, dan raak je op een smal scherm je plaats
-niet meer kwijt.**
+niet meer kwijt nadat je iets in het menu koos.**
 
 - **Sluit je een venster dat je uit het menu opende, dan sta je weer op de menuknop.** Dat geldt voor
   "Alle richtingen", "Hoe werkt deze site?" en "Over deze site". Vroeger begon je opnieuw bovenaan de
   pagina.
-- **Ook als je in het menu de weergave kiest** (licht, systeem of donker), sta je daarna op de
-  menuknop.
+- **Ook als je in het menu de weergave kiest**, sta je daarna op de menuknop. Dat doe je met de
+  knoppen Licht, Systeem en Donker. Systeem volgt de instelling van je toestel.
 
 Op een breed scherm verandert er niets.
 
