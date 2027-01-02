@@ -40,6 +40,8 @@ const BRONNEN = [
   'index.html',
   'uitleg',
   'schoolschrift/index.html',
+  'privacy',
+  'voorwaarden',
   'src',
   'scripts',
   'public/robots.txt',

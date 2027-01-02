@@ -57,7 +57,8 @@ export function NaarSchoolschrift({
             enkel een gemeente, dan meten we vanaf het centrum. De reistijd gaat mee voor elke school
             die je in de lijst al aanklikte. Werd de pagina intussen opnieuw geladen, klik die scholen dan
             nog eens aan. Een reistijd blijft leeg als we ze niet konden berekenen, of als te voet
-            sneller is dan het openbaar vervoer. Je adres zelf gaat niet mee.
+            sneller is dan het openbaar vervoer. Je adres zelf gaat niet mee. Uit de afstanden kan iemand
+            wel ongeveer afleiden waar je woont.
           </>
         ) : (
           'Kies je eerst een adres of gemeente in de zoekbalk, dan vullen we ook de afstand in.'
@@ -109,7 +110,7 @@ export function NaarSchoolschrift({
               onthoudVergelijking({ ids: campussen.map((c) => c.id), namen })
             }}
             // Anders stuurt de browser onze server het adres van deze pagina mee, met de
-            // zoeklocatie erin. Het Over-paneel belooft dat die niet meegaat.
+            // zoeklocatie erin. De privacyverklaring belooft dat die niet meegaat.
             referrerPolicy="origin"
             className="knop hoofdknop"
           >
