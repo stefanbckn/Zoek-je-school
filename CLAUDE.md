@@ -20,8 +20,8 @@ Deze liggen vast. Keer ze niet om zonder de gebruiker.
   Schoolschrift in `localStorage`. Het script komt uit `vite.config.ts`, op een **vaste versie met een
   controlecode** (`scripts/meetscript.ts`), en heeft bewust géén `data-collect-dnt`; de
   bijbehorende CSP-regels staan in `netlify.toml`. **Ruim dit niet op** als een schending van een
-  privacyregel: het is een genomen beslissing (commit `0849547`), en het Over-paneel vertelt ze
-  aan de bezoeker.
+  privacyregel: het is een genomen beslissing (commit `0849547`), en de privacyverklaring
+  (`/privacy/`) vertelt ze aan de bezoeker.
 - **Schoolschrift bewaart wel, op `zoekjeschool.be/schoolschrift/`** (beslist door de gebruiker op
   25/12/2026: het moet aanvoelen als één site). De notities van het gezin staan daar in
   `localStorage`, en elk script op dit domein kan daar technisch bij. Daarom: **zet er nooit een ander

@@ -200,8 +200,9 @@ dan hetzelfde.**
   `useDialoogFocus` (`src/lib/useDialoogFocus.ts`) op het venster, met `tabIndex={-1}` en
   `focus:outline-none`. De hook zet de focus in het venster, houdt Tab erbinnen en geeft de
   focus bij het sluiten terug aan wat het venster opende. Een nieuw paneel krijgt ze alle vier.
-- **`OverPanel`** beantwoordt "kan ik dit vertrouwen": herkomst, bewerkingen, disclaimer,
-  privacy. De **korte disclaimerregel staat in de footer zelf**, niet enkel achter de link: wie
+- **`OverPanel`** beantwoordt "kan ik dit vertrouwen": herkomst, bewerkingen, disclaimer.
+  Voor privacy en voorwaarden linkt het naar `/privacy/` en `/voorwaarden/`; zet de uitleg niet
+  terug in het paneel. Komt er een dienst of bewaarplaats bij, pas dan `privacy/index.html` aan. De **korte disclaimerregel staat in de footer zelf**, niet enkel achter de link: wie
   nooit doorklikt moet toch gezien hebben dat dit geen officiële bron is.
 - **`MatrixPanel`** is het enige paneel dat iets aan de resultaten dóét in plaats van uit te
   leggen; daarom staat de knop vooraan in de kop. Twee dingen liggen er vast. Het raster is
