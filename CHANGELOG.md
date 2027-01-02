@@ -22,10 +22,11 @@ elke pagina staat een link naar allebei.
 
 We zetten ook een fout recht. Bij "Over deze site" stond dat je zoekopdracht in je eigen browser blijft. Dat
 klopte niet: ze staat in het webadres van de pagina, samen met het adres dat je koos. Wie je link krijgt, ziet
-dat adres dus ook, en het komt bij onze host Netlify terecht. Dat was altijd al zo. Aan wat de site meet,
-bewaart of verstuurt, verandert er niets.
+dat adres dus ook, en het kan ook bij Netlify terechtkomen, het bedrijf waar onze site staat. Dat was altijd
+al zo. Aan wat de site meet, bewaart of verstuurt, verandert er niets.
 
-Van de geolocatiedienst van de Vlaamse overheid vonden we niet wat ze bewaart. Dat staat er ook zo.
+Van de geolocatiedienst van de Vlaamse overheid, die je adres opzoekt, vonden we niet wat ze bewaart. Dat staat
+ook zo in de privacyverklaring.
 
 ## 3.2.1 — 2 januari 2027
 
