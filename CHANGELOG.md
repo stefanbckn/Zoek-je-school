@@ -9,6 +9,19 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 3.2.1 — 2 januari 2027
+
+**Gebruik je de site met een toetsenbord of een schermlezer, dan raak je op een smal scherm je plaats
+niet meer kwijt.**
+
+- **Sluit je een venster dat je uit het menu opende, dan sta je weer op de menuknop.** Dat geldt voor
+  "Alle richtingen", "Hoe werkt deze site?" en "Over deze site". Vroeger begon je opnieuw bovenaan de
+  pagina.
+- **Ook als je in het menu de weergave kiest** (licht, systeem of donker), sta je daarna op de
+  menuknop.
+
+Op een breed scherm verandert er niets.
+
 ## 3.2.0 — 28 december 2026
 
 **De afstand en de reistijd gaan nu mee naar Schoolschrift.** Je hoeft ze niet meer zelf over te
