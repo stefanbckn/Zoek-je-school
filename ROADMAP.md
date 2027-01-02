@@ -121,8 +121,11 @@ via Transitous. De Lijn zelf heeft nog steeds geen routeplanner-API — niet opn
 Losse wensen, te klein voor een eigen regel in de tabel hierboven. Ze zijn hier bewaard omdat ze
 anders begraven bleven in secties over versies die al uit zijn.
 
-- **Privacyverklaring en gebruiksvoorwaarden laten nalezen, vóór de merge van 3.3.0** (beslist door de
-  gebruiker op 02/01/2027), door iemand die er iets van kent. Haal dit punt weg zodra dat gebeurd is.
+- **Privacyverklaring en gebruiksvoorwaarden later laten nalezen** door iemand die er iets van kent.
+  Op 02/01/2027 besliste de gebruiker dat 3.3.0 zonder nalezen live mag. Vraag dan zeker: is
+  "gerechtvaardigd belang" juist als rechtsgrond voor mails, moet de mailprovider vermeld worden, en
+  houdt de zin over geen aansprakelijkheid stand? Mogelijke weg: de gratis juridische
+  eerstelijnsbijstand. Haal dit punt weg zodra dat gebeurd is.
 - **Nieuwe versie van het meetscript zichtbaar maken** (gevraagd door de gebruiker op
   26/12/2026). `controles.yml` draait `scripts/meetscript-check.mjs` al per kwartaal, maar een
   nieuwere versie van Simple Analytics is daar enkel een `::notice` in het logboek van een groene
