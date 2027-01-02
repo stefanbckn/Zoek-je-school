@@ -76,6 +76,7 @@ Wat er per versie veranderd is, staat in [CHANGELOG.md](./CHANGELOG.md) — niet
 | **2.23.0** | Gemeentepagina herwerkt | De pagina vertrekt van "Voor welk jaar zoek je?" · bij elke school een balkje van 1 tot 6 met de jaren in woorden, en of het 1ste jaar enkel 1A of 1B is · scholen, kaart, districten en buurgemeenten volgen de keuze · de studiedomeinen en wat ontbreekt in één lijst |
 | **3.0.0** | Schoolschrift | Van de vergelijker naar een eigen schrift op `/schoolschrift/`, met de gekozen scholen al ingevuld · kind en ouders kiezen elk apart of een school overblijft · vervangt "Jullie keuze" uit 2.6.0 |
 | **3.1.0** | Overlays in de kopbalk | Pijltje (→) achter de knoppen die de pagina verlaten · "Hoe werkt deze site?" en "Over deze site" openen boven elke pagina, niet meer op de zoeker · "Alle richtingen" blijft buiten de zoeker bewust een link: dat venster heeft de hele dataset nodig |
+| **3.3.0** | Privacy en gebruiksvoorwaarden | Twee pagina's, `/privacy/` en `/voorwaarden/`, met een link in elke footer · per dienst wat ze krijgt, met een link naar haar eigen uitleg · rechtgezet: de zoekopdracht staat in het webadres en blijft dus niet enkel in de browser |
 
 ## Nog te doen
 
@@ -102,8 +103,7 @@ in de tabel geen punt meer dat "echt" bij de site hoort: alles wat overblijft is
 | 4 | Praktisch | Fietsvriendelijkheid route, fietsenstalling, fietsbus, afstand tot halte, warme maaltijden, opvang | Afstand tot halte: **bron gevonden** (`/haltes/indebuurt/{lat,lng}` bij De Lijn, zie [docs/onderzoek/openbaar-vervoer.md](./docs/onderzoek/openbaar-vervoer.md)). Rest nog te onderzoeken |
 | 5 | Code in het Engels | Namen, comments, bestandsnamen en de sleutels in de JSON-data in het Engels; wat een bezoeker ziet blijft Nederlands | *Voorkeur van de gebruiker, geen functionaliteit.* **Klaar om te bouwen.** Een bezoeker merkt er niets van. Plan en afbakening: zie [Code in het Engels](#code-in-het-engels-besproken-15122026) hieronder |
 | 6 | Richtingen in en rond je gemeente | Op elke gemeentepagina per studiedomein welke richtingen er zijn, met het aantal adressen in de gemeente en het aantal in de gemeente of binnen 10 km | *Nice to have.* **Klaar om te bouwen**, de data is er. Eerst Mechelen en één kleine gemeente als voorbeeld. Zie [Richtingen in en rond je gemeente](#richtingen-in-en-rond-je-gemeente-besproken-22122026) hieronder |
-| 7 | Privacy en gebruiksvoorwaarden | Twee aparte pagina's voor de hele site, ook voor Schoolschrift. **Privacyverklaring:** wat Simple Analytics meet, wat in de browser bewaard blijft en hoe je het wist, en welke diensten een adres krijgen. **Gebruiksvoorwaarden:** de voorwaarden om de site te gebruiken | *Gevraagd door de gebruiker op 25/12/2026; op 26/12/2026 beslist dat het twee pagina's worden, elk op een eigen adres.* Nog uit te schrijven. De teksten staan nu verspreid over het Over-paneel en het blok "Bewaren en delen" van Schoolschrift; de privacyverklaring vervangt die uitleg door een korte zin met een link. Schoolschrift noemt nu enkel hoe vaak en hoelang, terwijl ook herkomst, taal, toestel en browser gemeten worden: zet dat hier volledig. Het Over-paneel zegt dat je zoekopdracht in je browser blijft, maar ze staat in het adres van de pagina: wie herlaadt of een link deelt, stuurt ze naar onze host. Zet dat recht. Laat de voorwaarden nalezen door iemand die er iets van kent |
-| 8 | Filters in "Alle richtingen" | In het venster zelf zoeken en filteren op studierichting, zodat je niet het hele raster moet doorlopen | *Gevraagd door de gebruiker op 26/12/2026.* **Nog te beslissen: welke filters.** Ideeën: op naam, op studiedomein, enkel wat er in de buurt is. Het raster toont nu bewust ook richtingen met 0 adressen; een filter die ze verbergt, staat dus standaard uit |
+| 7 | Filters in "Alle richtingen" | In het venster zelf zoeken en filteren op studierichting, zodat je niet het hele raster moet doorlopen | *Gevraagd door de gebruiker op 26/12/2026.* **Nog te beslissen: welke filters.** Ideeën: op naam, op studiedomein, enkel wat er in de buurt is. Het raster toont nu bewust ook richtingen met 0 adressen; een filter die ze verbergt, staat dus standaard uit |
 
 **Geparkeerd: aanmelden** (18/12/2026, beslist door de gebruiker). Tonen of en waar je per
 school moet aanmelden. De reden: dat is informatie voor ná de keuze, terwijl de site over de
@@ -121,6 +121,8 @@ via Transitous. De Lijn zelf heeft nog steeds geen routeplanner-API — niet opn
 Losse wensen, te klein voor een eigen regel in de tabel hierboven. Ze zijn hier bewaard omdat ze
 anders begraven bleven in secties over versies die al uit zijn.
 
+- **Privacyverklaring en gebruiksvoorwaarden laten nalezen, vóór de merge van 3.3.0** (beslist door de
+  gebruiker op 02/01/2027), door iemand die er iets van kent. Haal dit punt weg zodra dat gebeurd is.
 - **Nieuwe versie van het meetscript zichtbaar maken** (gevraagd door de gebruiker op
   26/12/2026). `controles.yml` draait `scripts/meetscript-check.mjs` al per kwartaal, maar een
   nieuwere versie van Simple Analytics is daar enkel een `::notice` in het logboek van een groene

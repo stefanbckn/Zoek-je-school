@@ -9,6 +9,24 @@ Elke uitgebrachte versie draagt op `main` de tag `v<versie>`.
 
 ---
 
+## 3.3.0 — 2 januari 2027
+
+**Je leest nu op één plaats wat er met je gegevens gebeurt en wat je van de site mag verwachten.** Onderaan
+elke pagina staat een link naar allebei.
+
+- **In de privacyverklaring** staat welke diensten je adres of IP-adres krijgen, wat we meten, wat je
+  browser bewaart en hoe je het wist. Dat geldt ook voor Schoolschrift.
+- **In de gebruiksvoorwaarden** staat waarvoor je de site niet moet gebruiken, en wat je met de gegevens en
+  de code mag doen.
+- **"Over deze site" en Schoolschrift zijn korter.** De lange uitleg is vervangen door een link.
+
+We zetten ook een fout recht. Bij "Over deze site" stond dat je zoekopdracht in je eigen browser blijft. Dat
+klopte niet: ze staat in het webadres van de pagina, samen met het adres dat je koos. Wie je link krijgt, ziet
+dat adres dus ook, en het komt bij onze host Netlify terecht. Dat was altijd al zo. Aan wat de site meet,
+bewaart of verstuurt, verandert er niets.
+
+Van de geolocatiedienst van de Vlaamse overheid vonden we niet wat ze bewaart. Dat staat er ook zo.
+
 ## 3.2.1 — 2 januari 2027
 
 **Gebruik je de site met een toetsenbord of een schermlezer, dan raak je op een smal scherm je plaats
