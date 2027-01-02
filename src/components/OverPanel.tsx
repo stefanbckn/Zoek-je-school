@@ -202,22 +202,18 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
               Dit is geen officiële bron. De informatie wordt met zorg samengesteld, maar ze is
               bewerkt, samengevoegd en mogelijk verouderd, en er kunnen fouten in staan.
             </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-zacht">
-              <li>
-                Voor een inschrijving, een aanmelding of een beslissing telt altijd wat de school
-                zelf en de officiële fiche van Onderwijs en Vorming zeggen. De link naar die
-                fiche zie je als je een school opent.
-              </li>
-              <li>
-                Aan de gegevens op deze site kunnen geen rechten ontleend worden, en er wordt geen
-                aansprakelijkheid aanvaard voor schade door het gebruik ervan.
-              </li>
-              <li>
-                Gebruik deze site niet als brondata voor onderzoek, publicaties of andere
-                toepassingen. Haal de cijfers dan rechtstreeks bij Onderwijs en Vorming; de
-                originele data is van hen en valt niet onder de licentie van deze site.
-              </li>
-            </ul>
+            <p className="mt-2 text-zacht">
+              Voor een inschrijving, een aanmelding of een beslissing telt altijd wat de school
+              zelf en de officiële fiche van Onderwijs en Vorming zeggen. De link naar die fiche
+              zie je als je een school opent.
+            </p>
+            <p className="mt-2 text-zacht">
+              Wat je van de site mag verwachten en wat je met de gegevens mag doen, staat in de{' '}
+              <a href="/voorwaarden/" className="text-accent underline underline-offset-2">
+                gebruiksvoorwaarden
+              </a>
+              .
+            </p>
             <p className="mt-2 text-zacht">
               Een fout gezien? Laat het weten, dat is de snelste manier om het recht te zetten.
             </p>
@@ -226,35 +222,11 @@ export function OverPanel({ open, meta, onClose }: OverPanelProps) {
           <section>
             <h3 className="font-semibold">Privacy</h3>
             <p className="mt-1 text-zacht">
-              Er is geen account, geen login en geen database: alles gebeurt in je browser. Je
-              adres wordt niet bewaard. Wel wordt het naar de geolocatiedienst van de Vlaamse
-              overheid gestuurd om er coördinaten van te maken, en gaan die coördinaten naar
-              Transitous en openrouteservice om een route te berekenen, anders is er geen
-              reistijd te tonen.
-            </p>
-            <p className="mt-2 text-zacht">
-              Bezoekersaantallen worden geteld met{' '}
-              <a
-                href="https://www.simpleanalytics.com/"
-                target="_blank"
-                rel="noreferrer"
-                className="text-accent underline underline-offset-2"
-              >
-                Simple Analytics
+              Welke diensten je adres krijgen, wat we meten en wat je browser bewaart, lees je in de{' '}
+              <a href="/privacy/" className="text-accent underline underline-offset-2">
+                privacyverklaring
               </a>
-              : zonder cookies, zonder profielen, en wie "Do Not Track" aan heeft staan wordt niet
-              geteld. Je zoekopdracht en je thema-keuze blijven in je eigen browser.
-            </p>
-            <p className="mt-2 text-zacht">
-              Klik je in de vergelijking op "Verder in Schoolschrift", dan gaan de openbare gegevens
-              van die scholen mee in de link, in een deel dat je browser niet naar een server stuurt.
-              Koos je een adres of gemeente in de zoekbalk, dan gaan ook de afstand in vogelvlucht vanaf
-              die plek mee en de reistijden die we al voor je berekenden. Je adres zelf gaat niet mee, maar uit de afstanden tot enkele scholen
-              kan iemand ongeveer afleiden waar je woont. Ze staan ook op een afdruk en in een kopie van
-              je schrift. Denk daaraan voor je die deelt. We meten het bezoek aan
-              Schoolschrift op dezelfde manier als op de rest van de site. Wat je daar invult, sturen we niet door: het
-              staat enkel in je eigen browser, tot jij of je browser het wist. Wij krijgen het nooit te zien, maar wie dezelfde computer en browser
-              gebruikt wel.
+              .
             </p>
           </section>
 

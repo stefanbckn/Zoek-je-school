@@ -109,7 +109,7 @@ export function NaarSchoolschrift({
               onthoudVergelijking({ ids: campussen.map((c) => c.id), namen })
             }}
             // Anders stuurt de browser onze server het adres van deze pagina mee, met de
-            // zoeklocatie erin. Het Over-paneel belooft dat die niet meegaat.
+            // zoeklocatie erin. De privacyverklaring belooft dat die niet meegaat.
             referrerPolicy="origin"
             className="knop hoofdknop"
           >
