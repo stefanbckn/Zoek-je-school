@@ -540,10 +540,18 @@ function App() {
             {/* De klik vangen we hier op en niet in elke knop apart: kopIngangen is gedeeld
                 met de rij op een breed scherm, waar geen menu te sluiten valt. Alles wat in
                 het menu staat sluit het, ook de themaknop — een menu dat open blijft staan
-                over het paneel dat je net opende, is nooit wat je bedoelde. */}
+                over het paneel dat je net opende, is nooit wat je bedoelde.
+
+                In de capture-fase, dus vóór de knop zelf: useDialoogFocus geeft de focus terug
+                aan wat ze bij het openen heeft, en een knop in een dicht menu kan ze niet
+                krijgen. Daarom staat ze dan al op de menuknop. Zelfde aanpak als in
+                paginapanelen.ts. */}
             <div
-              onClick={() => {
-                if (menuRef.current) menuRef.current.open = false
+              onClickCapture={() => {
+                const menu = menuRef.current
+                if (!menu) return
+                menu.open = false
+                menu.querySelector('summary')?.focus({ preventScroll: true })
               }}
               className="absolute right-0 z-30 mt-2 flex w-64 flex-col items-stretch gap-2 rounded-xl border border-kop-inkt/25 bg-kop p-3 shadow-lg"
             >
