@@ -1,5 +1,5 @@
 {
-  "opgehaaldOp": "2026-11-24T14:24:12.087Z",
+  "opgehaaldOp": "2027-01-01T10:39:17.415Z",
   "bron": [
     "https://onderwijs-api-portaal.vlaanderen.be/documentatie/instellingsgegevens",
     "https://onderwijs.api.vlaanderen.be/instellingsgegevens/instellingslocatie/v1/instellingslocatie",
@@ -8,10 +8,10 @@
     "https://onderwijs.api.vlaanderen.be/instellingsgegevens/onderwijsaanbod_so/v2/administratievegroep"
   ],
   "schooljaarAanbod": 2026,
-  "aantalVestigingenTotaal": 2153,
-  "aantalVestigingen": 2147,
-  "aantalCampussen": 1075,
-  "aantalRichtingen": 31565,
+  "aantalVestigingenTotaal": 2161,
+  "aantalVestigingen": 2155,
+  "aantalCampussen": 1081,
+  "aantalRichtingen": 31785,
   "aantalStudierichtingen": 577,
   "leerlingenkenmerken": {
     "schooljaar": "2024-2025",
